@@ -781,8 +781,19 @@ check('deviceUid is stable across calls', store.deviceUid() === store.deviceUid(
     check('canManageParty true for the owner even as a player; party lists 2', sync.canManageParty() === true && sync.party().length === 2);
     await sync.renameMember('other-uid', 'Robert');
     check('renameMember (owner → other) updates the member', store.getCampaign().members['other-uid'].displayName === 'Robert');
+    await sync.setMemberRole('other-uid', 'gm');
+    check('setMemberRole (owner → other) makes them GM', store.getCampaign().members['other-uid'].role === 'gm');
+    await sync.setMemberRole('other-uid', 'player');
     await sync.removeMember('other-uid');
     check('removeMember (owner → other) drops the member', !store.getCampaign().members['other-uid'] && sync.party().length === 1);
+  }
+  {
+    // A player who is neither owner nor GM cannot promote themselves.
+    const cc = store.getCampaign(); const me = sync.myUid(); const owner = cc.meta.ownerUid;
+    cc.meta.ownerUid = 'someone-else'; cc.members[me].role = 'player'; store.saveCampaign(cc);
+    const r = sync.setMyRole('gm');
+    check('a player cannot make themselves GM (setMyRole refuses)', r === null && sync.myRole() === 'player' && !sync.isGM());
+    cc.meta.ownerUid = owner; store.saveCampaign(cc);
   }
   check('exportAll carries the campaign; importAll restores it', (() => {
     const b = store.exportAll();
@@ -793,6 +804,27 @@ check('deviceUid is stable across calls', store.deviceUid() === store.deviceUid(
   })());
   sync.leaveCampaign();
   check('leaveCampaign clears the local campaign + membership', sync.getActiveCampaign() === null && sync.myMember() === null && sync.party().length === 0);
+}
+{
+  // The real database.rules.json, run through the play bots' rules engine (a Firebase rules evaluator).
+  const { createRequire } = await import('node:module');
+  const req = createRequire(join(root, 'package.json'));
+  const { makeRules } = req('play-bots/core/fakefire/rules');
+  const T = req('play-bots/core/fakefire/tree');
+  const R = makeRules({ rules: JSON.parse(readFileSync(join(root, 'database.rules.json'), 'utf8')).rules });
+  const tree = T.store({ campaigns: { c1: { meta: { ownerUid: 'own', name: 'C', joinCode: 'a-b-c' }, members: {
+    own: { displayName: 'O', role: 'player' }, gm: { displayName: 'G', role: 'gm' }, p: { displayName: 'P', role: 'player' } } } } });
+  const can = (uid, path, value) => { const nr = T.setAt(T.clone(tree), T.split(path), T.store(value)); const auth = { uid, provider: 'anonymous', token: {} };
+    return R.canWrite(tree, nr, path, auth) && !R.validates(tree, nr, path, auth); };
+  const mem = (role) => ({ displayName: 'P', role });
+  check('rules: a player cannot make themselves GM', !can('p', 'campaigns/c1/members/p', mem('gm')));
+  check('rules: a player may update their own entry as a player, or leave', can('p', 'campaigns/c1/members/p', mem('player')) && can('p', 'campaigns/c1/members/p', null));
+  check('rules: a new member may join as a player, not as GM', can('new', 'campaigns/c1/members/new', mem('player')) && !can('new', 'campaigns/c1/members/new', mem('gm')));
+  check('rules: the owner and a GM may make a member GM', can('own', 'campaigns/c1/members/p', mem('gm')) && can('gm', 'campaigns/c1/members/p', mem('gm')) && can('own', 'campaigns/c1/members/own', mem('gm')));
+  check('rules: a GM keeps GM when updating their own entry', can('gm', 'campaigns/c1/members/gm', { displayName: 'G2', role: 'gm' }));
+  check('rules: a player cannot edit another member', !can('p', 'campaigns/c1/members/gm', mem('player')));
+  check('rules: a role must be player or gm', !can('own', 'campaigns/c1/members/p', mem('admin')));
+  check('rules: only a GM may write Threat', !can('p', 'campaigns/c1/threat', 5) && can('gm', 'campaigns/c1/threat', 5));
 }
 const fbcfg = await import(join(root, 'firebase-config.js'));
 check('cloudEnabled() reflects the FIREBASE_ENABLED flag', sync.cloudEnabled() === !!fbcfg.FIREBASE_ENABLED);

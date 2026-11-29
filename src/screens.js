@@ -5,7 +5,7 @@ import { Settings, TOGGLE_DEFS } from './settings.js';
 import { showToast } from './ui.js';
 import { listCharacters, currentCharacterId, exportAll, importAll, wipeData, WIPE_CATEGORIES } from './store.js';
 import { confirmModal, promptModal, modal, foldCard } from './ui.js';
-import { getActiveCampaign, createCampaign, myMember, setMyRole, setMyDisplayName, setMyCharacter, party, leaveCampaign, joinCampaign, renameMember, removeMember, canManageParty, cloudConfigured } from './sync.js';
+import { getActiveCampaign, createCampaign, myMember, setMyRole, setMyDisplayName, setMyCharacter, party, leaveCampaign, joinCampaign, renameMember, removeMember, setMemberRole, canManageParty, cloudConfigured } from './sync.js';
 import { applyTheme } from './main.js';
 import { startCharacterWizard, openPregenPicker, startHouseWizard, startRandomCharacter, instantiatePregen } from './wizard.js';
 import { PREGENS } from '../data-pregens.js';
@@ -699,7 +699,7 @@ function campaignCard() {
       }
       const roleSel = el('select', { id: 'camp-role', 'aria-label': 'Your role', 'data-bot': 'camp-role' },
         el('option', { value: 'player', selected: me.role === 'player' ? '' : null }, 'Player'),
-        el('option', { value: 'gm', selected: me.role === 'gm' ? '' : null }, 'Gamemaster'));
+        el('option', { value: 'gm', selected: me.role === 'gm' ? '' : null, disabled: (me.role !== 'gm' && !canManageParty()) ? '' : null }, 'Gamemaster'));
       roleSel.addEventListener('change', () => { setMyRole(roleSel.value); showToast(`Role: ${roleSel.value === 'gm' ? 'Gamemaster' : 'Player'}`); draw(); });
 
       // Which of my saved characters I play in this campaign (§7 members.characterId).
@@ -724,6 +724,9 @@ function campaignCard() {
             const n = await promptModal(`Rename ${m.displayName || 'member'}`, { value: m.displayName || 'Player', okLabel: 'Save' });
             if (n == null) return; await renameMember(m.uid, n); showToast('Member renamed'); draw();
           } }, 'Rename'),
+          el('button', { class: 'btn secondary small', 'data-bot': 'member-role', onclick: async () => {
+            await setMemberRole(m.uid, m.role === 'gm' ? 'player' : 'gm'); showToast(`${m.displayName || 'Member'} is now ${m.role === 'gm' ? 'a player' : 'GM'}`); draw();
+          } }, m.role === 'gm' ? 'Make player' : 'Make GM'),
           el('button', { class: 'btn secondary small', onclick: async () => {
             if (!await confirmModal(`Remove ${m.displayName || 'this member'} from the party?`, { okLabel: 'Remove' })) return;
             await removeMember(m.uid); showToast('Member removed'); draw();
@@ -737,12 +740,14 @@ function campaignCard() {
         el('p', { class: 'small muted' }, 'Share this code so teammates can join once cloud sync is enabled.'),
         el('div', { class: 'toggle-row' },
           el('label', { for: 'camp-role' }, el('div', {}, 'Your role'),
-            el('div', { class: 'small muted' }, 'GM gates the GM screen + shared-pool controls in cloud play.')), roleSel),
+            el('div', { class: 'small muted' }, (me.role === 'gm' || canManageParty())
+              ? 'GM gates the GM screen + shared-pool controls in cloud play.'
+              : 'Only the campaign owner or a GM can make you GM.')), roleSel),
         el('div', { class: 'toggle-row' },
           el('label', { for: 'camp-char' }, el('div', {}, 'Your character'),
             el('div', { class: 'small muted' }, 'Which of your characters you play in this campaign.')), charSel),
         el('h4', {}, `Party (${party().length})`),
-        manage ? el('p', { class: 'small muted' }, 'As owner/GM you can rename or remove any member.') : null,
+        manage ? el('p', { class: 'small muted' }, 'As owner/GM you can rename any member, make them GM or player, or remove them.') : null,
         el('ul', { class: 'char-list' }, ...party().map(partyRow)),
         el('div', { class: 'cta-row' },
           el('button', { class: 'btn secondary', onclick: async () => {

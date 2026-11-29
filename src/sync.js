@@ -85,7 +85,13 @@ function patchMe(patch) {
   c.members[me] = { displayName: 'Player', characterId: null, characterName: null, role: 'player', ...c.members[me], ...patch };
   return saveCampaign(c);
 }
-export function setMyRole(role) { return patchMe({ role: asRole(role) }); }
+/** Set my own role. Only the owner or a GM may make anyone a GM, so a player can't promote
+ *  themselves (the RTDB rules refuse it too); anyone may step down to player. */
+export function setMyRole(role) {
+  const r = asRole(role);
+  if (r === 'gm' && !canManageParty()) return null;
+  return patchMe({ role: r });
+}
 export function setMyDisplayName(name) { return patchMe({ displayName: (name || '').trim() || 'Player' }); }
 /** Assign which of my saved characters I play; store the name too (denormalized) so the party
  *  list can show it without needing cross-device character sync. */
@@ -103,6 +109,17 @@ export async function renameMember(memberUid, name) {
   if (memberUid === myUid()) return setMyDisplayName(nm);
   if (!canManageParty()) return null;
   c.members[memberUid] = { ...c.members[memberUid], displayName: nm };
+  saveCampaign(c);
+  if (cloudEnabled()) { try { (await import('./cloud.js')).writeMember(memberUid, c.members[memberUid]); } catch (e) { console.error(e); } }
+  return c;
+}
+
+/** Set another member's role (owner/GM only). Setting my own goes through setMyRole. */
+export async function setMemberRole(memberUid, role) {
+  const c = getCampaign(); if (!c || !c.members[memberUid]) return null;
+  if (memberUid === myUid()) return setMyRole(role);
+  if (!canManageParty()) return null;
+  c.members[memberUid] = { ...c.members[memberUid], role: asRole(role) };
   saveCampaign(c);
   if (cloudEnabled()) { try { (await import('./cloud.js')).writeMember(memberUid, c.members[memberUid]); } catch (e) { console.error(e); } }
   return c;

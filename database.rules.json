@@ -16,7 +16,8 @@
         },
         "members": {
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || root.child('campaigns').child($campaignId).child('members').child(auth.uid).child('role').val() === 'gm')"
+            ".write": "auth != null && (root.child('campaigns').child($campaignId).child('members').child(auth.uid).child('role').val() === 'gm' || root.child('campaigns').child($campaignId).child('meta').child('ownerUid').val() === auth.uid || (auth.uid === $uid && (!newData.exists() || newData.child('role').val() === 'player' || newData.child('role').val() === data.child('role').val())))",
+            "role": { ".validate": "newData.val() === 'player' || newData.val() === 'gm'" }
           }
         },
         "house": {
