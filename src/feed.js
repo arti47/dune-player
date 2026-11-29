@@ -108,7 +108,9 @@ export function renderFeed(root, c, count, rerender) {
   const table = Settings.get('playView') === 'table';
   const lines = scene ? all.filter((it) => sceneOf(it) === scene.id) : [];
   const list = el('ol', { class: 'story', 'aria-label': 'This scene so far', 'aria-live': 'polite' },
-    ...lines.map((it, i) => el('li', { class: `story-line kind-${it.kind}` }, ...lineBody(it, rerender, i === lines.length - 1 ? c : null))));
+    ...lines.map((it, i) => el('li', { class: `story-line kind-${it.kind}`, 'data-bot': 'story-line', 'data-bot-kind': it.kind,
+      ...(it.kind === 'roll' ? { 'data-bot-successes': it.r.successes, 'data-bot-momentum': it.r.momentumDelta, 'data-bot-complications': it.r.complications, 'data-bot-dice': (it.r.dice || []).join(',') } : {}) },
+      ...lineBody(it, rerender, i === lines.length - 1 ? c : null))));
   root.append(...[
     head(c, count, { session: sessionInfo(feed).session, scene: scene ? scene.n : getStory().scenes.length + 1 }, rerender),
     table ? tableView(c, rerender) : null,
@@ -144,6 +146,8 @@ function newSceneCard(c, rerender) {
     hazardLine.replaceChildren(el('span', { class: 'muted' }, 'Hazard: '), s.hazard);
     hazardLine.hidden = false;
   };
+  [where, who, stakes].forEach((i, k) => i.setAttribute('data-bot', ['scene-where', 'scene-who', 'scene-stakes'][k]));
+  hazardLine.setAttribute('data-bot', 'scene-hazard');
   const begin = (check) => () => {
     const s = hook ? hookToScene(hook) : null;
     const threadId = hook && stakes.value.trim() === s.stakes ? seedFromHook(hook) : null;
@@ -151,17 +155,17 @@ function newSceneCard(c, rerender) {
     if (check) sceneCheckLine();
     rerender();
   };
-  return el('section', { class: 'card scene-new' },
+  return el('section', { class: 'card scene-new', 'data-bot': 'scene-new', 'data-bot-n': n, 'data-bot-chaos': Settings.journal() ? getJournal().chaos : '' },
     sceneBand('play'),
     el('p', { class: 'eyebrow' }, `Scene ${n}`),
     el('h2', { class: 'scene-title' }, 'Set the scene'),
-    el('div', { class: 'cta-row' }, el('button', { class: 'chip on', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
+    el('div', { class: 'cta-row' }, el('button', { class: 'chip on', 'data-bot': 'scene-hook', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
     withSpark(where, 'where', {}, 'Roll a place'), withSpark(who, 'who', {}, 'Roll who is here'), withSpark(stakes, 'stakes', {}, 'Roll what is at stake'),
     hazardLine,
     el('p', { class: 'small muted spark-note' }, 'Die: a Story Hook entry from the book; tap again for homebrew Meaning Table words.'),
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn', onclick: begin(false) }, icon('flag', { size: 18 }), ' Begin scene'),
-      Settings.journal() ? el('button', { class: 'btn secondary', onclick: begin(true) }, 'Begin + scene check') : null),
+      el('button', { class: 'btn', 'data-bot': 'scene-begin', onclick: begin(false) }, icon('flag', { size: 18 }), ' Begin scene'),
+      Settings.journal() ? el('button', { class: 'btn secondary', 'data-bot': 'scene-begin-check', onclick: begin(true) }, 'Begin + scene check') : null),
     Settings.journal() ? el('p', { class: 'small muted' }, `Scene check rolls a d10 against Chaos ${getJournal().chaos} — homebrew solo tool.`) : null);
 }
 
@@ -176,7 +180,7 @@ function sceneCheckLine() {
 
 function sceneHeader(scene, c, rerender) {
   const j = getJournal();
-  return el('section', { class: 'card scene-head' },
+  return el('section', { class: 'card scene-head', 'data-bot': 'scene', 'data-bot-n': scene.n, 'data-bot-where': scene.where || '', 'data-bot-chaos': Settings.journal() ? j.chaos : '' },
     el('div', { class: 'scene-head-top' },
       el('p', { class: 'eyebrow' }, `Scene ${scene.n}`),
       Settings.journal() ? el('button', { class: 'chip', 'aria-label': `Chaos Factor ${j.chaos} — adjust`, onclick: () => chaosSheet(rerender) },
@@ -300,11 +304,11 @@ function rollLine(r, rerender, narrateFor) {
       el('span', { class: 'small muted' }, facts)),
   ];
   if (narrateFor && rerender) {
-    const say = el('input', { type: 'text', placeholder: passed ? 'Say what happened…' : 'Say how it went wrong…', 'aria-label': 'Say what happened' });
+    const say = el('input', { type: 'text', placeholder: passed ? 'Say what happened…' : 'Say how it went wrong…', 'aria-label': 'Say what happened', 'data-bot': 'narrate' });
     const post = () => { if (!say.value.trim()) return; appendFeed({ kind: 'note', text: say.value.trim(), characterName: narrateFor.identity.name || '' }); rerender(); };
     say.addEventListener('keydown', (e) => { if (e.key === 'Enter') post(); });
-    out.push(el('div', { class: 'narrate' }, withSpark(say, 'story', {}, 'Roll homebrew words'), el('button', { class: 'btn btn-sm', onclick: post }, 'Add')));
-    if (r.complications) out.push(el('button', { class: 'chip narrate-comp', onclick: async () => {
+    out.push(el('div', { class: 'narrate' }, withSpark(say, 'story', {}, 'Roll homebrew words'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
+    if (r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
       const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true.', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
       if (!name) return;
       const ch = getCharacter(narrateFor.id) || narrateFor;
@@ -319,11 +323,11 @@ function rollLine(r, rerender, narrateFor) {
 // ----- choices: what do you do? -----
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
 function choices(c, rerender) {
-  const verb = (s) => el('button', { class: 'verb', 'aria-label': `${HELP.verbs[s.id]} — ${s.name} ${c.skills[s.id]}`,
+  const verb = (s) => el('button', { class: 'verb', 'aria-label': `${HELP.verbs[s.id]} — ${s.name} ${c.skills[s.id]}`, 'data-bot': 'verb', 'data-bot-skill': s.id, 'data-bot-rating': c.skills[s.id],
     onclick: () => openRollRitual(c, rerender, { skill: s.id, verb: HELP.verbs[s.id] }) },
     icon(SKILL_ICO[s.id] || 'd20', { size: 20 }), el('span', { class: 'verb-name' }, HELP.verbs[s.id]),
     el('span', { class: 'verb-num num' }, String(c.skills[s.id])));
-  const chip = (ico, label, fn) => el('button', { class: 'chip', onclick: fn }, icon(ico, { size: 14 }), label);
+  const chip = (ico, label, fn) => el('button', { class: 'chip', 'data-bot': 'choice', 'data-bot-choice': label.toLowerCase().replace(/\s+/g, '-'), onclick: fn }, icon(ico, { size: 14 }), label);
   const go = (id) => () => { location.hash = `#/${id}`; };
   return el('nav', { class: 'choice-dock', 'aria-label': 'What do you do?' },
     el('p', { class: 'choice-q' }, 'What do you do?'),
@@ -354,7 +358,7 @@ function beginCard(items, rerender) {
     el('h3', {}, 'Last time'),
     recapList(sessionRecap(items)),
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn', onclick: () => { appendFeed({ kind: 'session' }); rerender(); } }, icon('star', { size: 18 }), ' Begin session'),
+      el('button', { class: 'btn', 'data-bot': 'begin-session', onclick: () => { appendFeed({ kind: 'session' }); rerender(); } }, icon('star', { size: 18 }), ' Begin session'),
       el('button', { class: 'chip', onclick: () => { welcomedBack = true; rerender(); } }, 'Not now')));
 }
 /** End scene: (solo) were you in control? → Chaos ±1; then the §3.17 rules bundle, and the scene
@@ -381,9 +385,9 @@ function askInControl() {
     const close = modal([el('h2', {}, 'End of scene'),
       el('p', {}, 'Were you in control as the scene ended? In control lowers Chaos; out of control raises it (homebrew).'),
       el('div', { class: 'modal-actions' },
-        el('button', { class: 'btn secondary', onclick: answer(null) }, 'Cancel'),
-        el('button', { class: 'btn secondary', onclick: answer(false) }, 'Not in control (+1)'),
-        el('button', { class: 'btn', onclick: answer(true) }, 'In control (−1)'))],
+        el('button', { class: 'btn secondary', 'data-bot': 'in-control', 'data-bot-value': 'cancel', onclick: answer(null) }, 'Cancel'),
+        el('button', { class: 'btn secondary', 'data-bot': 'in-control', 'data-bot-value': 'no', onclick: answer(false) }, 'Not in control (+1)'),
+        el('button', { class: 'btn', 'data-bot': 'in-control', 'data-bot-value': 'yes', onclick: answer(true) }, 'In control (−1)'))],
     { onClose: () => { if (!done) resolve(null); } });
   });
 }
@@ -425,9 +429,9 @@ function head(c, count, info, rerender) {
   ].filter(Boolean);
   return el('section', { class: 'feed-head' },
     el('div', { class: 'feed-who' },
-      el('button', { class: 'feed-medal', 'aria-label': `Open ${c.identity.name || 'character'}’s sheet`, onclick: go('sheet') }, medallion(c.identity, 44)),
+      el('button', { class: 'feed-medal', 'aria-label': `Open ${c.identity.name || 'character'}’s sheet`, 'data-bot': 'open-sheet', onclick: go('sheet') }, medallion(c.identity, 44)),
       el('div', { class: 'feed-id' },
-        el('strong', { class: 'feed-name' }, c.identity.name || 'Unnamed'),
+        el('strong', { class: 'feed-name', 'data-bot': 'active-character', 'data-bot-id': c.id, 'data-bot-name': c.identity.name || 'Unnamed' }, c.identity.name || 'Unnamed'),
         el('span', { class: 'small muted' }, `Session ${info.session} · Scene ${info.scene}`)),
       count > 1 ? el('button', { class: 'chip', 'aria-label': `Switch character (${count})`, onclick: go('sheet') }, icon('group', { size: 14 }), String(count)) : null,
       // Feed / Table view switch (per-viewer preference).
@@ -452,7 +456,7 @@ function nextUp(c, rerender, scene) {
 }
 
 function noteSheet(c, rerender) {
-  const text = el('textarea', { rows: '3', placeholder: 'What happens? Write it in your own words.', 'aria-label': 'Story line' });
+  const text = el('textarea', { rows: '3', placeholder: 'What happens? Write it in your own words.', 'aria-label': 'Story line', 'data-bot': 'note-text' });
   const post = (kind) => () => {
     if (!text.value.trim()) { showToast('Write something first'); return; }
     appendFeed({ kind, text: text.value.trim(), characterName: c.identity.name || '' });
@@ -461,13 +465,13 @@ function noteSheet(c, rerender) {
   const close = modal([el('h2', {}, 'Write the story'), withSpark(text, 'story', {}, 'Roll homebrew words'),
     el('div', { class: 'modal-actions' },
       el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
-      el('button', { class: 'btn', onclick: post('note') }, 'Add to the story'))], { sheet: true });
+      el('button', { class: 'btn', 'data-bot': 'note-add', onclick: post('note') }, 'Add to the story'))], { sheet: true });
   setTimeout(() => text.focus(), 50);
 }
 
 function askSheet(rerender) {
   const j = getJournal();
-  const q = el('input', { type: 'text', placeholder: 'Ask a yes/no question…', 'aria-label': 'Oracle question' });
+  const q = el('input', { type: 'text', placeholder: 'Ask a yes/no question…', 'aria-label': 'Oracle question', 'data-bot': 'ask-question' });
   const ask = (tier) => () => {
     const r = askOracle(tier, j.chaos);
     appendFeed({ kind: 'oracle', question: q.value.trim(), answer: answerText(r), yes: r.yes, roll: r.roll, chance: r.chance, tierLabel: r.tierLabel });
@@ -476,12 +480,12 @@ function askSheet(rerender) {
   const close = modal([el('h2', {}, 'Ask the oracle'), q,
     el('p', { class: 'small muted' }, `How likely? (Chaos ${j.chaos}) · homebrew, not official rules`),
     el('div', { class: 'ask-tiers' }, ...ORACLE.yesNo.tiers.map((t) =>
-      el('button', { class: 'btn secondary', onclick: ask(t) }, `${t.label} · ${yesChanceFor(t.yes, j.chaos)}%`)))], { sheet: true });
+      el('button', { class: 'btn secondary', 'data-bot': 'ask-tier', 'data-bot-tier': t.id, 'data-bot-chance': yesChanceFor(t.yes, j.chaos), onclick: ask(t) }, `${t.label} · ${yesChanceFor(t.yes, j.chaos)}%`)))], { sheet: true });
   setTimeout(() => q.focus(), 50);
 }
 
 function endSheet(rerender) {
-  const row = (ico, title, sub, fn) => el('button', { class: 'intent-opt', onclick: () => { close(); fn(); } },
+  const row = (ico, title, sub, fn) => el('button', { class: 'intent-opt', 'data-bot': 'end-option', 'data-bot-option': title.toLowerCase().replace(/\s+/g, '-'), onclick: () => { close(); fn(); } },
     el('span', { class: 'intent-ico' }, icon(ico, { size: 22 })),
     el('span', { class: 'intent-text' }, el('strong', {}, title), el('span', { class: 'small muted' }, sub)));
   const close = modal([el('h2', {}, 'End or begin'),

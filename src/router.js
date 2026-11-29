@@ -89,7 +89,7 @@ export function renderNav() {
   const active = tabOf(currentRoute());
   nav.replaceChildren(
     ...TABS.filter((t) => t.nav !== false).map((t) =>
-      el('a', { href: `#/${t.id}`, 'aria-current': active === t.id ? 'page' : null },
+      el('a', { href: `#/${t.id}`, 'aria-current': active === t.id ? 'page' : null, 'data-bot': 'nav', 'data-bot-route': t.id },
         el('span', { class: 'nav-ico', 'aria-hidden': 'true' }, icon(t.ico, { size: 22 })),
         t.label)));
 }

@@ -70,16 +70,17 @@ export function poolsHeader(current, onChange = refresh, { threatFirst = false }
       el('h2', {}, d.name),
       el('p', { class: 'small' }, d.blurb),
       el('div', { class: 'pool-sheet-step' },
-        el('button', { class: 'step-btn big', 'aria-label': `Less ${d.name}`, onclick: () => bump(-1) }, '−'),
+        el('button', { class: 'step-btn big', 'aria-label': `Less ${d.name}`, 'data-bot': 'pool-step', 'data-bot-pool': d.key, 'data-bot-dir': 'down', onclick: () => bump(-1) }, '−'),
         val,
-        el('button', { class: 'step-btn big', 'aria-label': `More ${d.name}`, onclick: () => bump(1) }, '+')),
+        el('button', { class: 'step-btn big', 'aria-label': `More ${d.name}`, 'data-bot': 'pool-step', 'data-bot-pool': d.key, 'data-bot-dir': 'up', onclick: () => bump(1) }, '+')),
       d.max != null ? el('p', { class: 'small muted' }, `Cap ${d.max}.`) : null,
       el('p', { class: 'small muted' }, HELP.pools.steps[3]),
-      el('div', { class: 'modal-actions' }, el('button', { class: 'btn', onclick: () => close() }, 'Done')),
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn', 'data-bot': 'pool-done', onclick: () => close() }, 'Done')),
     ].filter(Boolean), { sheet: true, onClose: () => onChange() });
   };
   return el('div', { class: 'pool-chips' + (defs.length === 2 ? ' two' : ''), role: 'group', 'aria-label': 'Shared resources' },
-    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}`, 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''} — adjust`, onclick: () => open(d) },
+    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}`, 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''} — adjust`,
+      'data-bot': 'pool', 'data-bot-pool': d.key, 'data-bot-amount': d.value, 'data-bot-max': d.max ?? '', onclick: () => open(d) },
       el('span', { class: 'pool-chip-name' }, icon(d.ico, { size: 14 }), d.name),
       // Play redesign: each pool drawn as an object — hourglass, storm cloud, flames — beside its number.
       el('span', { class: 'pool-chip-body' }, poolArt(d.key, d.value, d.max), el('strong', { class: 'pool-chip-val num' }, String(d.value))))));
@@ -162,7 +163,7 @@ function charHeader(c, chars, importer) {
   return el('section', { class: 'card char-header' },
     card,
     el('div', { class: 'tcard-actions' }, flip,
-      el('button', { class: 'btn secondary btn-sm', 'aria-label': `Switch character (${chars.length})`,
+      el('button', { class: 'btn secondary btn-sm', 'aria-label': `Switch character (${chars.length})`, 'data-bot': 'roster',
         onclick: () => charactersDialog(chars, c, importer) }, icon('group', { size: 18 }), ` ${chars.length}`)));
 }
 
@@ -172,14 +173,15 @@ function charactersDialog(chars, current, importer) {
     el('h2', {}, 'Characters'),
     el('ul', { class: 'more-list' }, ...chars.map((c) =>
       el('li', {}, el('button', { class: 'more-row link-row', 'aria-current': c.id === current.id ? 'true' : null,
+        'data-bot': 'char-switch', 'data-bot-id': c.id, 'data-bot-name': c.identity.name || 'Unnamed', 'data-bot-active': c.id === current.id ? 'yes' : 'no',
         onclick: () => { setCurrentCharacterId(c.id); sheetTab = 'overview'; close(); refresh(); } },
         el('span', { class: 'more-text' }, el('strong', {}, c.identity.name || 'Unnamed'),
           el('span', { class: 'small muted' }, [c.identity.archetype, c.identity.factionTemplate].filter(Boolean).map(capitalize).join(' · '))),
         c.id === current.id ? el('span', { class: 'tag' }, 'active') : null)))),
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn', onclick: () => { close(); startCharacterWizard(); } }, '+ New character'),
-      el('button', { class: 'btn secondary', onclick: () => { close(); openPregenPicker(); } }, 'Play an iconic'),
-      el('button', { class: 'btn secondary', onclick: () => { close(); startRandomCharacter(); } }, '🎲 Random')),
+      el('button', { class: 'btn', 'data-bot': 'char-new', onclick: () => { close(); startCharacterWizard(); } }, '+ New character'),
+      el('button', { class: 'btn secondary', 'data-bot': 'char-iconic', onclick: () => { close(); openPregenPicker(); } }, 'Play an iconic'),
+      el('button', { class: 'btn secondary', 'data-bot': 'char-random', onclick: () => { close(); startRandomCharacter(); } }, '🎲 Random')),
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn secondary', onclick: () => { close(); chooseExportTargetDialog(); } }, 'Export (.md)'),
       el('button', { class: 'btn secondary', onclick: () => { close(); importer.input.click(); } }, 'Import (.md)')),

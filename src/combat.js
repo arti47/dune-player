@@ -114,13 +114,13 @@ function showSummary(title, summary, undo, onChange) {
   let undone = false;
   const close = modal([
     el('h2', {}, title),
-    el('ul', {}, ...summary.map((s) => el('li', { class: 'small' }, s))),
+    el('ul', { 'data-bot': 'lifecycle-summary', 'data-bot-kind': title }, ...summary.map((s) => el('li', { class: 'small', 'data-bot': 'lifecycle-line' }, s))),
     el('div', { class: 'modal-actions' },
-      el('button', { class: 'btn secondary', onclick: () => {
+      el('button', { class: 'btn secondary', 'data-bot': 'lifecycle-undo', onclick: () => {
         if (!undone) { undo(); undone = true; onChange && onChange(); showToast('Undone'); }
         close();
       } }, 'Undo'),
-      el('button', { class: 'btn', onclick: () => close() }, 'Done')),
+      el('button', { class: 'btn', 'data-bot': 'lifecycle-done', onclick: () => close() }, 'Done')),
   ]);
 }
 
@@ -218,14 +218,14 @@ function recordSuccessDialog(task, onChange) {
     box,
     el('div', { class: 'modal-actions' },
       el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
-      el('button', { class: 'btn', onclick: apply }, 'Add progress')),
+      el('button', { class: 'btn', 'data-bot': 'task-add', onclick: apply }, 'Add progress')),
   ]);
 }
 
 function taskRow(task, onChange) {
   const done = task.progress >= task.requirement;
   const pct = Math.min(100, Math.round((task.progress / Math.max(1, task.requirement)) * 100));
-  return el('li', { class: 'task-item' + (done ? ' done' : '') },
+  return el('li', { class: 'task-item' + (done ? ' done' : ''), 'data-bot': 'task', 'data-bot-id': task.id, 'data-bot-name': task.name, 'data-bot-progress': task.progress, 'data-bot-req': task.requirement },
     el('div', { class: 'task-head' },
       el('span', { class: 'task-ico' }, icon(/sandworm/i.test(task.name) ? 'worm' : 'hourglass', { size: 18 })),
       el('strong', {}, task.name),
@@ -240,7 +240,7 @@ function taskRow(task, onChange) {
       el('div', { class: 'task-fill', style: `width:${pct}%` })),
     el('div', { class: 'task-foot' },
       el('span', { class: 'small muted' }, `${task.progress} / ${task.requirement}`),
-      el('button', { class: 'btn small secondary', onclick: () => recordSuccessDialog(task, onChange) }, 'Record success')));
+      el('button', { class: 'btn small secondary', 'data-bot': 'task-record', 'data-bot-id': task.id, onclick: () => recordSuccessDialog(task, onChange) }, 'Record success')));
 }
 
 /** The extended-tasks card. `onChange` re-renders the caller. */
@@ -265,7 +265,7 @@ function taskStarters(onChange) {
     emptyState('hourglass', HELP.starters.tasks),
     el('p', { class: 'starter-label' }, 'Ride a sandworm', cite('Sandworm riding')),
     el('div', { class: 'starter-chips' }, ...DATA.sandwormRiding.map((w) =>
-      el('button', { class: 'keep-chip', onclick: () => add(`Ride a sandworm — ${w.size}`, w.requirement) },
+      el('button', { class: 'keep-chip', 'data-bot': 'task-starter', 'data-bot-req': w.requirement, onclick: () => add(`Ride a sandworm — ${w.size}`, w.requirement) },
         `${w.size} · ${w.requirement}`))),
     el('p', { class: 'starter-label' }, 'Other starters'),
     el('div', { class: 'starter-chips' },

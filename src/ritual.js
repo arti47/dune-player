@@ -46,7 +46,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
   function stepSkill() {
     return [head('What are you doing?', 0),
       el('div', { class: 'ritual-grid' }, ...DATA.skills.map((s) => el('button', {
-        class: 'ritual-tile', 'aria-label': `${s.name} ${c.skills[s.id]} — ${s.tag}`,
+        class: 'ritual-tile', 'aria-label': `${s.name} ${c.skills[s.id]} — ${s.tag}`, 'data-bot': 'ritual-skill', 'data-bot-skill': s.id, 'data-bot-rating': c.skills[s.id],
         onclick: () => { st.skill = s.id; st.focus = false; st.step = 1; draw(); } },
         el('span', { class: 'ritual-ico' }, icon(SKILL_ICO[s.id] || 'd20', { size: 22 })),
         el('strong', { class: 'ritual-num num' }, String(c.skills[s.id])),
@@ -56,7 +56,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
 
   function stepDrive() {
     const sk = c.skills[st.skill];
-    const actionBox = opts.verb ? el('input', { type: 'text', class: 'ritual-action', value: st.action,
+    const actionBox = opts.verb ? el('input', { type: 'text', class: 'ritual-action', 'data-bot': 'ritual-action', value: st.action,
       placeholder: `${opts.verb}… what exactly? (optional)`, 'aria-label': 'What do you try?' }) : null;
     if (actionBox) actionBox.addEventListener('input', () => { st.action = actionBox.value; });
     return [head('Why does it matter?', 1),
@@ -64,7 +64,8 @@ export function openRollRitual(c, onDone = null, opts = {}) {
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {
         const s = c.driveStatements && c.driveStatements[id];
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
-        return el('button', { class: 'ritual-row', onclick: () => { st.drive = id; st.step = 2; draw(); } },
+        return el('button', { class: 'ritual-row', 'data-bot': 'ritual-drive', 'data-bot-drive': id, 'data-bot-rating': c.drives[id], 'data-bot-tn': sk + c.drives[id],
+          'data-bot-statement': s && s.text && !s.challenged ? 'yes' : 'no', onclick: () => { st.drive = id; st.step = 2; draw(); } },
           el('span', { class: 'ritual-row-tn' }, el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, 'TN')),
           el('span', { class: 'ritual-row-text' },
             el('strong', {}, `${driveName(id)} ${c.drives[id]}`),
@@ -86,11 +87,11 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     };
     return [head('How hard is it?', 2),
       el('div', { class: 'ritual-diff', role: 'radiogroup', 'aria-label': 'Difficulty' }, ...DATA.difficulty.map((x) =>
-        el('button', { class: 'ritual-pip' + (x.value === st.difficulty ? ' on' : ''), role: 'radio',
+        el('button', { class: 'ritual-pip' + (x.value === st.difficulty ? ' on' : ''), role: 'radio', 'data-bot': 'ritual-diff', 'data-bot-value': x.value,
           'aria-checked': x.value === st.difficulty ? 'true' : 'false', 'aria-label': `${x.value} ${x.name}`,
           onclick: () => { st.difficulty = x.value; draw(); } }, String(x.value)))),
       el('p', { class: 'ritual-diff-name' }, el('strong', {}, d.name), el('span', { class: 'small muted' }, ` — ${d.example}`)),
-      fs.length ? el('button', { class: 'ritual-focus' + (st.focus ? ' on' : ''), 'aria-pressed': st.focus ? 'true' : 'false',
+      fs.length ? el('button', { class: 'ritual-focus' + (st.focus ? ' on' : ''), 'aria-pressed': st.focus ? 'true' : 'false', 'data-bot': 'ritual-focus', 'data-bot-on': st.focus ? 'yes' : 'no',
         onclick: () => { st.focus = !st.focus; draw(); } },
         icon(st.focus ? 'check' : 'target', { size: 16 }),
         el('span', {}, `Focus applies: ${fs.map((f) => f.name).join(' / ')}`),
@@ -98,9 +99,9 @@ export function openRollRitual(c, onDone = null, opts = {}) {
       el('div', { class: 'ritual-sum' },
         el('span', {}, `${DATA.skills.find((s) => s.id === st.skill).name} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
         el('strong', { class: 'num' }, `TN ${tn} · ${pool}d20 · need ${st.difficulty}`)),
-      el('button', { class: 'btn ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
+      el('button', { class: 'btn ritual-go', 'data-bot': 'ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
       el('div', { class: 'ritual-foot' }, back(),
-        el('button', { class: 'chip', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];
+        el('button', { class: 'chip', 'data-bot': 'ritual-more', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];
   }
 
   function draw() {

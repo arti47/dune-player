@@ -72,7 +72,7 @@ function threatCard() {
     el('h3', {}, 'Starting Threat'),
     // Seed the adventure's starting Threat (§3.1: ~2 per player; House type may override).
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn secondary', onclick: async () => {
+      el('button', { class: 'btn secondary', 'data-bot': 'gm-seed-threat', 'data-bot-seed': seed, 'data-bot-players': players, onclick: async () => {
         if (!await confirmModal(`Set Threat to ${seed} (${DATA.threat.perPlayer} × ${players} player${players === 1 ? '' : 's'})? This replaces the current Threat.`, { okLabel: 'Set' })) return;
         savePools({ ...getPools(), threat: seed }); showToast(`Threat set to ${seed}`); refresh();
       } }, `Start adventure Threat (${seed})`)),
@@ -130,7 +130,7 @@ export function hookCard(actions = null) {
   return el('section', { class: 'card' },
     el('h3', {}, 'Story hook generator'),
     el('p', { class: 'small muted intro' }, 'Rolls a d20 on each column (Plot · Goal · Location · Hazard · Character).'),
-    el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: roll }, 'Roll a hook')),
+    el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', 'data-bot': 'hook-roll', onclick: roll }, 'Roll a hook')),
     out);
 }
 

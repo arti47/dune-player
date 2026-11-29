@@ -6,9 +6,12 @@
 
 import { FIREBASE_ENABLED } from '../firebase-config.js';
 import { uid } from './core.js';
+import { Settings } from './settings.js';
 import { getCampaign, saveCampaign, deleteCampaign, deviceUid } from './store.js';
 
-export function cloudEnabled() { return !!FIREBASE_ENABLED; }
+// "This device only" (Settings) keeps a device local even when cloud sync is configured.
+export function cloudEnabled() { return !!FIREBASE_ENABLED && !Settings.localOnly(); }
+export function cloudConfigured() { return !!FIREBASE_ENABLED; }
 
 // Local mode: no-op. Cloud mode: dynamically load the isolated Firebase adapter (so local mode
 // never imports Firebase), init the app + anonymous auth, and start mirroring the campaign/pools.

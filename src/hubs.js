@@ -52,7 +52,7 @@ function sceneIntro(rerender) {
 
 // Tasks and Conflict are launched from the scene's choices (2026-10-13), so each leads back to it.
 const backToStory = () => el('div', { class: 'battle-top' },
-  el('button', { class: 'chip', onclick: () => { location.hash = '#/home'; } }, icon('undo', { size: 14 }), 'Back to the story'));
+  el('button', { class: 'chip', 'data-bot': 'back-to-story', onclick: () => { location.hash = '#/home'; } }, icon('undo', { size: 14 }), 'Back to the story'));
 
 export function renderTaskSeg(root, rerender) {
   root.append(backToStory(), renderTasks(rerender));
@@ -78,7 +78,7 @@ export function renderConflictSeg(root, rerender) {
 export function renderPrep(root, rerender) {
   const c = activeCharacter();
   const count = listCharacters().length;
-  const tile = (ico, title, desc, onclick, cls = '') => el('button', { class: 'prep-tile ' + cls, onclick },
+  const tile = (ico, title, desc, onclick, cls = '') => el('button', { class: 'prep-tile ' + cls, onclick, 'data-bot': 'prep-tile', 'data-bot-tile': typeof title === 'string' ? title : '' },
     el('span', { class: 'prep-ico' }, typeof ico === 'string' ? icon(ico, { size: 26 }) : ico),
     el('strong', {}, title), desc ? el('span', { class: 'small muted' }, desc) : null);
   const go = (id) => () => { location.hash = `#/${id}`; };

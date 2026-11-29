@@ -443,7 +443,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
 
     const oppNeedsRoll = cfg.opposed.on && cfg.opposed.defenderId && cfg.opposed.successes == null;
 
-    const rollBtn = el('button', { class: 'btn', onclick: () => {
+    const rollBtn = el('button', { class: 'btn', 'data-bot': 'roll-go', onclick: () => {
       if (!cfg.coolAuto && !afford) { showToast(`Not enough Momentum (need ${cost}).`); return; }
       if (oppNeedsRoll) { showToast('Roll the defender first.'); return; }
       doRoll();
@@ -582,6 +582,11 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     const verdict = el('div', { class: 'roll-verdict ' + (passed ? 'success' : 'failure') },
         icon(passed ? 'check' : 'threat', { size: 28 }),
         el('h2', { id: 'roll-title' }, passed ? 'Success' : 'Failure', cite('Skill test basics', close)));
+    // Bot readings (play-bots): the inputs a referee needs and the outputs the app worked out.
+    Object.assign(verdict.dataset, { bot: 'roll-result', botSkill: cfg.skill, botDrive: cfg.drive, botTn: tn(), botRating: skillRating(),
+      botFocus: cfg.focus ? 'yes' : 'no', botComp: compThreshold(), botDiff: diff, botDice: result.values.join(','), botBonus: bonusAuto,
+      botAssists: assistDice.map((a) => a.successes).join(','), botSuccesses: successes, botComplications: complications,
+      botPassed: passed ? 'yes' : 'no', botMomentum: momentum, botSac: sacOn ? 'yes' : 'no', botRerolls: result.reRolls });
     setUI(
       verdict,
       el('p', { class: 'small muted' }, `${SKILLS.find((s) => s.id === cfg.skill).name} + ${driveName(cfg.drive)} · TN ${tn()} · Difficulty ${diff}${cfg.architect ? ' · Architect' : ''}${cfg.voice ? ` · +${cfg.voice} Voice` : ''}${cfg.otherMemory && om ? ` · +${om.auto.count} ${om.name}` : ''}`),
@@ -610,7 +615,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
           return f && !passed && diff >= f.minDifficulty ? el('span', { class: 'pill' }, `+${f.points} advancement (${f.trigger})`) : null; })()),
       predStepper,
       sacAvailable ? (() => {
-        const box = el('input', { type: 'checkbox', id: 'roll-sac' });
+        const box = el('input', { type: 'checkbox', id: 'roll-sac', 'data-bot': 'roll-sac' });
         box.checked = cfg.succeedAtCost;
         box.addEventListener('change', () => { cfg.succeedAtCost = box.checked; render(); });
         return el('label', { class: 'toggle-row', for: 'roll-sac' },
@@ -633,7 +638,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
           result.talentRerolls.add(idx);
           render();
         } }, `Re-roll one · ${def.name}${t.skill ? ` (${SKILLS.find((s) => s.id === t.skill)?.name})` : ''}`)),
-        el('button', { class: 'btn apply-btn', onclick: () => commit({ successes, complications, passed, momentum, opposedShortfall, predictions, assistSuccesses, succeedAtCost: sacOn }) }, 'Apply result')),
+        el('button', { class: 'btn apply-btn', 'data-bot': 'roll-apply', onclick: () => commit({ successes, complications, passed, momentum, opposedShortfall, predictions, assistSuccesses, succeedAtCost: sacOn }) }, 'Apply result')),
     );
     // Roll feel (round 2 #6): bring the verdict into view and buzz once per new set of dice
     // (a re-roll buzzes again; toggling options on the same dice does not).
@@ -656,7 +661,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         el('span', { class: 'pill' }, '+0 Momentum'),
         el('span', { class: 'pill' }, '−1 Determination')),
       el('div', { class: 'modal-actions' },
-        el('button', { class: 'btn', onclick: () => commitAuto() }, 'Apply result')),
+        el('button', { class: 'btn', 'data-bot': 'roll-apply', onclick: () => commitAuto() }, 'Apply result')),
     );    if (result.feltKey !== 'auto') { result.feltKey = 'auto'; rollHaptic({ passed: true }); }
   }
 

@@ -143,8 +143,8 @@ export function rollSound(outcome) {
 export function confirmModal(message, { okLabel = 'Confirm', cancelLabel = 'Cancel' } = {}) {
   return new Promise((resolve) => {
     let done = false;
-    const ok = el('button', { class: 'btn', onclick: () => { done = true; close(); resolve(true); } }, okLabel);
-    const cancel = el('button', { class: 'btn secondary', onclick: () => { done = true; close(); resolve(false); } }, cancelLabel);
+    const ok = el('button', { class: 'btn', 'data-bot': 'confirm-ok', onclick: () => { done = true; close(); resolve(true); } }, okLabel);
+    const cancel = el('button', { class: 'btn secondary', 'data-bot': 'confirm-cancel', onclick: () => { done = true; close(); resolve(false); } }, cancelLabel);
     const msgId = `modal-msg-${++modalTitleSeq}`;
     const close = modal(
       [el('p', { id: msgId }, message), el('div', { class: 'modal-actions' }, cancel, ok)],
@@ -158,10 +158,10 @@ export function promptModal(message, { placeholder = '', value = '', okLabel = '
   return new Promise((resolve) => {
     let done = false;
     const msgId = `modal-msg-${++modalTitleSeq}`;
-    const input = el('input', { type: 'text', placeholder, value, 'aria-labelledby': msgId });
+    const input = el('input', { type: 'text', placeholder, value, 'aria-labelledby': msgId, 'data-bot': 'prompt-input' });
     const submit = () => { done = true; close(); resolve(input.value); };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-    const ok = el('button', { class: 'btn', onclick: submit }, okLabel);
+    const ok = el('button', { class: 'btn', 'data-bot': 'prompt-ok', onclick: submit }, okLabel);
     const cancel = el('button', { class: 'btn secondary', onclick: () => { done = true; close(); resolve(null); } }, 'Cancel');
     const close = modal(
       [el('p', { id: msgId }, message), wrap ? wrap(input) : input, el('div', { class: 'modal-actions' }, cancel, ok)],

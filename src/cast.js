@@ -197,7 +197,7 @@ export function reviewThreads() {
     const marks = {};
     const row = (t) => {
       const opts = [['', 'No change'], ['moved', 'Moved'], ['resolved', 'Resolved']];
-      const btns = opts.map(([v, label]) => el('button', { class: 'chip' + (v === '' ? ' on' : ''), 'aria-pressed': v === '' ? 'true' : 'false', onclick: () => {
+      const btns = opts.map(([v, label]) => el('button', { class: 'chip' + (v === '' ? ' on' : ''), 'aria-pressed': v === '' ? 'true' : 'false', 'data-bot': 'thread-mark', 'data-bot-thread': t.id, 'data-bot-mark': v || 'none', onclick: () => {
         if (v) marks[t.id] = v; else delete marks[t.id];
         btns.forEach((b, i) => { const on = opts[i][0] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       } }, label));
@@ -210,7 +210,7 @@ export function reviewThreads() {
       withSpark(fresh, 'thread', {}, 'Roll a Story Hook plot'),
       el('div', { class: 'modal-actions' },
         el('button', { class: 'btn secondary', onclick: finish(false) }, 'Cancel'),
-        el('button', { class: 'btn', onclick: finish(true) }, 'Continue'))],
+        el('button', { class: 'btn', 'data-bot': 'review-go', onclick: finish(true) }, 'Continue'))],
     { sheet: true, onClose: () => { if (!done) resolve(null); } });
   });
 }

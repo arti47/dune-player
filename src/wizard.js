@@ -261,7 +261,7 @@ function renderWizard(state, rerender) {
   } }, state.step === 0 ? 'Cancel' : 'Back');
 
   const finishLabel = state.mode === 'inPlay' ? 'Start playing' : 'Create character';
-  const next = el('button', { class: 'btn', onclick: () => {
+  const next = el('button', { class: 'btn', 'data-bot': isLast ? 'wizard-finish' : 'wizard-next', onclick: () => {
     const err = step.validate(state);
     if (err) { showToast(err); return; }
     if (isLast) {
@@ -1118,7 +1118,7 @@ export function openPregenPicker() {
   for (const p of PREGENS) {
     grid.append(optionCard(false, p.identity.name,
       `${SKILL_NAME[topSkill(p)]}-focused · ${p.talents.map((t) => t.name).slice(0, 3).join(', ')}…`,
-      () => instantiatePregen(p)));
+      () => instantiatePregen(p), null, { 'data-bot': 'pregen', 'data-bot-id': p.id || p.identity.name, 'data-bot-name': p.identity.name }));
   }
   wrap.append(grid,
     el('div', { class: 'wizard-nav' },
@@ -1144,8 +1144,8 @@ export function instantiatePregen(pregen, dest = 'sheet') {
 }
 
 // ---------- Small UI helpers ----------
-function optionCard(selected, title, desc, onclick, crest = null) {
-  return el('button', { class: 'option-card' + (selected ? ' selected' : '') + (crest ? ' has-crest' : ''), onclick, 'aria-pressed': selected ? 'true' : 'false' },
+function optionCard(selected, title, desc, onclick, crest = null, bot = null) {
+  return el('button', { class: 'option-card' + (selected ? ' selected' : '') + (crest ? ' has-crest' : ''), onclick, 'aria-pressed': selected ? 'true' : 'false', ...(bot || {}) },
     crest,
     el('div', { class: 'option-body' },
       el('div', { class: 'option-title' }, title),
@@ -1256,7 +1256,7 @@ function renderHouseWizard(state, rerender) {
     state.step--; rerender();
   } }, state.step === 0 ? 'Cancel' : 'Back');
   const isLast = state.step === HOUSE_STEPS.length - 1;
-  const next = el('button', { class: 'btn', onclick: () => {
+  const next = el('button', { class: 'btn', 'data-bot': isLast ? 'wizard-finish' : 'wizard-next', onclick: () => {
     const err = step.validate(state);
     if (err) { showToast(err); return; }
     if (isLast) { finishHouse(state); return; }

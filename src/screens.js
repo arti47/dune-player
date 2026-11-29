@@ -5,7 +5,7 @@ import { Settings, TOGGLE_DEFS } from './settings.js';
 import { showToast } from './ui.js';
 import { listCharacters, currentCharacterId, exportAll, importAll, wipeData, WIPE_CATEGORIES } from './store.js';
 import { confirmModal, promptModal, modal, foldCard } from './ui.js';
-import { getActiveCampaign, createCampaign, myMember, setMyRole, setMyDisplayName, setMyCharacter, party, leaveCampaign, joinCampaign, renameMember, removeMember, canManageParty } from './sync.js';
+import { getActiveCampaign, createCampaign, myMember, setMyRole, setMyDisplayName, setMyCharacter, party, leaveCampaign, joinCampaign, renameMember, removeMember, canManageParty, cloudConfigured } from './sync.js';
 import { applyTheme } from './main.js';
 import { startCharacterWizard, openPregenPicker, startHouseWizard, startRandomCharacter, instantiatePregen } from './wizard.js';
 import { PREGENS } from '../data-pregens.js';
@@ -661,7 +661,7 @@ function campaignCard() {
   const card = el('section', { class: 'card' });
   const draw = () => {
     const c = getActiveCampaign();
-    const kids = [el('h3', {}, 'Campaign & party')];
+    const kids = [el('h3', {}, 'Campaign & party'), cloudConfigured() ? localOnlyRow() : null];
     if (!c) {
       kids.push(
         el('p', { class: 'small muted' },
@@ -757,6 +757,19 @@ function campaignCard() {
   };
   draw();
   return card;
+}
+
+// "This device only": keep this device off cloud sync (takes effect on the next load).
+function localOnlyRow() {
+  const box = el('input', { type: 'checkbox', id: 'tg-local-only', 'data-bot': 'local-only' });
+  box.checked = Settings.localOnly();
+  box.addEventListener('change', () => {
+    Settings.set('localOnly', box.checked);
+    showToast(box.checked ? 'This device only — reload to disconnect' : 'Cloud sync on — reload to connect');
+  });
+  return el('div', { class: 'toggle-row' },
+    el('label', { for: 'tg-local-only' }, el('div', {}, 'This device only'),
+      el('div', { class: 'small muted' }, 'Keep this device off cloud sync: an offline table or a test phone. Applies on the next load.')), box);
 }
 
 // ---------- Settings / About ----------

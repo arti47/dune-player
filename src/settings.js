@@ -43,6 +43,9 @@ export const Settings = {
   level()              { const l = read().level; return ['novice', 'player', 'veteran'].includes(l) ? l : 'player'; },
   // Roll sounds (2026-10-07): synthesized sand hiss on a roll, drum on a crit. Off unless switched on.
   sound()              { return read().sound === true; },
+  // This device only (2026-11-29): keep this device local even when cloud sync is configured —
+  // an offline table, a test phone, the play bots. Off unless switched on.
+  localOnly()          { return read().localOnly === true; },
 
   // Onboarding & tutorial state (§13 sign-off): { seen, completedLessons[], pregenId }.
   // seen gates the one-time first-launch prompt; completedLessons drives the menu ticks;

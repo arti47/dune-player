@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "test": "node tests/run.mjs",
-    "serve": "python3 -m http.server 8321"
+    "serve": "python3 -m http.server 8321",
+    "bots": "play-bots run",
+    "bots:quick": "play-bots run --quick"
   },
   "devDependencies": {
-    "playwright-core": "1.48"
+    "playwright-core": "1.48",
+    "play-bots": "github:arti47/play-bots#v1.0.0"
   }
 }

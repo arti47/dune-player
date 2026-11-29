@@ -2121,5 +2121,28 @@ console.log('\n— Scene links: hooks, threads, cast, fights (2026-10-13) —');
   check('cast.js in the app shell', readFileSync(join(root, 'service-worker.js'), 'utf8').includes('./src/cast.js'));
 }
 
+console.log('\n— Play bots + This device only (2026-11-29) —');
+{
+  const mem = new Map(); globalThis.localStorage = { getItem: (k) => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const { Settings } = await import(join(root, 'src/settings.js'));
+  const sync = await import(join(root, 'src/sync.js'));
+  const { FIREBASE_ENABLED } = await import(join(root, 'firebase-config.js'));
+  check('This device only is off by default', Settings.localOnly() === false && sync.cloudEnabled() === !!FIREBASE_ENABLED);
+  Settings.set('localOnly', true);
+  check('This device only keeps cloud sync off and initSync loads nothing', sync.cloudEnabled() === false && (await sync.initSync()) === false && sync.cloudConfigured() === !!FIREBASE_ENABLED);
+  Settings.set('localOnly', false);
+  check('the toggle sits in Campaign & party only when cloud sync is configured', /cloudConfigured\(\) \? localOnlyRow\(\) : null/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')));
+  const tags = { 'src/roller.js': ["bot: 'roll-result'", "'data-bot': 'roll-apply'"], 'src/ritual.js': ["'ritual-drive'", "'ritual-diff'", "'ritual-go'"],
+    'src/feed.js': ["'data-bot': 'verb'", "'data-bot': 'scene-begin'", "'data-bot': 'story-line'", "'data-bot': 'in-control'", "'data-bot': 'active-character'"],
+    'src/sheet.js': ["'data-bot': 'pool'", "'data-bot': 'char-switch'", "'data-bot': 'roster'"], 'src/combat.js': ["'data-bot': 'task'", "'data-bot': 'lifecycle-summary'"],
+    'src/ui.js': ["'confirm-ok'", "'prompt-input'"], 'src/router.js': ["'data-bot': 'nav'"], 'src/cast.js': ["'thread-mark'", "'review-go'"] };
+  const missing = Object.entries(tags).flatMap(([f, ts]) => { const src = readFileSync(join(root, f), 'utf8'); return ts.filter((t) => !src.includes(t)).map((t) => `${f} ${t}`); });
+  check('the play bots\' data-bot tags are in place', missing.length === 0, missing.join(', '));
+  check('pool reading is data-bot-amount (data-bot-value would be clobbered by the bots\' value read)', !/'data-bot': 'pool'[^\n]*'data-bot-value'/.test(readFileSync(join(root, 'src/sheet.js'), 'utf8')));
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']
+    && JSON.parse(readFileSync(join(root, 'bots/package.json'), 'utf8')).type === 'commonjs');
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

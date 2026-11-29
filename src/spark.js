@@ -76,7 +76,7 @@ export function withSpark(input, kind, ctx = {}, label = 'Roll an idea') {
     input.value = text;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  const btn = el('button', { type: 'button', class: 'spark-btn', 'aria-label': label, title: label, onclick: (e) => {
+  const btn = el('button', { type: 'button', class: 'spark-btn', 'aria-label': label, title: label, 'data-bot': 'spark', 'data-bot-kind': kind, onclick: (e) => {
     e.preventDefault(); e.stopPropagation();
     const step = sparkStep(kind, input.value, last, typeof ctx === 'function' ? ctx() : ctx);
     if (step.fill != null) { last = step.last; set(step.fill); slot.replaceChildren(); return; }

@@ -1,1 +1,4 @@
 node_modules/
+# play-bots
+bots/reports/
+bots/.drive/
