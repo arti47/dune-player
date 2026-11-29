@@ -4,7 +4,8 @@ const ref = require("./referee");
 
 const wait = (ctx, ms = 120) => ctx.page.waitForTimeout(ms);
 const num = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
-const story = (ctx, kind, text, mech) => { (ctx.mem.story = ctx.mem.story || []).push({ kind, text, mech }); };
+// One story for the whole table (on a phone-each run every device has its own ctx.mem; the bots are shared).
+const story = (ctx, kind, text, mech) => { const m = ctx.bots[0].mem; (m.story = m.story || []).push({ kind, text, mech }); };
 const stat = (ctx, k, n = 1) => { ctx.mem.stats[k] = (ctx.mem.stats[k] || 0) + n; };
 const report = async (ctx, bot, list) => { for (const f of list) await ctx.find(f.type, f.message, f.detail, bot); };
 
@@ -270,4 +271,72 @@ async function gmHook(ctx, gm) {
   await toPlay(ctx, gm);
 }
 
-module.exports = { wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };
+// ----- a phone each: the campaign, the party, the shared pools -----
+async function campaignCard(ctx, bot) {
+  if (!(await toPrep(ctx, bot))) return false;
+  if (!(await ctx.need(bot, "prep-tile", { where: { tile: "Settings" } }, "Open Settings:"))) return false;
+  await ctx.screen.waitFor("fold", { key: "campaign" }, 1500);
+  if (!(await ctx.screen.has("camp-create")) && !(await ctx.screen.has("camp-code"))) await ctx.need(bot, "fold", { where: { key: "campaign" } }, "Open Campaign & party:");
+  return (await ctx.screen.waitFor("camp-create", null, 1200)) || ctx.screen.waitFor("camp-code", null, 800);
+}
+
+async function hostCampaign(ctx, bot, { gm }) {
+  if (!(await campaignCard(ctx, bot))) return null;
+  if (!(await ctx.need(bot, "camp-create", null, "Create a campaign:"))) return null;
+  await ctx.screen.type("prompt-input", "The Spice Must Flow");
+  await ctx.need(bot, "prompt-ok", null, "Name the campaign:");
+  if (!(await ctx.screen.waitFor("camp-code", null, 2000))) { await ctx.find("stall", "Creating a campaign showed no join code", "", bot); return null; }
+  const code = (await ctx.screen.read("camp-code")).code;
+  if (!/^[a-z]+-[a-z]+-[a-z]+$/.test(code || "")) await ctx.find("invariant", `The join code "${code}" is not three words`, "", bot);
+  if (gm) await chooseRole(ctx, bot, "gm");
+  story(ctx, "party", `${bot.name} opens the campaign — join code ${code}`);
+  return code;
+}
+
+async function chooseRole(ctx, bot, role) {
+  const r = await ctx.screen.choose("camp-role", role);
+  if (!r.ok) await ctx.find("stall", `Could not set the role to ${role} (${r.why})`, "", bot);
+  await wait(ctx, 200);
+  await ctx.screen.waitFor("camp-role", null, 1000);
+}
+
+async function joinCampaign(ctx, bot, code) {
+  if (!(await campaignCard(ctx, bot))) return false;
+  if (!(await ctx.need(bot, "camp-join", null, "Join by code:"))) return false;
+  await ctx.screen.type("prompt-input", code);
+  await ctx.need(bot, "prompt-ok", null, "Enter the join code:");
+  if (!(await ctx.screen.waitFor("camp-code", null, 6000))) { await ctx.find("sync", `Joining with the code ${code} never showed the campaign`, (await ctx.screen.toasts()).map((t) => t.text).join(" · "), bot); return false; }
+  story(ctx, "party", `${bot.name} joins with the code`);
+  return true;
+}
+
+// Pick this bot's character in the campaign (the party list shows it on every phone).
+async function claimCharacter(ctx, bot) {
+  const sel = await ctx.screen.read("camp-char");
+  const opt = sel && (sel.options || []).find((o) => o.text === bot.mem.name);
+  if (!opt) { await ctx.find("stall", `${bot.mem.name} is not offered as "Your character"`, "", bot); return; }
+  await ctx.screen.choose("camp-char", opt.value);
+  await wait(ctx, 200);
+}
+
+async function party(ctx) {
+  return (await ctx.screen.all("party-row")).map((r) => `${r.name}|${r.role}|${r.character}`).sort();
+}
+
+// Bump a shared pool through its chip's sheet (−/+), then close the sheet.
+async function bumpPool(ctx, bot, key, dir) {
+  if (!(await ctx.need(bot, "pool", { where: { pool: key } }, `Adjust ${key}:`))) return false;
+  if (!(await ctx.need(bot, "pool-step", { where: { pool: key, dir } }, `Adjust ${key}:`))) return false;
+  await ctx.need(bot, "pool-done", null, `Close the ${key} sheet:`);
+  await wait(ctx, 120);
+  return true;
+}
+
+async function gmToScreen(ctx, gm) {
+  if (await ctx.screen.has("hook-roll")) return true;
+  if (!(await toPrep(ctx, gm))) return false;
+  if (!(await ctx.need(gm, "prep-tile", { where: { tile: "GM screen" } }, "Open the GM screen:"))) return false;
+  return ctx.screen.waitFor("hook-roll", null, 1500);
+}
+
+module.exports = { campaignCard, hostCampaign, chooseRole, joinCampaign, claimCharacter, party, bumpPool, gmToScreen, wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };

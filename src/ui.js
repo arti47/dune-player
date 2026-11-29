@@ -177,7 +177,7 @@ export function promptModal(message, { placeholder = '', value = '', okLabel = '
 const foldOpen = new Map();
 export function foldCard(key, title, defaultOpen, ...body) {
   const d = el('details', { class: 'card collapse-card' },
-    el('summary', {}, el('h3', {}, title)),
+    el('summary', { 'data-bot': 'fold', 'data-bot-key': key }, el('h3', {}, title)),
     el('div', { class: 'fold-body' }, ...body.filter((n) => n != null)));
   d.open = foldOpen.has(key) ? foldOpen.get(key) : !!defaultOpen;
   d.addEventListener('toggle', () => foldOpen.set(key, d.open));

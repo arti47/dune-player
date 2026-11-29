@@ -47,7 +47,7 @@ export async function initCloud() {
   });
   // If a campaign already exists on this device, publish it and start watching.
   const c = store.getCampaign();
-  if (c) { pushCampaign(); watchCampaign(c.id); }
+  if (c) pushCampaign();   // attaches the watcher once my member node is written (a reload mid-write would be refused)
   return uid;
 }
 
@@ -113,6 +113,20 @@ function pushPools() {
   if (iAmGM(c)) fns.set(nodeRef(currentCampaignId, 'threat'), p.threat ?? 0).catch((e) => console.error('push threat failed:', e));
 }
 
+/** Redraw the open screen after synced data changes, so pool chips and the party list show what
+ *  the other phones did. Waits while a dialog is open or a field has focus (never interrupts typing). */
+let redrawTimer = null;
+export function remoteRedraw() {
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(() => {
+    const busy = document.querySelector('[aria-modal="true"]')
+      || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    if (busy) { remoteRedraw(); return; }
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }, busyDelay());
+}
+const busyDelay = () => (document.querySelector('[aria-modal="true"]') ? 500 : 120);
+
 /** Subscribe to a campaign's remote state and mirror it into the local store (echo-guarded). */
 function watchCampaign(id) {
   if (watchingId === id) return;
@@ -121,6 +135,7 @@ function watchCampaign(id) {
   fns.onValue(campaignRef(id), (snap) => {
     const remote = snap.val();
     if (!remote) return;
+    const before = JSON.stringify([store.getCampaign(), store.getPools()]);
     applyingRemote = true;
     try {
       const local = store.getCampaign() || { id };
@@ -133,6 +148,7 @@ function watchCampaign(id) {
         store.savePools(pools);
       }
     } finally { applyingRemote = false; }
+    if (JSON.stringify([store.getCampaign(), store.getPools()]) !== before) remoteRedraw();
   }, (err) => { watchingId = null; console.error('watch campaign failed (retrying on next change):', err); });
 }
 

@@ -8,6 +8,7 @@ import { pips } from './icons.js';
 import { medallion } from './crests.js';
 import { poolsHeader } from './sheet.js';
 import { Settings } from './settings.js';
+import { party } from './sync.js';
 import { getPools, savePools, listCharacters } from './store.js';
 import { confirmModal, showToast } from './ui.js';
 import { DATA } from '../data.js';
@@ -66,7 +67,9 @@ function planetCard() {
 
 // ---------- Threat pool ----------
 function threatCard() {
-  const players = Math.max(1, listCharacters().length);
+  // In a campaign the table is the party's players (GM excluded); otherwise this device's characters.
+  const members = party();
+  const players = Math.max(1, members.length ? members.filter((m) => m.role !== 'gm').length : listCharacters().length);
   const seed = players * DATA.threat.perPlayer;
   return el('section', { class: 'card' },
     el('h3', {}, 'Starting Threat'),

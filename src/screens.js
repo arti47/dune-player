@@ -667,13 +667,13 @@ function campaignCard() {
         el('p', { class: 'small muted' },
           'Group your table under a shared campaign with a memorable join code. It works on this device now; real-time sync across devices arrives with cloud mode.'),
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn', onclick: async () => {
+          el('button', { class: 'btn', 'data-bot': 'camp-create', onclick: async () => {
             const name = await promptModal('Name your campaign', { placeholder: 'e.g. The Spice Must Flow', okLabel: 'Create' });
             if (name == null) return;
             createCampaign({ name, displayName: 'Player' });
             showToast('Campaign created'); draw();
           } }, 'Create a campaign'),
-          el('button', { class: 'btn secondary', onclick: async () => {
+          el('button', { class: 'btn secondary', 'data-bot': 'camp-join', onclick: async () => {
             const code = await promptModal('Enter a join code', { placeholder: 'word-word-word', okLabel: 'Join' });
             if (!code) return;
             try { await joinCampaign(code); showToast('Joined campaign'); draw(); }
@@ -697,14 +697,14 @@ function campaignCard() {
         card.replaceChildren(...kids.filter((k) => k != null));
         return;
       }
-      const roleSel = el('select', { id: 'camp-role', 'aria-label': 'Your role' },
+      const roleSel = el('select', { id: 'camp-role', 'aria-label': 'Your role', 'data-bot': 'camp-role' },
         el('option', { value: 'player', selected: me.role === 'player' ? '' : null }, 'Player'),
         el('option', { value: 'gm', selected: me.role === 'gm' ? '' : null }, 'Gamemaster'));
       roleSel.addEventListener('change', () => { setMyRole(roleSel.value); showToast(`Role: ${roleSel.value === 'gm' ? 'Gamemaster' : 'Player'}`); draw(); });
 
       // Which of my saved characters I play in this campaign (§7 members.characterId).
       const myChars = listCharacters();
-      const charSel = el('select', { id: 'camp-char', 'aria-label': 'Your character' },
+      const charSel = el('select', { id: 'camp-char', 'aria-label': 'Your character', 'data-bot': 'camp-char' },
         el('option', { value: '', selected: !me.characterId ? '' : null }, '— none —'),
         ...myChars.map((ch) => el('option', { value: ch.id, selected: me.characterId === ch.id ? '' : null }, ch.identity?.name || 'Unnamed')));
       charSel.addEventListener('change', () => {
@@ -714,7 +714,8 @@ function campaignCard() {
       });
 
       const manage = canManageParty();
-      const partyRow = (m) => el('li', { class: 'party-row' },
+      const partyRow = (m) => el('li', { class: 'party-row', 'data-bot': 'party-row', 'data-bot-uid': m.uid, 'data-bot-name': m.displayName || 'Player',
+          'data-bot-role': m.role === 'gm' ? 'gm' : 'player', 'data-bot-character': m.characterName || '', 'data-bot-me': m.isMe ? 'yes' : 'no' },
         el('div', {},
           el('span', {}, m.displayName || 'Player'),
           el('span', { class: 'small muted' }, ` · ${m.role === 'gm' ? 'GM' : 'Player'}${m.characterName ? ' · ' + m.characterName : ''}${m.isOwner ? ' · owner' : ''}${m.isMe ? ' · you' : ''}`)),
@@ -730,7 +731,7 @@ function campaignCard() {
 
       kids.push(
         el('p', {}, el('strong', {}, c.meta.name)),
-        el('p', { class: 'small' }, 'Join code: ', el('code', {}, c.meta.joinCode),
+        el('p', { class: 'small' }, 'Join code: ', el('code', { 'data-bot': 'camp-code', 'data-bot-code': c.meta.joinCode }, c.meta.joinCode),
           el('button', { class: 'btn secondary', style: 'margin-left:8px', 'aria-label': 'Copy join code',
             onclick: () => { try { navigator.clipboard?.writeText(c.meta.joinCode); } catch {} showToast('Join code copied'); } }, 'Copy')),
         el('p', { class: 'small muted' }, 'Share this code so teammates can join once cloud sync is enabled.'),

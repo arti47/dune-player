@@ -2139,6 +2139,19 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   const missing = Object.entries(tags).flatMap(([f, ts]) => { const src = readFileSync(join(root, f), 'utf8'); return ts.filter((t) => !src.includes(t)).map((t) => `${f} ${t}`); });
   check('the play bots\' data-bot tags are in place', missing.length === 0, missing.join(', '));
   check('pool reading is data-bot-amount (data-bot-value would be clobbered by the bots\' value read)', !/'data-bot': 'pool'[^\n]*'data-bot-value'/.test(readFileSync(join(root, 'src/sheet.js'), 'utf8')));
+  const cloudSrc = readFileSync(join(root, 'src/cloud.js'), 'utf8');
+  check('a synced campaign/pool change redraws the screen (not while a dialog is open or a field has focus)',
+    /export function remoteRedraw/.test(cloudSrc) && /aria-modal="true"/.test(cloudSrc) && /!== before\) remoteRedraw\(\)/.test(cloudSrc));
+  check('on boot the campaign listener waits for my member write (no direct watch beside pushCampaign)', !/pushCampaign\(\); watchCampaign\(/.test(cloudSrc));
+  {
+    const gmSrc = readFileSync(join(root, 'src/gm.js'), 'utf8');
+    check('starting Threat counts the party\'s players in a campaign (GM excluded), else this device\'s characters',
+      /members\.filter\(\(m\) => m\.role !== 'gm'\)\.length : listCharacters\(\)\.length/.test(gmSrc));
+    const c = sync.createCampaign({ name: 'T', displayName: 'GM', role: 'gm' });
+    const cc = store.getCampaign(); cc.members.p1 = { displayName: 'A', role: 'player' }; cc.members.p2 = { displayName: 'B', role: 'player' }; store.saveCampaign(cc);
+    check('party lists 2 players + 1 GM for the seed count', sync.party().filter((m) => m.role !== 'gm').length === 2);
+    store.deleteCampaign();
+  }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']
     && JSON.parse(readFileSync(join(root, 'bots/package.json'), 'utf8')).type === 'commonjs');
