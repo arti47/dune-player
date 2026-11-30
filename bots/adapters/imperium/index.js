@@ -9,6 +9,7 @@
    phone and compared after the network goes quiet.
    Referee: referee.js, from the rulebook. Flows: flows.js, data-bot tags only. */
 const F = require("./flows");
+const RULES = require("./rules");
 
 const MODES = ["solo", "p2-gm", "p3-gm", "p2-co", "p3-co", "p2-gm-tabs", "p3-co-tabs"];   // append new modes at the end (seeds)
 const SKILLS = ["battle", "communicate", "discipline", "move", "understand"];
@@ -52,6 +53,8 @@ module.exports = {
   // Dialogs close by tapping their backdrop; toasts are .toast.
   screenMap: { "dialog-close": { css: ".modal-overlay" }, toast: { css: ".toast" } },
 
+  rules: RULES,        // the rules inventory the report's coverage matrix is measured against
+  mutants: require("./mutants"),
   styleHints: { fighter: { skills: ["battle", "move"] }, caster: { skills: ["understand", "communicate"] }, cautious: { skills: ["discipline", "understand"] }, chaos: { skills: SKILLS } },
 
   async setup(ctx) {
@@ -119,7 +122,10 @@ module.exports = {
     for (const p of await ctx.screen.all("pool")) {
       const v = Number(p.amount), max = p.max === "" ? null : Number(p.max);
       if (!(v >= 0)) out.push({ message: `${p.pool} shows ${p.amount}` });
-      if (max != null && v > max) out.push({ message: `${p.pool} ${v} is above its cap ${max}` });
+      // The book's caps (§3.1): Momentum 6, Determination 3 — counted toward rules coverage when the pool is full.
+      const cap = { momentum: 6, determination: 3 }[p.pool];
+      if (cap != null && v >= cap) await ctx.verify(null, `${p.pool}-cap`, v > cap || (max != null && max !== cap) ? [{ type: "invariant", message: `${p.pool} ${v} with a cap of ${max}, the rules say ${cap}` }] : []);
+      else if (max != null && v > max) out.push({ message: `${p.pool} ${v} is above its cap ${max}` });
     }
     for (const l of await ctx.screen.all("story-line", { kind: "roll" })) {
       for (const d of String(l.dice || "").split(",").filter(Boolean).map(Number)) if (!(d >= 1 && d <= 20)) out.push({ message: `A story roll shows a d20 of ${d}` });

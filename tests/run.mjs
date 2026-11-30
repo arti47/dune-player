@@ -2199,6 +2199,24 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('referee: an NPC\'s Momentum goes to Threat', ref.poolsAfterAttack({ before: { momentum: 2, threat: 3 }, after: { momentum: 2, threat: 5 }, hit: false, atkSucc: 0, diff: 2, shortfall: 2, atkNpc: false, defNpc: true }).length === 0);
     check('referee: a focus advance costs the focuses owned; skill 10 + earlier skill advances', ref.advanceCost('focus', { focuses: 4 }) === 4 && ref.advanceCost('skill', { skillAdvances: 1 }) === 11);
   }
+  {
+    // Rules coverage (play-bots 1.2.0): the inventory is valid, the bots' checks all name a rule in it,
+    // and every planted bug still matches the code (a stale one would prove nothing).
+    const { createRequire } = await import('node:module');
+    const req = createRequire(join(root, 'package.json'));
+    const inv = req('./bots/adapters/imperium/rules.js');
+    const { validate } = req('play-bots/core/coverage');
+    check('the bots\' rules inventory is valid (ids, a rule, a status, a why for manual/gap)', validate(inv).length === 0, validate(inv).join('; '));
+    const ids = new Set(inv.map((r) => r.id));
+    const flowsSrc = readFileSync(join(root, 'bots/adapters/imperium/flows.js'), 'utf8') + readFileSync(join(root, 'bots/adapters/imperium/index.js'), 'utf8');
+    const used = [...flowsSrc.matchAll(/"([a-z0-9]+(?:-[a-z0-9]+)+)"/g)].map((m) => m[1]).filter((x) => /^(target|dice|die|crit|difficulty|momentum|complication|succeed|buy|threat|determination|opposed|extended|sandworm|attack|defeat|turn|keep|round|earn|advance|homebrew)-/.test(x));
+    const unknown = [...new Set(used)].filter((x) => !ids.has(x) && !/^(defeat-req|attack-?$)/.test(x));
+    check('every rule id the bots verify is in the inventory', unknown.length === 0, unknown.join(', '));
+    const muts = req('./bots/adapters/imperium/mutants.js');
+    const stale = muts.filter((m) => readFileSync(join(root, m.file), 'utf8').split(m.find).length !== 2).map((m) => m.id);
+    check(`every planted bug (${muts.length}) matches its file exactly once`, stale.length === 0, stale.join(', '));
+    check('every planted bug targets a checked rule', muts.every((m) => (inv.find((r) => r.id === m.rule) || {}).status === 'checked'), muts.filter((m) => (inv.find((r) => r.id === m.rule) || {}).status !== 'checked').map((m) => m.id).join(', '));
+  }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']
     && JSON.parse(readFileSync(join(root, 'bots/package.json'), 'utf8')).type === 'commonjs');

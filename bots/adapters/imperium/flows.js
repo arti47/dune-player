@@ -8,6 +8,23 @@ const num = (v) => (v === undefined || v === null || v === "" ? null : Number(v)
 const story = (ctx, kind, text, mech) => { const m = ctx.bots[0].mem; (m.story = m.story || []).push({ kind, text, mech }); };
 const stat = (ctx, k, n = 1) => { ctx.mem.stats[k] = (ctx.mem.stats[k] || 0) + n; };
 const report = async (ctx, bot, list) => { for (const f of list) await ctx.find(f.type, f.message, f.detail, bot); };
+// A referee check for inventory rules (rules.js): every id counts as run, findings go on the first.
+// An id is listed only when the situation it covers came up (a natural 1 for "crit-natural-1"…).
+async function verify(ctx, bot, ids, list) {
+  const [first, ...rest] = [...new Set([].concat(ids).filter(Boolean))];
+  if (!first) return report(ctx, bot, list);
+  await ctx.verify(bot, first, list);
+  for (const id of rest) await ctx.verify(bot, id, []);
+}
+const diceOf = (r) => String(r.dice || "").split(",").filter(Boolean).map(Number);
+function rollIds(r) {
+  const d = diceOf(r), comp = num(r.comp) || 20;
+  return ["die-success", "difficulty-pass", d.includes(1) && "crit-natural-1", r.focus === "yes" && d.some((x) => x !== 1 && x <= num(r.rating)) && "crit-focus",
+    d.some((x) => x >= comp) && "complication", r.passed === "yes" && num(r.momentum) > 0 && "momentum-extra", r.sac === "yes" && "succeed-at-cost"];
+}
+function extrasIds(r) {
+  return ["dice-pool", num(r.bought) > 0 && "buy-dice-cost", r.auto1 === "yes" && "determination-auto1", num(r.rerolls) > 0 && "determination-reroll", r.passed !== "yes" && num(r.diff) >= 3 && "earn-failure"];
+}
 
 async function pool(ctx, key) { const p = await ctx.screen.read("pool", { pool: key }); return p ? num(p.amount) : null; }
 
@@ -131,8 +148,9 @@ async function test(ctx, bot, skill, difficulty, { extras = false } = {}) {
   if (res.skill !== skill || res.drive !== drive.drive) await ctx.find("consistency", `Chose ${skill} + ${drive.drive}, the roll used ${res.skill} + ${res.drive}`, "", bot);
   if (num(res.diff) !== difficulty) await ctx.find("consistency", `Chose Difficulty ${difficulty}, the roll used ${res.diff}`, "", bot);
   if (used && num(res.bought) !== used.bought) await ctx.find("consistency", `Bought ${used.bought} dice, the roll shows ${res.bought}`, "", bot);
-  await report(ctx, bot, ref.roll(res));
-  await report(ctx, bot, ref.rollExtras(res, { statement }));
+  await verify(ctx, bot, rollIds(res), ref.roll(res));
+  await verify(ctx, bot, extrasIds(res), ref.rollExtras(res, { statement }));
+  await verify(ctx, bot, "target-number", num(res.tn) === num(res.rating) + num(drive.rating) ? [] : [{ type: "rules", message: `Target number ${res.tn}, the rules say ${res.rating} + ${drive.rating} (Skill + Drive)` }]);
   // A failed roll with Determination to spend: re-roll the dice that missed.
   if (extras && res.passed !== "yes" && res.canReroll === "yes" && r.chance(0.6)) {
     const dice = String(res.dice).split(",").map(Number);
@@ -142,22 +160,32 @@ async function test(ctx, bot, skill, difficulty, { extras = false } = {}) {
       if (await ctx.need(bot, "roll-reroll", null, "Re-roll with Determination:")) {
         await wait(ctx, 120);
         const res2 = await ctx.screen.read("roll-result");
-        await report(ctx, bot, ref.rerollKept(dice, String(res2.dice).split(",").map(Number), chosen));
-        await report(ctx, bot, ref.roll(res2));
-        await report(ctx, bot, ref.rollExtras(res2, { statement }));
+        await verify(ctx, bot, "determination-reroll", ref.rerollKept(dice, String(res2.dice).split(",").map(Number), chosen));
+        await verify(ctx, bot, rollIds(res2), ref.roll(res2));
+        await verify(ctx, bot, extrasIds(res2), ref.rollExtras(res2, { statement }));
         story(ctx, "roll", `${bot.mem.name} spends Determination to re-roll ${chosen.length} ${chosen.length === 1 ? "die" : "dice"}`, `[${res.dice}] → [${res2.dice}]`);
         stat(ctx, "Determination re-rolls");
         res = res2;
       }
     }
   }
+  // Still failed: sometimes succeed at a cost (a bare success for one complication).
+  if (res.passed !== "yes" && (await ctx.screen.has("roll-sac")) && r.chance(0.25)) {
+    await ctx.screen.check("roll-sac", true);
+    await wait(ctx, 100);
+    res = await ctx.screen.read("roll-result");
+    await verify(ctx, bot, rollIds(res), ref.roll(res));
+    await verify(ctx, bot, extrasIds(res), ref.rollExtras(res, { statement }));
+    stat(ctx, "succeed at a cost");
+  }
   if (!(await ctx.need(bot, "roll-apply", null, "Apply the result:"))) return null;
   await wait(ctx, 200);
   await toPlay(ctx, bot);
   const after = await pools3(ctx);
   if (before.momentum != null && after.momentum != null) {
-    if (before.threat == null || after.threat == null) await report(ctx, bot, ref.momentumAfterRoll(before.momentum, num(res.momentum), after.momentum));
-    else await report(ctx, bot, ref.poolsAfterRoll(before, after, res));
+    const capped = before.momentum + (num(res.momentum) || 0) > 6 && "momentum-cap";
+    if (before.threat == null || after.threat == null) await verify(ctx, bot, ["momentum-extra", capped], ref.momentumAfterRoll(before.momentum, num(res.momentum), after.momentum));
+    else await verify(ctx, bot, ["momentum-extra", capped, num(res.bought) > 0 && (res.buyWith === "threat" ? "buy-dice-threat" : "buy-dice-cost"), (res.auto1 === "yes" || num(res.rerolls) > 0) && "determination-auto1"], ref.poolsAfterRoll(before, after, res));
   }
   // Advancement ledger: the book's earn for this roll (the app's own answer is checked above).
   if (res.passed !== "yes" && num(res.diff) >= 3) ledger(bot).earned += 1;
@@ -203,7 +231,7 @@ async function rollWithOptions(ctx, bot, { before, statement }) {
   }
   const gate = await ctx.screen.read("roll-auto1");
   if (gate) {
-    await report(ctx, bot, ref.determinationGate({ shownEligible: gate.eligible === "yes", statement, det: before.determination ?? num(gate.det) }));
+    await verify(ctx, bot, "determination-gate", ref.determinationGate({ shownEligible: gate.eligible === "yes", statement, det: before.determination ?? num(gate.det) }));
     if (gate.eligible === "yes" && r.chance(0.5)) await ctx.screen.check("roll-auto1", true);
   }
   if (!(await ctx.need(bot, "roll-go", null, "Roll:"))) return null;
@@ -230,7 +258,7 @@ async function ask(ctx, bot) {
   const tiers = await ctx.screen.all("ask-tier");
   const t = ctx.rng.pick(tiers);
   const chance = num(t.chance);
-  if (!(chance >= 5 && chance <= 95)) await ctx.find("invariant", `Oracle odds out of range: ${chance}%`, "", bot);
+  await verify(ctx, bot, "homebrew-oracle-odds", chance >= 5 && chance <= 95 ? [] : [{ type: "invariant", message: `Oracle odds out of range: ${chance}%` }]);
   await ctx.need(bot, "ask-tier", { where: { tier: t.tier } }, "Ask the oracle:");
   await wait(ctx, 150);
   const lines = await ctx.screen.all("story-line", { kind: "oracle" });
@@ -248,6 +276,8 @@ async function longEffort(ctx, bot, skill, difficulty) {
   await wait(ctx, 200);
   if (!(await ctx.screen.has("task"))) {
     const starters = await ctx.screen.all("task-starter");
+    const reqs = starters.map((x) => num(x.req)).sort((a, b) => a - b);
+    await verify(ctx, bot, "sandworm-riding", reqs.join() === "4,8,12,16" ? [] : [{ type: "rules", message: `Sandworm riding requirements ${reqs.join(" / ")}, the rules say 4 / 8 / 12 / 16` }]);
     const s = starters.sort((a, b) => num(a.req) - num(b.req))[0];
     if (!s) { await ctx.find("stall", "No task starters on an empty Tasks screen", "", bot); return; }
     await ctx.need(bot, "task-starter", { where: { req: s.req } }, "Start a task:");
@@ -262,7 +292,7 @@ async function longEffort(ctx, bot, skill, difficulty) {
     await wait(ctx, 150);
     const after = await ctx.screen.read("task", { id: task.id });
     if (!after) await ctx.find("stall", "The task vanished after recording progress", "", bot);
-    else await report(ctx, bot, ref.taskProgress(before, num(after.progress)));
+    else await verify(ctx, bot, "extended-task", ref.taskProgress(before, num(after.progress)));
     story(ctx, "task", `${task.name}: ${before} → ${after ? after.progress : "?"} / ${task.req}`);
     stat(ctx, "task progress");
   }
@@ -296,7 +326,7 @@ async function endScene(ctx, bot, { solo }) {
   const fresh = await ctx.screen.read("scene-new");
   if (!fresh) await ctx.find("stall", "After End scene there is no Set the scene card", "", bot);
   const chaosAfter = solo && fresh ? num(fresh.chaos) : null;
-  await report(ctx, bot, ref.sceneEnd({ momentumBefore, momentumAfter, chaosBefore, chaosAfter, inControl }));
+  await verify(ctx, bot, ["momentum-scene-decay", solo && "homebrew-chaos"], ref.sceneEnd({ momentumBefore, momentumAfter, chaosBefore, chaosAfter, inControl }));
   story(ctx, "end", `Scene ${sc.n} ends${solo ? ` (${inControl ? "in control" : "not in control"}, Chaos ${chaosBefore} → ${chaosAfter})` : ""}`, `Momentum ${momentumBefore} → ${momentumAfter}`);
   stat(ctx, "scenes ended");
 }
@@ -338,6 +368,7 @@ async function attackOnce(ctx, bot, attacker, { checkReq } = {}) {
   const fsBefore = await fighters(ctx);
   if (!(await ctx.need(bot, "fighter-attack", { where: { id: attacker.id } }, `Attack with ${attacker.name}:`))) return null;
   if (!(await ctx.screen.waitFor("atk-def-roll", null, 1200))) { await ctx.find("stall", "The attack opened no defender roll", "", bot); return null; }
+  if (ctx.rng.chance(0.3)) await ctx.screen.tap("atk-assets", { where: { dir: "up" } });   // a shield or cover in the defender's zone
   await ctx.need(bot, "atk-def-roll", null, "The defender rolls first:");
   const def = await ctx.screen.read("atk-def");
   if (!def) { await ctx.find("stall", "Rolling the defender showed no result", "", bot); return null; }
@@ -345,18 +376,18 @@ async function attackOnce(ctx, bot, attacker, { checkReq } = {}) {
   const atk = await ctx.screen.read("atk-atk");
   const res = await ctx.screen.read("atk-resolve");
   if (!atk || !res) { await ctx.find("stall", "Rolling the attack showed no result", "", bot); return null; }
-  await report(ctx, bot, ref.attack({ def, atk, res: { ...res, quality: 0 } }));
+  await verify(ctx, bot, ["opposed-test", res.hit === "yes" && "attack-hit-score", num(def.assets) > 0 && "attack-defence-assets"], ref.attack({ def, atk, res: { ...res, quality: 0 } }));
   const target = fsBefore.find((f) => f.id === res.target);
-  if (checkReq && target && target.npc === "no") await report(ctx, bot, ref.defeatRequirement({ req: num(target.req), rating: num(def.rating) }));
+  if (checkReq && target && target.npc === "no") await verify(ctx, bot, "defeat-requirement-pc", ref.defeatRequirement({ req: num(target.req), rating: num(def.rating) }));
   if (!(await ctx.need(bot, "atk-apply", null, "Apply the attack:"))) return null;
   await wait(ctx, 200);
   const after = await pools2(ctx);
   const fsAfter = await fighters(ctx);
   const t2 = fsAfter.find((f) => f.id === res.target);
   const hit = res.hit === "yes";
-  if (hit && target && t2) await report(ctx, bot, ref.defeatTrack({ before: num(target.progress), score: num(res.score), after: num(t2.progress), req: num(t2.req), defeatedShown: t2.defeated === "yes", tier: target.tier }));
+  if (hit && target && t2) await verify(ctx, bot, ["defeat-track", target.tier === "minor" && "defeat-minor-npc"], ref.defeatTrack({ before: num(target.progress), score: num(res.score), after: num(t2.progress), req: num(t2.req), defeatedShown: t2.defeated === "yes", tier: target.tier }));
   if (before.momentum != null && after.momentum != null && before.threat != null && after.threat != null)
-    await report(ctx, bot, ref.poolsAfterAttack({ before, after, hit, atkSucc: num(atk.successes), diff: num(res.diff), shortfall: num(res.shortfall), atkNpc: atk.npc === "yes", defNpc: def.npc === "yes" }));
+    await verify(ctx, bot, [hit && num(atk.successes) > num(res.diff) && "attack-momentum", !hit && num(res.shortfall) > 0 && "opposed-shortfall", (atk.npc === "yes" || def.npc === "yes") && (hit ? num(atk.successes) > num(res.diff) : num(res.shortfall) > 0) && "attack-momentum"], ref.poolsAfterAttack({ before, after, hit, atkSucc: num(atk.successes), diff: num(res.diff), shortfall: num(res.shortfall), atkNpc: atk.npc === "yes", defNpc: def.npc === "yes" }));
   story(ctx, "fight", `${attacker.name} attacks ${target ? target.name : "?"} — ${hit ? `hit for ${res.score}${t2 && t2.defeated === "yes" ? ", defeated" : ""}` : `miss, short by ${res.shortfall}`}`, `defender [${def.dice}] ${def.successes} · attacker [${atk.dice}] ${atk.successes} vs ${res.diff}`);
   stat(ctx, "attacks");
   return { hit, target: t2 };
@@ -372,8 +403,8 @@ async function takeTurn(ctx, bot, f) {
   await wait(ctx, 150);
   const c2 = await ctx.screen.read("conflict");
   if (!c2) return false;
-  await report(ctx, bot, ref.turnPassed({ sideBefore: c.side, actorSide: f.side, kept: keep, sideAfter: c2.side }));
-  if (keep) await report(ctx, bot, ref.keepCost({ before, after: await pools2(ctx) }));
+  await verify(ctx, bot, "turn-passing", ref.turnPassed({ sideBefore: c.side, actorSide: f.side, kept: keep, sideAfter: c2.side }));
+  if (keep) await verify(ctx, bot, "keep-initiative-cost", ref.keepCost({ before, after: await pools2(ctx) }));
   return true;
 }
 
@@ -406,7 +437,7 @@ async function fight(ctx, bot, gm) {
       await ctx.need(bot, "conflict-next", null, "Next round:");
       await wait(ctx, 120);
       const c3 = await ctx.screen.read("conflict");
-      if (c3) await report(ctx, bot, ref.newRound({ lastActorSide, sideAfter: c3.side }));
+      if (c3) await verify(ctx, bot, "round-opener", ref.newRound({ lastActorSide, sideAfter: c3.side }));
     }
   }
   const pc = (await fighters(ctx)).find((f) => f.npc === "no" && f.char);
@@ -429,7 +460,7 @@ async function takePain(ctx, bot) {
   await ctx.need(bot, "pain", null, "Take the Pain point:");
   await wait(ctx, 150);
   ledger(bot).earned += 1;
-  if (await ctx.screen.has("pain")) await ctx.find("rules", "The Pain point can be taken a second time for the same defeat", "", bot);
+  await verify(ctx, bot, "earn-pain", (await ctx.screen.has("pain")) ? [{ type: "rules", message: "The Pain point can be taken a second time for the same defeat" }] : []);
   stat(ctx, "Pain points");
 }
 
@@ -459,12 +490,12 @@ async function advance(ctx, bot) {
   await wait(ctx, 100);
   const talents = (await ctx.screen.all("talent")).map((t) => t.name);
   const det = await pool(ctx, "determination");
-  if (det != null) await report(ctx, bot, ref.startDetermination({ det, talents }));
+  if (det != null) await verify(ctx, bot, "determination-start", ref.startDetermination({ det, talents }));
   await ctx.screen.tap("sheet-tab", { where: { tab: "advance" } });
   if (!(await ctx.screen.waitFor("adv", null, 1000))) { await ctx.find("stall", "The Advancement section did not open", "", bot); return; }
   let a = advReading(await ctx.screen.read("adv"));
   const L = ledger(bot);
-  if (a.points !== L.earned - (L.spent || 0)) await ctx.find("rules", `Advancement points show ${a.points}, the rules say ${L.earned - (L.spent || 0)}`, `earned ${L.earned} (Failure at Difficulty 3+, Pain, awards), spent ${L.spent || 0}`, bot);
+  await verify(ctx, bot, "advance-points", a.points === L.earned - (L.spent || 0) ? [] : [{ type: "rules", message: `Advancement points show ${a.points}, the rules say ${L.earned - (L.spent || 0)}`, detail: `earned ${L.earned} (Failure at Difficulty 3+, Pain, awards), spent ${L.spent || 0}` }]);
   // Pick the cheapest advance the book allows; a GM award (major Ambition, 3) if short.
   const options = () => {
     const out = [];
@@ -485,7 +516,7 @@ async function advance(ctx, bot) {
   }
   if (!pick) return;
   const open = await ctx.screen.read("adv-open");
-  await report(ctx, bot, ref.advanceGate({ purchased: a.purchased, canBuy: !!open && !open.disabled }));
+  await verify(ctx, bot, "advance-per-adventure", ref.advanceGate({ purchased: a.purchased, canBuy: !!open && !open.disabled }));
   if (!open || open.disabled) return;
   await ctx.need(bot, "adv-open", null, "Purchase an advance:");
   await ctx.screen.choose("adv-type", pick.type);
@@ -500,10 +531,10 @@ async function advance(ctx, bot) {
   if (!(await ctx.need(bot, "adv-buy", null, "Buy the advance:"))) { await ctx.screen.closeDialogs(2); return; }
   await wait(ctx, 150);
   const b = advReading(await ctx.screen.read("adv"));
-  await report(ctx, bot, ref.advancePurchase({ type: pick.type, target: pick.target, before: a, after: b, shownCost: num(cost.cost) }));
+  await verify(ctx, bot, { skill: "advance-skill", focus: "advance-focus", assetQuality: "advance-asset-quality" }[pick.type], ref.advancePurchase({ type: pick.type, target: pick.target, before: a, after: b, shownCost: num(cost.cost) }));
   L.spent = (L.spent || 0) + ref.advanceCost(pick.type, a, pick.target);
   const open2 = await ctx.screen.read("adv-open");
-  await report(ctx, bot, ref.advanceGate({ purchased: b.purchased, canBuy: !!open2 && !open2.disabled }));
+  await verify(ctx, bot, "advance-per-adventure", ref.advanceGate({ purchased: b.purchased, canBuy: !!open2 && !open2.disabled }));
   story(ctx, "advance", `${bot.mem.name} buys an advance: ${pick.type}${pick.type === "assetQuality" ? "" : ` (${pick.target})`} for ${cost.cost}`);
   stat(ctx, "advances");
   await toPlay(ctx, bot);
@@ -526,7 +557,7 @@ async function gmSeedThreat(ctx, gm, players) {
   await wait(ctx, 150);
   const threat = await pool(ctx, "threat");
   // Core: about 2 Threat per player at the start of an adventure.
-  if (threat !== 2 * players) await ctx.find("rules", `Starting Threat shows ${threat}, the rules say ${2 * players} (2 per player)`, "", gm);
+  await verify(ctx, gm, "threat-start", threat === 2 * players ? [] : [{ type: "rules", message: `Starting Threat shows ${threat}, the rules say ${2 * players} (2 per player)` }]);
   story(ctx, "gm", `The GM starts the adventure with ${threat} Threat`);
 }
 

@@ -24,9 +24,10 @@ import { DATA } from '../data.js';
 import { NPCS } from '../data-npcs.js';
 
 /** A compact −/value/+ stepper (local copy; combat.js has no sheet import). */
-function stepper(value, onChange, { min = 0, max = 99, label = '' } = {}) {
-  const dec = el('button', { class: 'step-btn', 'aria-label': `Decrease ${label}`, onclick: () => onChange(Math.max(min, value - 1)) }, '−');
-  const inc = el('button', { class: 'step-btn', 'aria-label': `Increase ${label}`, onclick: () => onChange(Math.min(max, value + 1)) }, '+');
+function stepper(value, onChange, { min = 0, max = 99, label = '', bot = null } = {}) {
+  const tag = (dir) => (bot ? { 'data-bot': bot, 'data-bot-dir': dir } : {});
+  const dec = el('button', { class: 'step-btn', 'aria-label': `Decrease ${label}`, ...tag('down'), onclick: () => onChange(Math.max(min, value - 1)) }, '−');
+  const inc = el('button', { class: 'step-btn', 'aria-label': `Increase ${label}`, ...tag('up'), onclick: () => onChange(Math.min(max, value + 1)) }, '+');
   if (value <= min) dec.disabled = true;
   if (value >= max) inc.disabled = true;
   return el('div', { class: 'stepper' }, dec, el('span', { class: 'stat-val' }, String(value)), inc);
@@ -683,7 +684,7 @@ export function renderConflict(onChange) {
         el('div', { class: 'field' }, el('span', {}, 'Defence skill'), defSkillSel),
         el('p', { class: 'small muted' }, `Defence pool: ${capOf(st.defSkill)} ${def.skills[st.defSkill] || 0} + ${defDrive ? driveName(defDrive) : '—'} ${defDrive ? def.drives[defDrive] : 0} = TN ${defTN}`),
         el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Defensive assets in zone (+1 Diff each)'),
-          stepper(st.defAssets, (v) => { st.defAssets = v; render(); }, { min: 0, max: 6, label: 'defensive assets' })),
+          stepper(st.defAssets, (v) => { st.defAssets = v; render(); }, { min: 0, max: 6, label: 'defensive assets', bot: 'atk-assets' })),
         el('div', { class: 'cta-row' },
           el('button', { class: 'btn secondary', 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, false); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
           st.defResult ? el('span', { class: 'small', 'data-bot': 'atk-def', 'data-bot-dice': st.defResult.dice.join(','), 'data-bot-tn': defTN,
