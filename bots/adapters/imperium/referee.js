@@ -11,7 +11,26 @@
    - End of scene: Momentum −1 (never below 0).
    - Extended task: each passed test scores 2 points (+ an applicable asset's Quality, 0 here).
    - Homebrew solo tool (labelled in the app, not official rules): Chaos −1 when in control,
-     +1 when not, kept within 1–9. */
+     +1 when not, kept within 1–9.
+   - Buying dice (before the roll): the 1st, 2nd and 3rd extra d20 cost 1, 2 and 3 Momentum
+     (so 1 / 3 / 6 in all), or the same amount goes to the GM as Threat. Base 2 dice, max 5.
+   - Determination (cap 3) is spent only when the chosen drive has an unchallenged statement:
+     1 point = one die counts as a 1 before the roll; 1 point = re-roll any dice after it (the
+     dice not chosen keep their faces).
+   - Advancement: failing a test at Difficulty 3+ earns 1 point; being defeated in a conflict
+     earns 1 (Pain). Costs: skill +1 = 10 + 1 per earlier skill advance (each skill once, cap 8);
+     new focus (skill ≥ 6) = focuses owned; new talent = 3 × talents owned; asset Quality +1 =
+     3 × current Quality. At most one advance per adventure.
+   - Start of an adventure: Determination resets to 1 (+1 with Unquestionable Loyalty), cap 3.
+   - Conflict attack (an opposed test): the defender rolls first; their successes + 1 per
+     defensive asset = the attacker's Difficulty; a tie goes to the attacker. A hit scores
+     2 + the attacking asset's Quality on the target's defeat track; defeated when the track
+     reaches its requirement (a Minor NPC: the first hit). Extra successes are Momentum for the
+     side that rolled them. On a miss the defender gains the shortfall as Momentum. NPCs have no
+     Momentum pool: whatever Momentum an NPC gains goes to Threat.
+   - A PC's defeat requirement starts at the defending skill for that conflict type.
+   - Turns: after a turn the initiative passes to the other side (Keep the Initiative: it stays,
+     2 Momentum, never twice in a row). A new round opens with the side opposite the last actor. */
 const num = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
 const MOMENTUM_CAP = 6;
 const SCENE_DECAY = 1;
@@ -69,4 +88,147 @@ function taskProgress(before, after) {
   return after === want ? [] : [{ type: "rules", message: `Extended task: progress shows ${after}, the rules say ${want}`, detail: `${before} + ${TASK_BASE} for one passed test` }];
 }
 
-module.exports = { roll, momentumAfterRoll, sceneEnd, taskProgress, MOMENTUM_CAP };
+const DET_CAP = 3;
+const BUY_COSTS = [1, 2, 3];
+const BASE_DICE = 2, MAX_DICE = 5;
+const FAIL_EARN_DIFF = 3;
+const HIT_BASE = 2;
+const KEEP_COST = 2;
+const ADV = { skillBase: 10, skillPerPrev: 1, skillCap: 8, focusMinSkill: 6, talentPer: 3, qualityPer: 3, perAdventure: 1 };
+const buyCost = (n) => BUY_COSTS.slice(0, n).reduce((a, b) => a + b, 0);
+const successesOf = (dice, tn, rating, focus) => dice.reduce((n, d) => n + (d <= tn ? ((d === 1 || (focus && d <= rating)) ? 2 : 1) : 0), 0);
+const out1 = (cond, message, detail) => (cond ? [] : [{ type: "rules", message, detail }]);
+
+// The roll's dice pool, Determination use and earned advancement, from the result's readings.
+function rollExtras(r, { statement }) {
+  const dice = String(r.dice || "").split(",").filter(Boolean).map(Number);
+  const bought = num(r.bought) || 0;
+  const out = [];
+  out.push(...out1(dice.length === Math.min(MAX_DICE, BASE_DICE + bought), `Dice rolled: ${dice.length}, the rules say ${BASE_DICE} + ${bought} bought`, `[${dice.join(", ")}]`));
+  out.push(...out1(bought <= MAX_DICE - BASE_DICE, `Bought ${bought} dice, the most is ${MAX_DICE - BASE_DICE}`));
+  out.push(...out1(num(r.cost) === buyCost(bought), `Buying ${bought} dice costs ${r.cost}, the rules say ${buyCost(bought)}`));
+  if (r.auto1 === "yes") {
+    out.push(...out1(statement, "Determination was spent on a drive with no unchallenged statement"));
+    out.push(...out1(dice.includes(1), "Spent Determination for an automatic 1, but no die shows a 1", `[${dice.join(", ")}]`));
+  }
+  if (num(r.rerolls) > 0) out.push(...out1(statement, "Determination re-roll on a drive with no unchallenged statement"));
+  const want = r.passed !== "yes" && num(r.diff) >= FAIL_EARN_DIFF ? 1 : 0;
+  out.push(...out1(num(r.earn) === want, `Advancement from this roll: the app gives ${r.earn}, the rules say ${want}`, `${r.passed === "yes" ? "success" : "failure"} at Difficulty ${r.diff}`));
+  return out;
+}
+
+// Determination may be spent only with Determination left and an unchallenged statement on the drive.
+function determinationGate({ shownEligible, statement, det }) {
+  const want = statement && det > 0;
+  return out1(shownEligible === want, `Determination offered: ${shownEligible ? "yes" : "no"}, the rules say ${want ? "yes" : "no"}`, `statement ${statement ? "unchallenged" : "none/challenged"}, Determination ${det}`);
+}
+
+// A re-roll changes only the chosen dice.
+function rerollKept(before, after, chosen) {
+  const out = [];
+  for (let i = 0; i < before.length; i++) if (!chosen.includes(i) && before[i] !== after[i]) out.push({ type: "rules", message: `Re-roll changed die ${i + 1}, which was not chosen`, detail: `[${before.join(", ")}] → [${after.join(", ")}]` });
+  return out;
+}
+
+// Pools after applying a roll: Momentum (cap 6), Threat, Determination.
+function poolsAfterRoll(b, a, r) {
+  const bought = num(r.bought) || 0, cost = buyCost(bought), withM = r.buyWith === "momentum";
+  const gained = num(r.momentum) || 0;
+  const m = Math.min(MOMENTUM_CAP, Math.max(0, b.momentum - (withM ? cost : 0)) + gained);
+  const t = b.threat + (bought && !withM ? cost : 0);
+  const d = Math.max(0, Math.min(DET_CAP, b.determination - (r.auto1 === "yes" ? 1 : 0) - (num(r.rerolls) || 0)));
+  const detail = `before M ${b.momentum} T ${b.threat} D ${b.determination}; bought ${bought} (${cost}${bought ? (withM ? " Momentum" : " Threat") : ""}), +${gained} Momentum, auto-1 ${r.auto1}, re-rolls ${r.rerolls || 0}`;
+  return [
+    ...out1(a.momentum === m, `Momentum after the roll: the app shows ${a.momentum}, the rules say ${m}`, detail),
+    ...(a.threat == null ? [] : out1(a.threat === t, `Threat after the roll: the app shows ${a.threat}, the rules say ${t}`, detail)),
+    ...(a.determination == null ? [] : out1(a.determination === d, `Determination after the roll: the app shows ${a.determination}, the rules say ${d}`, detail)),
+  ];
+}
+
+// One attack: defender first, tie to the attacker, hit = 2 + Quality, shortfall to the defender.
+function attack({ def, atk, res }) {
+  const dd = String(def.dice).split(",").map(Number), ad = String(atk.dice).split(",").map(Number);
+  const dSucc = successesOf(dd, num(def.tn), num(def.rating), false);
+  const aSucc = successesOf(ad, num(atk.tn), num(atk.rating), atk.focus === "yes");
+  const diff = dSucc + (num(def.assets) || 0);
+  const hit = aSucc >= diff;
+  const at = `defender [${dd.join(", ")}] TN ${def.tn} · attacker [${ad.join(", ")}] TN ${atk.tn}${atk.focus === "yes" ? ` (focus ≤ ${atk.rating})` : ""}`;
+  return [
+    ...out1(num(def.successes) === dSucc, `Defender successes: the app says ${def.successes}, the rules say ${dSucc}`, at),
+    ...out1(num(atk.successes) === aSucc, `Attacker successes: the app says ${atk.successes}, the rules say ${aSucc}`, at),
+    ...out1(num(res.diff) === diff, `Attack Difficulty: the app says ${res.diff}, the rules say ${diff} (defender successes + defensive assets)`, at),
+    ...out1((res.hit === "yes") === hit, `Attack: the app says ${res.hit === "yes" ? "hit" : "miss"}, the rules say ${hit ? "hit" : "miss"} (a tie goes to the attacker)`, at),
+    ...(hit ? out1(num(res.score) === HIT_BASE + (num(res.quality) || 0), `A hit scores ${res.score}, the rules say ${HIT_BASE} + Quality`) : out1(num(res.shortfall) === diff - aSucc, `Shortfall ${res.shortfall}, the rules say ${diff - aSucc}`)),
+  ];
+}
+
+// Pools after an attack is applied. Momentum gained by an NPC goes to Threat.
+function poolsAfterAttack({ before, after, hit, atkSucc, diff, shortfall, atkNpc, defNpc }) {
+  let m = before.momentum, t = before.threat;
+  const gain = (npc, n) => { if (!n) return; if (npc) t += n; else m = Math.min(MOMENTUM_CAP, m + n); };
+  if (hit) gain(atkNpc, atkSucc - diff); else gain(defNpc, shortfall);
+  const detail = `${hit ? `hit, ${atkSucc - diff} extra successes for the ${atkNpc ? "NPC" : "PC"} attacker` : `miss, shortfall ${shortfall} to the ${defNpc ? "NPC" : "PC"} defender`}; before M ${before.momentum} T ${before.threat}`;
+  return [
+    ...out1(after.momentum === m, `Momentum after the attack: the app shows ${after.momentum}, the rules say ${m}`, detail),
+    ...out1(after.threat === t, `Threat after the attack: the app shows ${after.threat}, the rules say ${t}`, detail),
+  ];
+}
+
+function defeatTrack({ before, score, after, req, defeatedShown, tier }) {
+  const want = before + score;
+  const defeated = tier === "minor" ? true : req >= 1 && want >= req;
+  return [
+    ...out1(after === want, `Defeat track: the app shows ${after}, the rules say ${before} + ${score} = ${want}`),
+    ...out1(defeatedShown === defeated, `Defeated: the app says ${defeatedShown ? "yes" : "no"}, the rules say ${defeated ? "yes" : "no"}`, `${want} / ${req}${tier === "minor" ? " (a Minor NPC falls to one hit)" : ""}`),
+  ];
+}
+
+function turnPassed({ sideBefore, actorSide, kept, sideAfter }) {
+  const want = kept ? actorSide : actorSide === "a" ? "b" : "a";
+  return out1(sideAfter === want, `After the turn side ${sideAfter.toUpperCase()} acts, the rules say side ${want.toUpperCase()}`, `${actorSide.toUpperCase()} acted${kept ? " and kept the initiative" : ""} (was ${sideBefore.toUpperCase()})`);
+}
+function newRound({ lastActorSide, sideAfter }) {
+  const want = lastActorSide === "a" ? "b" : "a";
+  return out1(sideAfter === want, `The new round opens with side ${sideAfter.toUpperCase()}, the rules say side ${want.toUpperCase()} (opposite the last actor)`);
+}
+function keepCost({ before, after }) {
+  const m = before.momentum >= KEEP_COST ? before.momentum - KEEP_COST : before.momentum;
+  const t = before.momentum >= KEEP_COST ? before.threat : before.threat + KEEP_COST;
+  return [...out1(after.momentum === m, `Keep the Initiative: Momentum shows ${after.momentum}, the rules say ${m}`), ...out1(after.threat === t, `Keep the Initiative: Threat shows ${after.threat}, the rules say ${t}`)];
+}
+
+// What an advance costs, from the character's own numbers on the sheet.
+function advanceCost(type, a, target) {
+  if (type === "skill") return ADV.skillBase + ADV.skillPerPrev * a.skillAdvances;
+  if (type === "focus") return a.focuses;
+  if (type === "talent") return ADV.talentPer * a.talents;
+  if (type === "assetQuality") return ADV.qualityPer * (a.assets[target] || 0);
+  return null;
+}
+function advancePurchase({ type, target, before, after, shownCost }) {
+  const cost = advanceCost(type, before, target);
+  const out = [...out1(shownCost === cost, `${type} advance costs ${shownCost}, the rules say ${cost}`)];
+  out.push(...out1(after.points === before.points - cost, `Points after buying: ${after.points}, the rules say ${before.points} − ${cost}`));
+  out.push(...out1(after.purchased === before.purchased + 1, `Advances this adventure: ${after.purchased}, the rules say ${before.purchased + 1}`));
+  if (type === "skill") {
+    out.push(...out1(after.skills[target] === Math.min(ADV.skillCap, before.skills[target] + 1), `${target} after the advance: ${after.skills[target]}, the rules say ${before.skills[target] + 1}`));
+    out.push(...out1(!before.skillsAdvanced.includes(target), `${target} was advanced a second time (each skill once)`));
+    out.push(...out1(before.skills[target] < ADV.skillCap, `${target} advanced past ${ADV.skillCap}`));
+  }
+  if (type === "focus") out.push(...out1(after.focuses === before.focuses + 1, `Focuses after the advance: ${after.focuses}, the rules say ${before.focuses + 1}`));
+  return out;
+}
+function advanceGate({ purchased, canBuy }) {
+  const want = purchased < ADV.perAdventure;
+  return out1(canBuy === want, `Buying an advance is ${canBuy ? "open" : "closed"} with ${purchased} bought this adventure, the rules allow ${ADV.perAdventure}`);
+}
+function startDetermination({ det, talents }) {
+  const want = Math.min(DET_CAP, 1 + (talents.includes("Unquestionable Loyalty") ? 1 : 0));
+  return out1(det === want, `Determination at the start of the adventure: ${det}, the rules say ${want}`);
+}
+function defeatRequirement({ req, rating }) {
+  return out1(req === rating, `A PC's defeat requirement starts at ${req}, the rules say the defending skill (${rating})`);
+}
+
+module.exports = { roll, momentumAfterRoll, sceneEnd, taskProgress, MOMENTUM_CAP, rollExtras, determinationGate, rerollKept, poolsAfterRoll,
+  attack, poolsAfterAttack, defeatTrack, turnPassed, newRound, keepCost, advanceCost, advancePurchase, advanceGate, startDetermination, defeatRequirement, buyCost, successesOf };

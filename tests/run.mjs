@@ -2167,7 +2167,10 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   const tags = { 'src/roller.js': ["bot: 'roll-result'", "'data-bot': 'roll-apply'"], 'src/ritual.js': ["'ritual-drive'", "'ritual-diff'", "'ritual-go'"],
     'src/feed.js': ["'data-bot': 'verb'", "'data-bot': 'scene-begin'", "'data-bot': 'story-line'", "'data-bot': 'in-control'", "'data-bot': 'active-character'"],
     'src/sheet.js': ["'data-bot': 'pool'", "'data-bot': 'char-switch'", "'data-bot': 'roster'"], 'src/combat.js': ["'data-bot': 'task'", "'data-bot': 'lifecycle-summary'"],
-    'src/ui.js': ["'confirm-ok'", "'prompt-input'"], 'src/router.js': ["'data-bot': 'nav'"], 'src/cast.js': ["'thread-mark'", "'review-go'"] };
+    'src/ui.js': ["'confirm-ok'", "'prompt-input'"], 'src/router.js': ["'data-bot': 'nav'"], 'src/cast.js': ["'thread-mark'", "'review-go'", "'data-bot': 'cast'", "'cast-add'", "'npc-pick'", "'fight-type'"],
+    'src/roller.js': ["'roll-buy'", "'roll-buy-with'", "'roll-auto1'", "'roll-die'", "'roll-reroll'", "botEarn"], 'src/gm.js': ["'npc-entry'"] };
+  tags['src/combat.js'].push("'data-bot': 'fighter'", "'fighter-attack'", "'fighter-turn'", "'atk-def'", "'atk-atk'", "'atk-resolve'", "'atk-apply'", "'conflict-next'", "'conflict-end'", "'data-bot': 'pain'");
+  tags['src/sheet.js'].push("'sheet-tab'", "'data-bot': 'adv'", "'adv-earn'", "'adv-buy'", "'adv-cost'", "'data-bot': 'talent'");
   const missing = Object.entries(tags).flatMap(([f, ts]) => { const src = readFileSync(join(root, f), 'utf8'); return ts.filter((t) => !src.includes(t)).map((t) => `${f} ${t}`); });
   check('the play bots\' data-bot tags are in place', missing.length === 0, missing.join(', '));
   check('pool reading is data-bot-amount (data-bot-value would be clobbered by the bots\' value read)', !/'data-bot': 'pool'[^\n]*'data-bot-value'/.test(readFileSync(join(root, 'src/sheet.js'), 'utf8')));
@@ -2183,6 +2186,18 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     const cc = store.getCampaign(); cc.members.p1 = { displayName: 'A', role: 'player' }; cc.members.p2 = { displayName: 'B', role: 'player' }; store.saveCampaign(cc);
     check('party lists 2 players + 1 GM for the seed count', sync.party().filter((m) => m.role !== 'gm').length === 2);
     store.deleteCampaign();
+  }
+  {
+    const combatSrc = readFileSync(join(root, 'src/combat.js'), 'utf8');
+    check('an attack: extra successes on a hit go to the attacker (NPC → Threat), a miss banks the shortfall for the defender (NPC → Threat)',
+      /bank\(attacker\.npc, extra\)/.test(combatSrc) && /bank\(target\.npc, shortfall\)/.test(combatSrc) && /if \(npc\) \{ savePools\(\{ \.\.\.pools, threat: pools\.threat \+ n \}\)/.test(combatSrc));
+    check('a missed attack redraws (the pool chips show what was banked)', /close\(\); onChange && onChange\(\);   \/\/ redraw: the pool chips/.test(combatSrc));
+    const { createRequire } = await import('node:module');
+    const ref = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/referee.js');
+    check('referee: bought dice cost 1 / 3 / 6 in all', [1, 2, 3].map(ref.buyCost).join() === '1,3,6');
+    check('referee: a tie goes to the attacker', ref.attack({ def: { dice: '5,15', tn: 10, rating: 5, successes: 1, assets: 0 }, atk: { dice: '9,15', tn: 12, rating: 6, focus: 'no', successes: 1 }, res: { diff: 1, hit: 'yes', score: 2, quality: 0 } }).length === 0);
+    check('referee: an NPC\'s Momentum goes to Threat', ref.poolsAfterAttack({ before: { momentum: 2, threat: 3 }, after: { momentum: 2, threat: 5 }, hit: false, atkSucc: 0, diff: 2, shortfall: 2, atkNpc: false, defNpc: true }).length === 0);
+    check('referee: a focus advance costs the focuses owned; skill 10 + earlier skill advances', ref.advanceCost('focus', { focuses: 4 }) === 4 && ref.advanceCost('skill', { skillAdvances: 1 }) === 11);
   }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']

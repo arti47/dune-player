@@ -103,9 +103,9 @@ export function castChips(scene, me, rerender) {
   const cast = castOf(scene.who, getJournal().contacts);
   return el('div', { class: 'scene-links' },
     el('span', { class: 'scene-links-label' }, 'Here'),
-    ...cast.map((m) => el('button', { class: 'chip' + (m.contact && m.contact.npcKey ? ' on' : ''), onclick: () => castSheet(scene, m, me, rerender) },
+    ...cast.map((m) => el('button', { class: 'chip' + (m.contact && m.contact.npcKey ? ' on' : ''), 'data-bot': 'cast', 'data-bot-name': m.name, 'data-bot-linked': m.contact && m.contact.npcKey ? 'yes' : 'no', onclick: () => castSheet(scene, m, me, rerender) },
       m.contact && m.contact.npcKey ? icon('swords', { size: 14 }) : null, m.label)),
-    el('button', { class: 'chip', onclick: () => addToSceneSheet(scene, rerender) }, icon('plus', { size: 14 }), 'Someone'));
+    el('button', { class: 'chip', 'data-bot': 'cast-add', onclick: () => addToSceneSheet(scene, rerender) }, icon('plus', { size: 14 }), 'Someone'));
 }
 
 /** Put a compendium NPC in the open scene's cast (and your NPC list, linked to the stat block). */
@@ -142,7 +142,7 @@ export function compendiumPicker(onPick, label) {
   const draw = () => {
     const q = search.value.trim().toLowerCase();
     list.replaceChildren(...allNpcs().filter((n) => !q || n.name.toLowerCase().includes(q)).slice(0, 40)
-      .map((n) => npcBlock(n, n.iconic ? 'iconic' : 'archetype', () => el('button', { class: 'btn btn-sm', onclick: () => onPick(n) }, label))));
+      .map((n) => npcBlock(n, n.iconic ? 'iconic' : 'archetype', () => el('button', { class: 'btn btn-sm', 'data-bot': 'npc-pick', 'data-bot-name': n.name, 'data-bot-tier': n.tier || '', 'data-bot-key': n.key || '', onclick: () => onPick(n) }, label))));
   };
   search.addEventListener('input', draw); draw();
   return el('div', {}, el('h3', {}, 'NPC compendium'), search, list);
@@ -176,9 +176,9 @@ function castSheet(scene, m, me, rerender) {
     npc ? (() => { const d = npcBlock(npc, npc.iconic ? 'iconic' : 'archetype'); d.open = true; return d; })() : el('p', { class: 'small' }, 'No stat block yet — link one to roll against them or fight them.'),
     npc ? el('div', {},
       el('h3', {}, active ? 'Fight' : 'Fight them — pick the kind of conflict'),
-      active ? el('button', { class: 'btn', onclick: fight(null) }, icon('swords', { size: 16 }), ` Add ${m.name} to Side B`)
+      active ? el('button', { class: 'btn', 'data-bot': 'fight-join', onclick: fight(null) }, icon('swords', { size: 16 }), ` Add ${m.name} to Side B`)
         : el('div', { class: 'starter-types' }, ...DATA.conflictTypes.map((t) =>
-          el('button', { class: 'starter-type', onclick: fight(t.id) }, el('strong', {}, t.name), el('span', { class: 'small muted' }, t.scale))))) : null,
+          el('button', { class: 'starter-type', 'data-bot': 'fight-type', 'data-bot-type': t.id, onclick: fight(t.id) }, el('strong', {}, t.name), el('span', { class: 'small muted' }, t.scale))))) : null,
     el('div', { class: 'cta-row' },
       el('button', { class: 'chip', onclick: link }, icon('list', { size: 14 }), npc ? 'Change stat block' : 'Link a stat block'),
       !contact ? el('button', { class: 'chip', onclick: () => { const jj = getJournal(); ensureContact(jj, { name: m.name }); saveJournal(jj); close(); rerender(); } }, icon('plus', { size: 14 }), 'Save to NPCs') : null,

@@ -199,7 +199,7 @@ function sheetTabBar() {
       el('strong', { class: 'deck-title' }, SHEET_TABS[i][1]),
       el('div', { class: 'deck-dots', role: 'tablist', 'aria-label': 'Character sections' },
         ...SHEET_TABS.map(([tid, label], k) => el('button', {
-          class: 'deck-dot', role: 'tab', 'aria-selected': String(k === i), 'aria-controls': 'sheet-panel',
+          class: 'deck-dot', role: 'tab', 'aria-selected': String(k === i), 'aria-controls': 'sheet-panel', 'data-bot': 'sheet-tab', 'data-bot-tab': tid,
           'aria-label': label, title: label, onclick: goTo(k) })))),
     el('button', { class: 'deck-arrow next', 'aria-label': 'Next section', disabled: i === SHEET_TABS.length - 1 ? '' : null, onclick: goTo(i + 1) }, icon('up', { size: 18 })));
 }
@@ -229,7 +229,7 @@ function sheetBody(c) {
           ? el('div', {}, ...(c.talents || []).map((t) => {
               const param = t.skill ? SKILL_NAME[t.skill] : t.drive ? driveName(t.drive) : t.category || null;
               const def = findTalent(t.name);
-              return el('details', { class: 'tips' },
+              return el('details', { class: 'tips', 'data-bot': 'talent', 'data-bot-name': t.name },
                 el('summary', {}, param ? `${t.name} (${param})` : t.name),
                 el('p', { class: 'small' }, def ? def.effect : 'See the rules library for this talent.'),
                 def && def.requires ? el('p', { class: 'small muted' }, `Requires: ${def.requires}`) : null);
@@ -638,15 +638,21 @@ function advancementSection(c) {
   const gated = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;
 
   const earnRow = el('div', { class: 'cta-row' }, ...DATA.advancement.earn.map((e) =>
-    el('button', { class: 'btn small secondary', title: e.desc, onclick: () => {
+    el('button', { class: 'btn small secondary', title: e.desc, 'data-bot': 'adv-earn', 'data-bot-trigger': e.trigger, 'data-bot-points': e.points, onclick: () => {
       saveCharacter({ ...c, advancement: { ...logAdvancement(c, `Earned +${e.points} (${e.trigger})`), points: adv.points + e.points } });
       showToast(`+${e.points} advancement`); refresh();
     } }, `+${e.points} ${e.trigger}`)));
 
-  const buyBtn = el('button', { class: 'btn', onclick: () => openAdvanceDialog(c) }, 'Purchase an advance');
+  const buyBtn = el('button', { class: 'btn', 'data-bot': 'adv-open', onclick: () => openAdvanceDialog(c) }, 'Purchase an advance');
   if (gated) buyBtn.disabled = true;
 
-  return el('div', {},
+  // Bot readings (play-bots): what the referee needs to work out advance costs from the book.
+  const advReading = { 'data-bot': 'adv', 'data-bot-points': adv.points, 'data-bot-purchased': adv.advancesPurchasedThisAdventure || 0,
+    'data-bot-gated': gated ? 'yes' : 'no', 'data-bot-focuses': (c.focuses || []).length, 'data-bot-talents': (c.talents || []).length,
+    'data-bot-skill-advances': adv.skillAdvancesTotal || 0, 'data-bot-skills-advanced': (adv.skillsAdvanced || []).join(','),
+    'data-bot-skills': DATA.skills.map((x) => `${x.id}:${c.skills[x.id]}`).join(','),
+    'data-bot-assets': (c.assets || []).map((a) => a.quality || 0).join(',') };
+  return el('div', advReading,
     el('h4', {}, `Advancement · ${adv.points} point${adv.points === 1 ? '' : 's'}`, cite('Advancement')),
     help('advancement'),
     el('p', { class: 'small muted' }, gated
@@ -687,7 +693,7 @@ function openAdvanceDialog(c) {
   function finalCost() { return state.retrain && canRetrain() ? retrainedCost(baseCost()) : baseCost(); }
 
   function render() {
-    const typeSel = el('select', { 'aria-label': 'Advance type' },
+    const typeSel = el('select', { 'aria-label': 'Advance type', 'data-bot': 'adv-type' },
       ...Object.entries(DATA.advancement.costs).map(([k, v]) => el('option', { value: k, selected: state.type === k ? '' : null }, v.name)));
     typeSel.addEventListener('change', () => { state.type = typeSel.value; state.target = null; state.param = null; state.drop = null; render(); });
 
@@ -695,7 +701,7 @@ function openAdvanceDialog(c) {
       el('div', { class: 'field' }, el('span', {}, 'Advance'), typeSel),
       targetControl(),
       canRetrain() ? retrainControl() : null,
-      el('p', {}, el('span', { class: 'pill' }, `Cost ${finalCost()} of ${adv.points} points`),
+      el('p', {}, el('span', { class: 'pill', 'data-bot': 'adv-cost', 'data-bot-cost': finalCost(), 'data-bot-type': state.type, 'data-bot-target': state.target ?? '' }, `Cost ${finalCost()} of ${adv.points} points`),
         state.retrain && canRetrain() ? el('span', { class: 'pill' }, `retrained from ${baseCost()}`) : null),
       el('div', { class: 'modal-actions' },
         el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
@@ -707,7 +713,7 @@ function openAdvanceDialog(c) {
     if (state.type === 'skill') {
       const eligible = DATA.skills.filter((s) => c.skills[s.id] < CALC.skill.skillCap && !(adv.skillsAdvanced || []).includes(s.id));
       if (!eligible.length) return el('p', { class: 'small muted' }, 'No skill is eligible (each advances once; cap 8).');
-      const sel = el('select', { 'aria-label': 'Skill to advance' },
+      const sel = el('select', { 'aria-label': 'Skill to advance', 'data-bot': 'adv-target' },
         el('option', { value: '' }, 'Choose a skill…'),
         ...eligible.map((s) => el('option', { value: s.id, selected: state.target === s.id ? '' : null }, `${s.name} ${c.skills[s.id]} → ${c.skills[s.id] + 1}`)));
       sel.addEventListener('change', () => { state.target = sel.value || null; render(); });
@@ -716,14 +722,14 @@ function openAdvanceDialog(c) {
     if (state.type === 'focus') {
       const eligibleSkills = DATA.skills.filter((s) => c.skills[s.id] >= CALC.focus.minSkillForFocus);
       if (!eligibleSkills.length) return el('p', { class: 'small muted' }, `Need a skill rated ${CALC.focus.minSkillForFocus}+ to gain a focus.`);
-      const sSel = el('select', { 'aria-label': 'Focus skill' }, el('option', { value: '' }, 'Skill…'),
+      const sSel = el('select', { 'aria-label': 'Focus skill', 'data-bot': 'adv-target' }, el('option', { value: '' }, 'Skill…'),
         ...eligibleSkills.map((s) => el('option', { value: s.id, selected: state.target === s.id ? '' : null }, `${s.name} ${c.skills[s.id]}`)));
       sSel.addEventListener('change', () => { state.target = sSel.value || null; state.param = null; render(); });
       let nameCtl = null;
       if (state.target) {
         const owned = new Set((c.focuses || []).filter((f) => f.skill === state.target).map((f) => f.name));
         const opts = focusExamplesFor(state.target).map((f) => f.name).filter((n) => !owned.has(n));
-        const nSel = el('select', { 'aria-label': 'Focus name' }, el('option', { value: '' }, 'Focus…'),
+        const nSel = el('select', { 'aria-label': 'Focus name', 'data-bot': 'adv-param' }, el('option', { value: '' }, 'Focus…'),
           ...opts.map((n) => el('option', { value: n, selected: state.param === n ? '' : null }, n)));
         nSel.addEventListener('change', () => { state.param = nSel.value || null; render(); });
         nameCtl = el('div', { class: 'field' }, el('span', {}, 'Focus'), nSel);
@@ -761,7 +767,7 @@ function openAdvanceDialog(c) {
     }
     if (state.type === 'assetQuality') {
       if (!(c.assets || []).length) return el('p', { class: 'small muted' }, 'No assets to improve.');
-      const sel = el('select', { 'aria-label': 'Asset' }, el('option', { value: '' }, 'Choose an asset…'),
+      const sel = el('select', { 'aria-label': 'Asset', 'data-bot': 'adv-target' }, el('option', { value: '' }, 'Choose an asset…'),
         ...c.assets.map((a, i) => el('option', { value: String(i), selected: state.target === i ? '' : null }, `${a.name} (Q${a.quality || 0} → ${(a.quality || 0) + 1})`)));
       sel.addEventListener('change', () => { state.target = sel.value === '' ? null : Number(sel.value); render(); });
       return el('div', { class: 'field' }, el('span', {}, 'Asset Quality +1'), sel);
@@ -797,7 +803,7 @@ function openAdvanceDialog(c) {
   }
 
   function buyControl() {
-    const btn = el('button', { class: 'btn', onclick: () => buy() }, 'Buy advance');
+    const btn = el('button', { class: 'btn', 'data-bot': 'adv-buy', onclick: () => buy() }, 'Buy advance');
     const cost = finalCost();
     const ready = cost <= adv.points && targetReady() && (!state.retrain || !canRetrain() || state.drop != null);
     if (!ready) btn.disabled = true;

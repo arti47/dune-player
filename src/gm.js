@@ -158,7 +158,7 @@ function enemyCard() {
 /** One compendium entry as a folding stat block. `actions(n)` adds buttons (the scene's Add to scene). */
 export function npcBlock(n, kind, actions = null) {
   return el('details', { class: 'tips' },
-    el('summary', {}, `${n.name} — ${n.tier}${kind === 'iconic' ? ' · iconic' : ''}`),
+    el('summary', { 'data-bot': 'npc-entry', 'data-bot-name': n.name, 'data-bot-tier': n.tier || '' }, `${n.name} — ${n.tier}${kind === 'iconic' ? ' · iconic' : ''}`),
     (n.traits || []).length ? el('p', { class: 'small muted' }, 'Traits: ' + n.traits.join(', ')) : null,
     el('p', { class: 'small' }, el('strong', {}, 'Skills: '), SKILL.map((s) => `${s.name.slice(0, 3)} ${n.skills?.[s.id] ?? '—'}`).join(' · ')),
     el('p', { class: 'small' }, el('strong', {}, 'Drives: '), DRIVE.map((d) => `${d.name.slice(0, 3)} ${n.drives?.[d.id] ?? '—'}`).join(' · ')),

@@ -73,7 +73,9 @@ module.exports = {
     if (!ps.length) return ctx.find("stall", "No characters to play");
     const solo = soloTools(m);
     if (gm && si === 0) await ctx.act(gm, "seeds starting Threat", () => F.gmSeedThreat(ctx, gm, ps.length));
+    let adventureOver = false;
     for (let sc = 0; sc < ctx.opts.scenes; sc++) {
+      let fought = false;
       const framer = gm || ps[sc % ps.length];
       if (gm) await ctx.act(gm, "rolls a story hook", () => F.gmHook(ctx, gm));
       else await ctx.act(framer, "hands over the device", () => F.becomes(ctx, framer));
@@ -90,12 +92,20 @@ module.exports = {
         if (intent === "note") await ctx.act(p, "writes the story", () => F.write(ctx, p));
         else if (intent === "ask") await ctx.act(p, "asks the oracle", () => F.ask(ctx, p));
         else if (intent === "quest") await ctx.act(p, `makes a long effort (${skill}, D${diff})`, () => F.longEffort(ctx, p, skill, diff));
-        else await ctx.act(p, `tests ${skill} at Difficulty ${diff}`, () => F.test(ctx, p, skill, diff));
+        else if (intent === "attack" && !fought && ctx.rng.chance(0.5)) { fought = true; await ctx.act(p, "picks a fight", () => F.fight(ctx, p, gm)); }
+        else {
+          const extras = ctx.rng.chance(0.4);   // More options: buy dice, Determination
+          await ctx.act(p, `tests ${skill} at Difficulty ${diff}${extras ? " with options" : ""}`, () => F.test(ctx, p, skill, diff, { extras }));
+        }
       }
       const ender = gm ? ps[0] : framer;
       if (!gm) await ctx.act(ender, "takes the device", () => F.becomes(ctx, ender));
+      // The adventure ends in the session's last scene (End adventure is offered from an open scene).
+      if (sc === ctx.opts.scenes - 1) { await ctx.act(ender, "takes the device", () => F.becomes(ctx, ender)); adventureOver = await ctx.act(ender, "ends the adventure", () => F.endAdventure(ctx, ender)); }
       await ctx.act(ender, "ends the scene", () => F.endScene(ctx, ender, { solo }));
     }
+    // Between adventures each character buys an advance.
+    if (adventureOver) for (const p of ps) await ctx.act(p, "buys an advance", () => F.advance(ctx, p));
   },
 
   async finish(ctx) {},

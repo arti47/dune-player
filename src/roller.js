@@ -303,9 +303,9 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     compSel.addEventListener('change', () => { cfg.compRange = compSel.value; render(); });
 
     const cost = buyCost(cfg.bought);
-    const buyDec = el('button', { class: 'step-btn', 'aria-label': 'Fewer bought dice', onclick: () => { if (cfg.bought > 0) { cfg.bought--; render(); } } }, '−');
-    const buyInc = el('button', { class: 'step-btn', 'aria-label': 'More bought dice', onclick: () => { if (BASE_DICE + cfg.bought < MAX_DICE) { cfg.bought++; render(); } } }, '+');
-    const buyWithSel = el('select', { 'aria-label': 'Pay bought dice with' },
+    const buyDec = el('button', { class: 'step-btn', 'aria-label': 'Fewer bought dice', 'data-bot': 'roll-buy', 'data-bot-dir': 'down', onclick: () => { if (cfg.bought > 0) { cfg.bought--; render(); } } }, '−');
+    const buyInc = el('button', { class: 'step-btn', 'aria-label': 'More bought dice', 'data-bot': 'roll-buy', 'data-bot-dir': 'up', onclick: () => { if (BASE_DICE + cfg.bought < MAX_DICE) { cfg.bought++; render(); } } }, '+');
+    const buyWithSel = el('select', { 'aria-label': 'Pay bought dice with', 'data-bot': 'roll-buy-with' },
       el('option', { value: 'momentum', selected: cfg.buyWith === 'momentum' ? '' : null }, 'spend Momentum'),
       el('option', { value: 'threat', selected: cfg.buyWith === 'threat' ? '' : null }, 'give GM Threat'));
     buyWithSel.addEventListener('change', () => { cfg.buyWith = buyWithSel.value; render(); });
@@ -334,7 +334,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     focusBox.checked = cfg.focus;
     focusBox.addEventListener('change', () => { cfg.focus = focusBox.checked; });
 
-    const detBox = el('input', { type: 'checkbox', id: 'roll-auto1' });
+    const detBox = el('input', { type: 'checkbox', id: 'roll-auto1', 'data-bot': 'roll-auto1', 'data-bot-eligible': eligible ? 'yes' : 'no', 'data-bot-det': character.determination });
     detBox.checked = cfg.autoOne;
     detBox.disabled = !eligible || cfg.coolAuto;
     detBox.addEventListener('change', () => { cfg.autoOne = detBox.checked; });
@@ -456,7 +456,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       cfg.otherMemory, cfg.coolAuto, cfg.talentDiffs.size > 0, cfg.opposed.on, cfg.assists.length > 0,
       cfg.architect, cfg.calcPred, cfg.compRange !== 'normal'].filter(Boolean).length;
     const adv = el('details', { class: 'roll-adv' },
-      el('summary', {}, 'Advanced options', advOn ? el('span', { class: 'tag' }, `${advOn} on`) : null),
+      el('summary', { 'data-bot': 'roll-adv', 'data-bot-open': cfg.advOpen ? 'yes' : 'no' }, 'Advanced options', advOn ? el('span', { class: 'tag' }, `${advOn} on`) : null),
       ...[
         architectSection,
         calcPredSection,
@@ -479,7 +479,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     // Simple mode (radical UI, 2026-10-07): the advanced group stays out of sight behind one chip
     // until asked for (or until something in it is already on). Every rule is still one tap away.
     const advNode = Settings.simple() && !cfg.showAdv && !advOn
-      ? el('button', { class: 'chip roll-adv-chip', onclick: () => { cfg.showAdv = true; cfg.advOpen = true; render(); } },
+      ? el('button', { class: 'chip roll-adv-chip', 'data-bot': 'roll-adv-chip', onclick: () => { cfg.showAdv = true; cfg.advOpen = true; render(); } },
           icon('plus', { size: 14 }), 'More options — extra dice, Determination, traits, assists')
       : adv;
 
@@ -563,7 +563,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
 
     const dieChip = (d, i) => {
       const cls = d.complication ? 'die comp' : d.crit ? 'die crit' : d.success ? 'die hit' : 'die miss';
-      const chip = el('button', { type: 'button', class: cls, 'aria-pressed': 'false',
+      const chip = el('button', { type: 'button', class: cls, 'aria-pressed': 'false', 'data-bot': 'roll-die', 'data-bot-index': i, 'data-bot-value': d.value,
         title: anyReroll ? 'Select to re-roll' : '' }, String(d.value));
       if (anyReroll) chip.addEventListener('click', () => {
         if (selected.has(i)) { selected.delete(i); chip.setAttribute('aria-pressed', 'false'); chip.classList.remove('sel'); }
@@ -586,7 +586,10 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     Object.assign(verdict.dataset, { bot: 'roll-result', botSkill: cfg.skill, botDrive: cfg.drive, botTn: tn(), botRating: skillRating(),
       botFocus: cfg.focus ? 'yes' : 'no', botComp: compThreshold(), botDiff: diff, botDice: result.values.join(','), botBonus: bonusAuto,
       botAssists: assistDice.map((a) => a.successes).join(','), botSuccesses: successes, botComplications: complications,
-      botPassed: passed ? 'yes' : 'no', botMomentum: momentum, botSac: sacOn ? 'yes' : 'no', botRerolls: result.reRolls });
+      botPassed: passed ? 'yes' : 'no', botMomentum: momentum, botSac: sacOn ? 'yes' : 'no', botRerolls: result.reRolls,
+      botBought: cfg.bought, botBuyWith: cfg.bought ? cfg.buyWith : '', botCost: cfg.bought ? buyCost(cfg.bought) : 0, botAuto1: cfg.autoOne ? 'yes' : 'no',
+      botDetLeft: detLeft, botCanReroll: canReRoll ? 'yes' : 'no',
+      botEarn: (() => { const f = DATA.advancement.earn.find((e) => e.trigger === 'Failure' && e.minDifficulty != null); return f && !passed && diff >= f.minDifficulty ? f.points : 0; })() });
     setUI(
       verdict,
       el('p', { class: 'small muted' }, `${SKILLS.find((s) => s.id === cfg.skill).name} + ${driveName(cfg.drive)} · TN ${tn()} · Difficulty ${diff}${cfg.architect ? ' · Architect' : ''}${cfg.voice ? ` · +${cfg.voice} Voice` : ''}${cfg.otherMemory && om ? ` · +${om.auto.count} ${om.name}` : ''}`),
@@ -625,7 +628,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         ? `Tap dice to select, then re-roll (1 Determination each, ${detLeft} left${freeRerolls.length ? '; or a free talent re-roll' : ''}).`
         : 'Tap one die to select, then use a free talent re-roll below.') : null,
       el('div', { class: 'modal-actions result-actions' },
-        canReRoll ? el('button', { class: 'btn secondary', onclick: () => {
+        canReRoll ? el('button', { class: 'btn secondary', 'data-bot': 'roll-reroll', onclick: () => {
           if (!selected.size) { showToast('Select at least one die to re-roll.'); return; }
           for (const i of selected) result.values[i] = rollD20s(1)[0];
           result.reRolls++;

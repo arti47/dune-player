@@ -98,10 +98,14 @@ async function beginScene(ctx, bot, { solo }) {
 
 const DRIVE_PREF = { fighter: "top", caster: "statement", cautious: "statement", chaos: "any" };
 
-// One skill test: verb → drive → Difficulty → Roll → referee → Apply → pools + story checked.
-async function test(ctx, bot, skill, difficulty) {
+async function pools3(ctx) { return { momentum: await pool(ctx, "momentum"), threat: await pool(ctx, "threat"), determination: await pool(ctx, "determination") }; }
+const ledger = (bot) => (bot.mem.adv = bot.mem.adv || { earned: 0, seen: null });
+
+// One skill test: verb → drive → Difficulty → Roll (or More options: buy dice, Determination
+// auto-1) → referee → maybe a Determination re-roll → Apply → pools + story checked.
+async function test(ctx, bot, skill, difficulty, { extras = false } = {}) {
   if (!(await toPlay(ctx, bot)) || !(await ctx.screen.has("scene"))) return null;
-  const momentumBefore = await pool(ctx, "momentum");
+  const before = await pools3(ctx);
   if (!(await ctx.need(bot, "verb", { where: { skill } }, "Take an action:"))) return null;
   if (!(await ctx.screen.waitFor("ritual-drive", null, 1500))) { await ctx.find("stall", "The roll did not reach the drive step", "", bot); return null; }
   const r = ctx.rng;
@@ -113,28 +117,57 @@ async function test(ctx, bot, skill, difficulty) {
   const pref = DRIVE_PREF[bot.style] || "any";
   const withStmt = drives.filter((d) => d.statement === "yes");
   const drive = pref === "top" ? drives[0] : pref === "statement" && withStmt.length ? r.pick(withStmt) : r.pick(drives);
+  const statement = drive.statement === "yes";
   if (!(await ctx.need(bot, "ritual-drive", { where: { drive: drive.drive } }, "Pick a drive:"))) return null;
   if (!(await ctx.need(bot, "ritual-diff", { where: { value: difficulty } }, "Set the Difficulty:"))) return null;
   if ((await ctx.screen.has("ritual-focus")) && r.chance(0.5)) await ctx.screen.tap("ritual-focus");
-  if (!(await ctx.need(bot, "ritual-go", null, "Roll:"))) return null;
+  let used = null;
+  if (extras) used = await rollWithOptions(ctx, bot, { before, statement });
+  else if (!(await ctx.need(bot, "ritual-go", null, "Roll:"))) return null;
+  if (extras && !used) return null;
   if (!(await ctx.screen.waitFor("roll-result", null, 2000))) { await ctx.find("stall", "Pressed Roll but no result appeared", "", bot); return null; }
-  const res = await ctx.screen.read("roll-result");
+  let res = await ctx.screen.read("roll-result");
   if (num(res.tn) !== num(drive.tn)) await ctx.find("consistency", `The drive step showed TN ${drive.tn}, the roll used TN ${res.tn}`, `${skill} + ${drive.drive}`, bot);
   if (res.skill !== skill || res.drive !== drive.drive) await ctx.find("consistency", `Chose ${skill} + ${drive.drive}, the roll used ${res.skill} + ${res.drive}`, "", bot);
   if (num(res.diff) !== difficulty) await ctx.find("consistency", `Chose Difficulty ${difficulty}, the roll used ${res.diff}`, "", bot);
+  if (used && num(res.bought) !== used.bought) await ctx.find("consistency", `Bought ${used.bought} dice, the roll shows ${res.bought}`, "", bot);
   await report(ctx, bot, ref.roll(res));
+  await report(ctx, bot, ref.rollExtras(res, { statement }));
+  // A failed roll with Determination to spend: re-roll the dice that missed.
+  if (extras && res.passed !== "yes" && res.canReroll === "yes" && r.chance(0.6)) {
+    const dice = String(res.dice).split(",").map(Number);
+    const chosen = dice.map((d, k) => (d > num(res.tn) ? k : -1)).filter((k) => k >= 0);
+    if (chosen.length) {
+      for (const k of chosen) await ctx.screen.tap("roll-die", { where: { index: k } });
+      if (await ctx.need(bot, "roll-reroll", null, "Re-roll with Determination:")) {
+        await wait(ctx, 120);
+        const res2 = await ctx.screen.read("roll-result");
+        await report(ctx, bot, ref.rerollKept(dice, String(res2.dice).split(",").map(Number), chosen));
+        await report(ctx, bot, ref.roll(res2));
+        await report(ctx, bot, ref.rollExtras(res2, { statement }));
+        story(ctx, "roll", `${bot.mem.name} spends Determination to re-roll ${chosen.length} ${chosen.length === 1 ? "die" : "dice"}`, `[${res.dice}] → [${res2.dice}]`);
+        stat(ctx, "Determination re-rolls");
+        res = res2;
+      }
+    }
+  }
   if (!(await ctx.need(bot, "roll-apply", null, "Apply the result:"))) return null;
   await wait(ctx, 200);
   await toPlay(ctx, bot);
-  const momentumAfter = await pool(ctx, "momentum");
-  if (momentumBefore != null && momentumAfter != null) await report(ctx, bot, ref.momentumAfterRoll(momentumBefore, num(res.momentum), momentumAfter));
+  const after = await pools3(ctx);
+  if (before.momentum != null && after.momentum != null) {
+    if (before.threat == null || after.threat == null) await report(ctx, bot, ref.momentumAfterRoll(before.momentum, num(res.momentum), after.momentum));
+    else await report(ctx, bot, ref.poolsAfterRoll(before, after, res));
+  }
+  // Advancement ledger: the book's earn for this roll (the app's own answer is checked above).
+  if (res.passed !== "yes" && num(res.diff) >= 3) ledger(bot).earned += 1;
   const lines = await ctx.screen.all("story-line", { kind: "roll" });
   const last = lines[lines.length - 1];
   if (!last) await ctx.find("invariant", "A roll never reached the story", "", bot);
   else if (last.dice !== res.dice || num(last.successes) !== num(res.successes)) await ctx.find("consistency", "The story's newest roll differs from the roll just applied", `story [${last.dice}] ${last.successes} · roll [${res.dice}] ${res.successes}`, bot);
   const passed = res.passed === "yes";
   stat(ctx, "rolls"); if (passed) stat(ctx, "successes"); if (num(res.complications)) stat(ctx, "complications", num(res.complications));
-  story(ctx, "roll", `${bot.mem.name}: ${skill} + ${drive.drive}, Difficulty ${difficulty} — ${passed ? "success" : "failure"}`, `[${res.dice}] TN ${res.tn} · ${res.successes} successes · +${res.momentum} Momentum${num(res.complications) ? ` · ${res.complications} complication(s)` : ""}`);
+  story(ctx, "roll", `${bot.mem.name}: ${skill} + ${drive.drive}, Difficulty ${difficulty} — ${passed ? "success" : "failure"}`, `[${res.dice}] TN ${res.tn} · ${res.successes} successes · +${res.momentum} Momentum${num(res.bought) ? ` · bought ${res.bought} (${res.cost} ${res.buyWith})` : ""}${res.auto1 === "yes" ? " · Determination auto-1" : ""}${num(res.complications) ? ` · ${res.complications} complication(s)` : ""}`);
   // The player's own line under the result, and naming a complication as a trait.
   if (await ctx.screen.has("narrate")) {
     if (r.chance(0.4)) { await ctx.screen.type("narrate", passed ? "It works, barely." : "It goes wrong at the worst moment."); await ctx.screen.tap("narrate-add"); await wait(ctx, 150); }
@@ -150,6 +183,32 @@ async function test(ctx, bot, skill, difficulty) {
     }
   }
   return { passed, res };
+}
+
+// "More options" from the roll steps: buy 1–2 dice (Momentum if the pool covers it, else Threat)
+// and maybe spend Determination for an automatic 1, then roll.
+async function rollWithOptions(ctx, bot, { before, statement }) {
+  const r = ctx.rng;
+  if (!(await ctx.need(bot, "ritual-more", null, "More options:"))) return null;
+  if (!(await ctx.screen.waitFor("roll-go", null, 1500))) { await ctx.find("stall", "More options opened no roll dialog", "", bot); return null; }
+  if (await ctx.screen.has("roll-adv-chip")) await ctx.screen.tap("roll-adv-chip");
+  else { const a = await ctx.screen.read("roll-adv"); if (a && a.open !== "yes") await ctx.screen.tap("roll-adv"); }
+  if (!(await ctx.screen.waitFor("roll-buy", null, 800))) { await ctx.find("stall", "Advanced options show no way to buy dice", "", bot); return null; }
+  const bought = r.weighted([[0, 1], [1, 3], [2, 2]])[0];
+  for (let k = 0; k < bought; k++) await ctx.screen.tap("roll-buy", { where: { dir: "up" } });
+  let buyWith = "";
+  if (bought) {
+    buyWith = before.momentum != null && before.momentum >= ref.buyCost(bought) && r.chance(0.6) ? "momentum" : "threat";
+    await ctx.screen.choose("roll-buy-with", buyWith);
+  }
+  const gate = await ctx.screen.read("roll-auto1");
+  if (gate) {
+    await report(ctx, bot, ref.determinationGate({ shownEligible: gate.eligible === "yes", statement, det: before.determination ?? num(gate.det) }));
+    if (gate.eligible === "yes" && r.chance(0.5)) await ctx.screen.check("roll-auto1", true);
+  }
+  if (!(await ctx.need(bot, "roll-go", null, "Roll:"))) return null;
+  stat(ctx, "rolls with options");
+  return { bought, buyWith };
 }
 
 async function write(ctx, bot) {
@@ -240,6 +299,214 @@ async function endScene(ctx, bot, { solo }) {
   await report(ctx, bot, ref.sceneEnd({ momentumBefore, momentumAfter, chaosBefore, chaosAfter, inControl }));
   story(ctx, "end", `Scene ${sc.n} ends${solo ? ` (${inControl ? "in control" : "not in control"}, Chaos ${chaosBefore} → ${chaosAfter})` : ""}`, `Momentum ${momentumBefore} → ${momentumAfter}`);
   stat(ctx, "scenes ended");
+}
+
+// ----- a fight: an NPC from the compendium joins the scene, then attacks both ways -----
+const DEFEND_SKILL = { duel: "battle", skirmish: "battle", warfare: "battle", espionage: "discipline", intrigue: "discipline" };
+
+async function pickFight(ctx, bot) {
+  if (!(await toPlay(ctx, bot)) || !(await ctx.screen.has("scene"))) return null;
+  if (!(await ctx.need(bot, "cast-add", null, "Someone else is here:"))) return null;
+  if (!(await ctx.screen.waitFor("npc-entry", null, 1200))) { await ctx.find("stall", "Adding someone showed no NPC compendium", "", bot); return null; }
+  const entries = (await ctx.screen.all("npc-entry")).filter((e) => e.tier === "minor" || e.tier === "notable");
+  const n = ctx.rng.pick(entries.length ? entries : await ctx.screen.all("npc-entry"));
+  await ctx.screen.tap("npc-entry", { where: { name: n.name } });
+  if (!(await ctx.need(bot, "npc-pick", { where: { name: n.name } }, "Add them to the scene:"))) return null;
+  await wait(ctx, 150);
+  const shown = n.name.replace(/\s*\(.*\)\s*$/, "").trim();   // the cast shows "Spy" for "Spy (Infiltrator)"
+  if (!(await ctx.screen.waitFor("cast", { name: shown }, 1200))) { await ctx.find("stall", `${n.name} was added but is not in the scene's cast`, "", bot); return null; }
+  await ctx.screen.tap("cast", { where: { name: shown } });
+  if (await ctx.screen.waitFor("fight-join", null, 400)) await ctx.need(bot, "fight-join", null, "Fight them:");
+  else {
+    if (!(await ctx.screen.waitFor("fight-type", null, 1000))) { await ctx.find("stall", `${n.name}'s sheet offers no way to fight them`, "", bot); return null; }
+    const t = ctx.rng.pick(await ctx.screen.all("fight-type"));
+    await ctx.need(bot, "fight-type", { where: { type: t.type } }, "Pick the kind of conflict:");
+  }
+  if (!(await ctx.screen.waitFor("fighter", null, 2000))) { await ctx.find("stall", "Starting a fight did not open the conflict", "", bot); return null; }
+  const c = await ctx.screen.read("conflict");
+  story(ctx, "fight", `${bot.mem.name} fights ${n.name} (${n.tier}) — ${c ? c.type : "?"}`);
+  stat(ctx, "fights");
+  return { npc: n.name, type: c && c.type };
+}
+
+const fighters = (ctx) => ctx.screen.all("fighter");
+async function pools2(ctx) { return { momentum: await pool(ctx, "momentum"), threat: await pool(ctx, "threat") }; }
+
+// One attack through the attack dialog; the referee checks the contest, the track and the pools.
+async function attackOnce(ctx, bot, attacker, { checkReq } = {}) {
+  const before = await pools2(ctx);
+  const fsBefore = await fighters(ctx);
+  if (!(await ctx.need(bot, "fighter-attack", { where: { id: attacker.id } }, `Attack with ${attacker.name}:`))) return null;
+  if (!(await ctx.screen.waitFor("atk-def-roll", null, 1200))) { await ctx.find("stall", "The attack opened no defender roll", "", bot); return null; }
+  await ctx.need(bot, "atk-def-roll", null, "The defender rolls first:");
+  const def = await ctx.screen.read("atk-def");
+  if (!def) { await ctx.find("stall", "Rolling the defender showed no result", "", bot); return null; }
+  if (!(await ctx.need(bot, "atk-roll", null, "Roll the attack:"))) return null;
+  const atk = await ctx.screen.read("atk-atk");
+  const res = await ctx.screen.read("atk-resolve");
+  if (!atk || !res) { await ctx.find("stall", "Rolling the attack showed no result", "", bot); return null; }
+  await report(ctx, bot, ref.attack({ def, atk, res: { ...res, quality: 0 } }));
+  const target = fsBefore.find((f) => f.id === res.target);
+  if (checkReq && target && target.npc === "no") await report(ctx, bot, ref.defeatRequirement({ req: num(target.req), rating: num(def.rating) }));
+  if (!(await ctx.need(bot, "atk-apply", null, "Apply the attack:"))) return null;
+  await wait(ctx, 200);
+  const after = await pools2(ctx);
+  const fsAfter = await fighters(ctx);
+  const t2 = fsAfter.find((f) => f.id === res.target);
+  const hit = res.hit === "yes";
+  if (hit && target && t2) await report(ctx, bot, ref.defeatTrack({ before: num(target.progress), score: num(res.score), after: num(t2.progress), req: num(t2.req), defeatedShown: t2.defeated === "yes", tier: target.tier }));
+  if (before.momentum != null && after.momentum != null && before.threat != null && after.threat != null)
+    await report(ctx, bot, ref.poolsAfterAttack({ before, after, hit, atkSucc: num(atk.successes), diff: num(res.diff), shortfall: num(res.shortfall), atkNpc: atk.npc === "yes", defNpc: def.npc === "yes" }));
+  story(ctx, "fight", `${attacker.name} attacks ${target ? target.name : "?"} — ${hit ? `hit for ${res.score}${t2 && t2.defeated === "yes" ? ", defeated" : ""}` : `miss, short by ${res.shortfall}`}`, `defender [${def.dice}] ${def.successes} · attacker [${atk.dice}] ${atk.successes} vs ${res.diff}`);
+  stat(ctx, "attacks");
+  return { hit, target: t2 };
+}
+
+// Take the turn (sometimes keeping the initiative) and check who acts next.
+async function takeTurn(ctx, bot, f) {
+  const c = await ctx.screen.read("conflict");
+  const keep = c.kept !== "yes" && f.npc === "no" && ctx.rng.chance(0.2);
+  const before = await pools2(ctx);
+  if (keep) await ctx.screen.check("fighter-keep", true, { where: { id: f.id } });
+  if (!(await ctx.need(bot, "fighter-turn", { where: { id: f.id } }, `End ${f.name}'s turn:`))) return false;
+  await wait(ctx, 150);
+  const c2 = await ctx.screen.read("conflict");
+  if (!c2) return false;
+  await report(ctx, bot, ref.turnPassed({ sideBefore: c.side, actorSide: f.side, kept: keep, sideAfter: c2.side }));
+  if (keep) await report(ctx, bot, ref.keepCost({ before, after: await pools2(ctx) }));
+  return true;
+}
+
+// A short conflict: up to 3 rounds of each side attacking, then the fight ends.
+async function fight(ctx, bot, gm) {
+  const started = await pickFight(ctx, bot);
+  if (!started) return;
+  let lastActorSide = null;
+  const first = !bot.mem.fought; bot.mem.fought = true;
+  const pc0 = (await fighters(ctx)).find((f) => f.npc === "no" && f.char);
+  const downBefore = !!pc0 && pc0.defeated === "yes";   // still out from an earlier fight: no new Pain point
+  for (let round = 0; round < 3; round++) {
+    for (let turn = 0; turn < 2; turn++) {
+      const c = await ctx.screen.read("conflict");
+      if (!c) return;
+      const fs = await fighters(ctx);
+      const side = c.side;
+      const actor = fs.find((f) => f.side === side && f.defeated !== "yes" && f.acted !== "yes");
+      const foes = fs.filter((f) => f.side !== side && f.defeated !== "yes");
+      if (!actor || !foes.length) break;
+      const who = actor.npc === "yes" ? (gm || bot) : bot;
+      await attackOnce(ctx, who, actor, { checkReq: first && round === 0 && actor.npc === "yes" });
+      const fs2 = await fighters(ctx);
+      const me2 = fs2.find((f) => f.id === actor.id);
+      if (me2 && me2.defeated !== "yes") { await takeTurn(ctx, who, me2); lastActorSide = me2.side; }
+      if (!fs2.some((f) => f.side === "a" && f.defeated !== "yes") || !fs2.some((f) => f.side === "b" && f.defeated !== "yes")) { round = 9; break; }
+    }
+    if (round > 8) break;
+    if (lastActorSide && (await ctx.screen.has("conflict-next"))) {
+      await ctx.need(bot, "conflict-next", null, "Next round:");
+      await wait(ctx, 120);
+      const c3 = await ctx.screen.read("conflict");
+      if (c3) await report(ctx, bot, ref.newRound({ lastActorSide, sideAfter: c3.side }));
+    }
+  }
+  const pc = (await fighters(ctx)).find((f) => f.npc === "no" && f.char);
+  const pcDown = pc && pc.defeated === "yes" && !downBefore;
+  await ctx.need(bot, "conflict-more", null, "Conflict options:");
+  await ctx.need(bot, "conflict-end", null, "End the conflict:");
+  await ctx.need(bot, "confirm-ok", null, "End the conflict:");
+  await wait(ctx, 150);
+  story(ctx, "fight", `The fight ends${pcDown ? ` — ${bot.mem.name} is defeated` : ""}`);
+  if (pcDown) await takePain(ctx, bot);
+  await toPlay(ctx, bot);
+}
+
+// Defeated in a conflict: the Pain point, once, from the character sheet.
+async function takePain(ctx, bot) {
+  if (!(await toPlay(ctx, bot))) return;
+  if (!(await ctx.need(bot, "open-sheet", null, "Open the sheet:"))) return;
+  await ctx.screen.tap("sheet-tab", { where: { tab: "overview" } });
+  if (!(await ctx.screen.waitFor("pain", null, 1000))) { await ctx.find("stall", "Defeated in a conflict, but the sheet offers no Pain advancement point", "", bot); return; }
+  await ctx.need(bot, "pain", null, "Take the Pain point:");
+  await wait(ctx, 150);
+  ledger(bot).earned += 1;
+  if (await ctx.screen.has("pain")) await ctx.find("rules", "The Pain point can be taken a second time for the same defeat", "", bot);
+  stat(ctx, "Pain points");
+}
+
+// ----- the end of an adventure, then each character buys an advance -----
+async function endAdventure(ctx, bot) {
+  if (!(await toPlay(ctx, bot))) return false;
+  if (!(await ctx.need(bot, "choice", { where: { choice: "end" } }, "End or begin:"))) return false;
+  if (!(await ctx.need(bot, "end-option", { where: { option: "end-adventure" } }, "End the adventure:"))) return false;
+  if (!(await ctx.need(bot, "confirm-ok", null, "Confirm End adventure:"))) return false;
+  if (!(await ctx.screen.waitFor("lifecycle-summary", null, 1500))) { await ctx.find("stall", "End adventure showed no summary", "", bot); return false; }
+  await ctx.need(bot, "lifecycle-done", null, "Close the summary:");
+  await wait(ctx, 150);
+  story(ctx, "end", "The adventure ends");
+  stat(ctx, "adventures ended");
+  return true;
+}
+
+const advReading = (a) => ({ points: num(a.points), purchased: num(a.purchased), focuses: num(a.focuses), talents: num(a.talents), skillAdvances: num(a.skillAdvances),
+  skillsAdvanced: String(a.skillsAdvanced || "").split(",").filter(Boolean), skills: Object.fromEntries(String(a.skills).split(",").map((x) => { const [k, v] = x.split(":"); return [k, Number(v)]; })),
+  assets: String(a.assets || "").split(",").filter((x) => x !== "").map(Number) });
+
+async function advance(ctx, bot) {
+  if (!(await becomes(ctx, bot))) return;
+  if (!(await ctx.need(bot, "open-sheet", null, "Open the sheet:"))) return;
+  // Determination after End adventure, and the talents that change it.
+  await ctx.screen.tap("sheet-tab", { where: { tab: "stats" } });
+  await wait(ctx, 100);
+  const talents = (await ctx.screen.all("talent")).map((t) => t.name);
+  const det = await pool(ctx, "determination");
+  if (det != null) await report(ctx, bot, ref.startDetermination({ det, talents }));
+  await ctx.screen.tap("sheet-tab", { where: { tab: "advance" } });
+  if (!(await ctx.screen.waitFor("adv", null, 1000))) { await ctx.find("stall", "The Advancement section did not open", "", bot); return; }
+  let a = advReading(await ctx.screen.read("adv"));
+  const L = ledger(bot);
+  if (a.points !== L.earned - (L.spent || 0)) await ctx.find("rules", `Advancement points show ${a.points}, the rules say ${L.earned - (L.spent || 0)}`, `earned ${L.earned} (Failure at Difficulty 3+, Pain, awards), spent ${L.spent || 0}`, bot);
+  // Pick the cheapest advance the book allows; a GM award (major Ambition, 3) if short.
+  const options = () => {
+    const out = [];
+    const focusSkill = Object.keys(a.skills).find((k) => a.skills[k] >= 6);
+    if (focusSkill) out.push({ type: "focus", target: focusSkill, cost: ref.advanceCost("focus", a) });
+    a.assets.forEach((q, i) => out.push({ type: "assetQuality", target: i, cost: ref.advanceCost("assetQuality", a, i) }));
+    const sk = Object.keys(a.skills).find((k) => a.skills[k] < 8 && !a.skillsAdvanced.includes(k));
+    if (sk) out.push({ type: "skill", target: sk, cost: ref.advanceCost("skill", a) });
+    return out.sort((x, y) => x.cost - y.cost);
+  };
+  let pick = options().find((o) => o.cost <= a.points && o.cost > 0) || null;
+  for (let k = 0; !pick && k < 3; k++) {
+    await ctx.need(bot, "adv-earn", { where: { trigger: "Ambition", points: 3 } }, "A GM award for the ambition:");
+    await wait(ctx, 100);
+    L.earned += 3;
+    a = advReading(await ctx.screen.read("adv"));
+    pick = options().find((o) => o.cost <= a.points && o.cost > 0) || null;
+  }
+  if (!pick) return;
+  const open = await ctx.screen.read("adv-open");
+  await report(ctx, bot, ref.advanceGate({ purchased: a.purchased, canBuy: !!open && !open.disabled }));
+  if (!open || open.disabled) return;
+  await ctx.need(bot, "adv-open", null, "Purchase an advance:");
+  await ctx.screen.choose("adv-type", pick.type);
+  await ctx.screen.choose("adv-target", String(pick.target));
+  if (pick.type === "focus") {
+    const p = await ctx.screen.read("adv-param");
+    const opt = p && (p.options || []).find((o) => o.value);
+    if (!opt) { await ctx.find("stall", `No focus left to learn on ${pick.target}`, "", bot); await ctx.screen.closeDialogs(2); return; }
+    await ctx.screen.choose("adv-param", opt.value);
+  }
+  const cost = await ctx.screen.read("adv-cost");
+  if (!(await ctx.need(bot, "adv-buy", null, "Buy the advance:"))) { await ctx.screen.closeDialogs(2); return; }
+  await wait(ctx, 150);
+  const b = advReading(await ctx.screen.read("adv"));
+  await report(ctx, bot, ref.advancePurchase({ type: pick.type, target: pick.target, before: a, after: b, shownCost: num(cost.cost) }));
+  L.spent = (L.spent || 0) + ref.advanceCost(pick.type, a, pick.target);
+  const open2 = await ctx.screen.read("adv-open");
+  await report(ctx, bot, ref.advanceGate({ purchased: b.purchased, canBuy: !!open2 && !open2.disabled }));
+  story(ctx, "advance", `${bot.mem.name} buys an advance: ${pick.type}${pick.type === "assetQuality" ? "" : ` (${pick.target})`} for ${cost.cost}`);
+  stat(ctx, "advances");
+  await toPlay(ctx, bot);
 }
 
 // ----- the GM bot -----
@@ -339,4 +606,4 @@ async function gmToScreen(ctx, gm) {
   return ctx.screen.waitFor("hook-roll", null, 1500);
 }
 
-module.exports = { campaignCard, hostCampaign, chooseRole, joinCampaign, claimCharacter, party, bumpPool, gmToScreen, wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };
+module.exports = { fight, endAdventure, advance, campaignCard, hostCampaign, chooseRole, joinCampaign, claimCharacter, party, bumpPool, gmToScreen, wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };
