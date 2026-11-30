@@ -10,7 +10,7 @@
     "bots:quick": "play-bots run --quick"
   },
   "devDependencies": {
-    "play-bots": "github:arti47/play-bots#v1.1.0",
+    "play-bots": "github:arti47/play-bots#v1.2.0",
     "playwright-core": "1.48"
   }
 }
