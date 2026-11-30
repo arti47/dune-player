@@ -49,7 +49,7 @@ module.exports = [
   R("attack-hit-score", "A hit scores 2 + the attacking asset's Quality on the defeat track", "§3.7 / T23", "checked"),
   R("attack-momentum", "Extra successes on a hit are Momentum; NPC Momentum goes to Threat", "§3.1 / T06", "checked"),
   R("defeat-track", "Defeated when the track reaches its requirement", "§3.7", "checked"),
-  R("defeat-minor-npc", "A Minor NPC is defeated by one hit", "§3.7 / §3.13", "checked"),
+  R("defeat-minor-npc", "A Minor NPC is defeated by one hit", "§3.7 / §3.13", "gap", "The NPC compendium has no Minor NPCs (all stat blocks are Notable or Major), so no fight can reach this; the check exists in the referee"),
   R("defeat-requirement-pc", "A PC's requirement starts at the defending skill (+ defensive asset Quality)", "§3.7", "checked"),
   R("resist-defeat", "Resist Defeat once per scene: 1 Momentum + attacker Quality, take a complication", "§3.7", "gap", BOTS_DONT),
   R("lasting-defeat", "Lasting defeat: the attacker spends 2 Momentum after the defeat", "§3.7", "gap", BOTS_DONT),

@@ -133,7 +133,10 @@ async function test(ctx, bot, skill, difficulty, { extras = false } = {}) {
   const drives = await ctx.screen.all("ritual-drive");
   const pref = DRIVE_PREF[bot.style] || "any";
   const withStmt = drives.filter((d) => d.statement === "yes");
-  const drive = pref === "top" ? drives[0] : pref === "statement" && withStmt.length ? r.pick(withStmt) : r.pick(drives);
+  const noStmt = drives.filter((d) => d.statement !== "yes");
+  // With options, sometimes try a drive with no statement: Determination must then be refused.
+  const drive = extras && noStmt.length && r.chance(0.3) ? r.pick(noStmt)
+    : pref === "top" ? drives[0] : pref === "statement" && withStmt.length ? r.pick(withStmt) : r.pick(drives);
   const statement = drive.statement === "yes";
   if (!(await ctx.need(bot, "ritual-drive", { where: { drive: drive.drive } }, "Pick a drive:"))) return null;
   if (!(await ctx.need(bot, "ritual-diff", { where: { value: difficulty } }, "Set the Difficulty:"))) return null;

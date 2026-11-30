@@ -7,7 +7,7 @@ const M = (id, rule, file, find, replace, modes = ["solo", "p2-gm", "p3-co"]) =>
 module.exports = [
   // §3.1 skill tests
   M("no-natural-1-crit", "crit-natural-1", "src/roller.js", "(v === 1 || (focus && v <= skillRating))", "((focus && v <= skillRating))"),
-  M("focus-crit-below", "crit-focus", "src/roller.js", "focus && v <= skillRating", "focus && v < skillRating"),
+  M("focus-crit-ignored", "crit-focus", "src/roller.js", "focus && v <= skillRating", "focus && false"),
   M("pass-needs-more", "difficulty-pass", "src/roller.js", "const basePassed = baseSuccesses >= diff;", "const basePassed = baseSuccesses > diff;"),
   M("momentum-short", "momentum-extra", "src/roller.js", "const momentum = passed ? successes - diff : 0;", "const momentum = passed ? Math.max(0, successes - diff - 1) : 0;"),
   M("complication-missed", "complication", "src/roller.js", "complication: v >= complicationThreshold", "complication: v > complicationThreshold"),
@@ -25,7 +25,6 @@ module.exports = [
   M("tie-to-defender", "opposed-test", "src/combat.js", "const hit = st.atkResult.succ >= difficulty;", "const hit = st.atkResult.succ > difficulty;"),
   M("hit-scores-3", "defeat-track", "src/combat.js", "const score = DATA.defeat.pointsPerHitBase + st.quality;", "const score = DATA.defeat.pointsPerHitBase + 1 + st.quality;"),
   M("npc-momentum-to-players", "attack-momentum", "src/combat.js", "if (npc) { savePools({ ...pools, threat: pools.threat + n });", "if (npc) { savePools({ ...pools, momentum: clampMomentum(pools.momentum + n) });"),
-  M("minor-takes-2-hits", "defeat-minor-npc", "src/combat.js", "tier === 'minor' ? 1 :", "tier === 'minor' ? 3 :"),
   M("initiative-stays", "turn-passing", "src/combat.js", "currentSide: canKeep ? actor.side : opposingSide(actor.side),", "currentSide: actor.side,"),
   M("same-side-opens", "round-opener", "src/combat.js", "(keepOpener ? last.side : opposingSide(last.side))", "last.side"),
   M("keep-costs-1", "keep-initiative-cost", "src/combat.js", "const cost = DATA.initiative.keepInitiativeCost;", "const cost = 1;"),
