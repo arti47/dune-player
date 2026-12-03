@@ -336,7 +336,7 @@ function stepConcept(state, body, rerender) {
     nameInput.addEventListener('input', () => { state.identity.name = nameInput.value; });
     body.append(el('label', { class: 'field' }, el('span', {}, 'Name'), withSpark(nameInput, 'charName', {}, 'Roll a homebrew name')),
       el('p', { class: 'small muted' },
-        'Your skills will start at the archetype base (primary 6 · secondary 5 · rest 4) and drives at 4 — raise them via the define-options on your sheet.'));
+        `Your skills will start at the archetype base (primary ${DATA.creationInPlay.skillArray.primary} · secondary ${DATA.creationInPlay.skillArray.secondary} · rest ${DATA.creationInPlay.skillArray.rest}) and drives at 4 — raise them via the define-options on your sheet.`));
   }
 
   body.append(el('h3', {}, 'Faction template (optional)'));
@@ -977,7 +977,7 @@ function stepFinishing(state, body) {
 
 // ---------- Assembly ----------
 /** Creation in Play (§T40): an incomplete character with only Concept + Archetype set.
- *  Skills start at the archetype base (primary 6 · secondary 5 · rest 4); drives default to 4
+ *  Skills start at the Creation-in-Play base (DATA.creationInPlay.skillArray: primary 7 · secondary 6 · rest 4); drives default to 4
  *  (normalizeCharacter fills them). Everything else is defined on the sheet via the limited-use
  *  define-options. A fixed faction's mandatory talent(s) are granted now; a choose-one faction's
  *  talent is chosen when the player defines a talent in play. */

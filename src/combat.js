@@ -293,12 +293,16 @@ export function renderDefeat(character, onChange) {
     showToast(nowDefeated ? `Hit for ${gain} — defeated!` : `Hit for ${gain}`);
   };
 
+  // §3.7 Resist Defeat: costs 1 Momentum + the attacking asset's Quality, and a complication.
   const resist = async () => {
+    const q = await promptModal('Resist Defeat — the attacking asset’s Quality (0–5)?', { value: '0' });
+    if (q == null) return;
+    const cost = DATA.defeat.resistDefeat.momentumCost + Math.max(0, Math.min(5, Number(q) || 0));
     const pools = getPools();
-    if (pools.momentum < DATA.defeat.resistDefeat.momentumCost) { showToast('Not enough Momentum to Resist (1 + attacker Quality).'); return; }
-    const comp = await promptModal('Resist Defeat — describe the complication you suffer:', { value: 'Wounded' });
+    if (pools.momentum < cost) { showToast(`Not enough Momentum to Resist (needs ${cost}: 1 + attacker Quality).`); return; }
+    const comp = await promptModal(`Resist Defeat (−${cost} Momentum) — describe the complication you suffer:`, { value: 'Wounded' });
     if (comp == null) return;
-    savePools({ ...pools, momentum: clampMomentum(pools.momentum - DATA.defeat.resistDefeat.momentumCost) });
+    savePools({ ...pools, momentum: clampMomentum(pools.momentum - cost) });
     saveCharacter({
       ...character,
       traits: [...(character.traits || []), { name: comp || 'Complication', negative: true, source: 'play' }],
@@ -333,19 +337,19 @@ export function renderDefeat(character, onChange) {
   }
   if (defeated) {
     if (!st.resistUsedThisScene && !st.lastingDefeat) {
-      guided.push(el('button', { class: 'btn secondary', onclick: resist }, 'Resist Defeat (1 Momentum + complication)'));
+      guided.push(el('button', { class: 'btn secondary', 'data-bot': 'resist', onclick: resist }, 'Resist Defeat (1 Momentum + Quality, a complication)'));
     }
-    const lastingBox = el('input', { type: 'checkbox', id: 'def-lasting' });
+    const lastingBox = el('input', { type: 'checkbox', id: 'def-lasting', 'data-bot': 'lasting' });
     lastingBox.checked = !!st.lastingDefeat;
     lastingBox.addEventListener('change', () => save({ lastingDefeat: lastingBox.checked, stabilized: false }));
     guided.push(el('label', { class: 'toggle-row', for: 'def-lasting' },
       el('span', {}, `Lasting defeat (attacker spent ${DATA.defeat.lastingDefeatMomentumCost} Momentum) — ${DATA.conflictTypes[0].lastingDefeat}…`), lastingBox));
     if (st.lastingDefeat && !st.stabilized) {
-      guided.push(el('button', { class: 'btn secondary', onclick: () => { save({ stabilized: true }); showToast('Stabilized (ally Difficulty 2) — permanent effect prevented'); } },
+      guided.push(el('button', { class: 'btn secondary', 'data-bot': 'stabilize', onclick: () => { save({ stabilized: true }); showToast('Stabilized (ally Difficulty 2) — permanent effect prevented'); } },
         `Stabilize — ally Difficulty ${DATA.defeat.recovery.lasting.difficulty} test`));
     }
     if (st.stabilized) guided.push(el('p', { class: 'small muted' }, DATA.defeat.recovery.lasting.outcome));
-    guided.push(el('button', { class: 'btn secondary', onclick: startRecovery }, 'Start recovery task (4 + Quality)'));
+    guided.push(el('button', { class: 'btn secondary', 'data-bot': 'recovery', onclick: startRecovery }, 'Start recovery task (4 + Quality)'));
     guided.push(el('button', { class: 'btn secondary', onclick: () => save({ defeated: false, lastingDefeat: false, stabilized: false, painAwarded: false, defeatTrack: { ...track, progress: 0 } }) }, 'Clear defeat'));
   }
 

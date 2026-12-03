@@ -11,11 +11,12 @@
 const F = require("./flows");
 const RULES = require("./rules");
 
-const MODES = ["solo", "p2-gm", "p3-gm", "p2-co", "p3-co", "p2-gm-tabs", "p3-co-tabs"];   // append new modes at the end (seeds)
+const MODES = ["solo", "p2-gm", "p3-gm", "p2-co", "p3-co", "p2-gm-tabs", "p3-co-tabs", "walkthrough"];   // append new modes at the end (seeds)
+const WALK = (m) => m === "walkthrough";   // the scripted solo walkthrough (walk-chapters.js); not in the quick set
 const SKILLS = ["battle", "communicate", "discipline", "move", "understand"];
-const players = (m) => (m === "solo" ? 1 : Number(m[1]));
+const players = (m) => (m === "solo" || WALK(m) ? 1 : Number(m[1]));
 const tabs = (m) => m.endsWith("-tabs");
-const hasGM = (m) => m.replace(/-tabs$/, "").endsWith("-gm");
+const hasGM = (m) => !WALK(m) && m.replace(/-tabs$/, "").endsWith("-gm");
 const soloTools = (m) => !hasGM(m);   // solo + GM-less tables use the homebrew oracle and Chaos
 
 // Play-style intents → what that means in this game.
@@ -28,11 +29,11 @@ module.exports = {
   viewport: { width: 390, height: 844 },
   blockRoutes: ["**/firebasejs/**"],   // belt and braces: "This device only" already keeps Firebase unloaded
   modes: MODES,
-  quickModes: MODES,
+  quickModes: MODES.filter((m) => !WALK(m)),
   quick: { sessions: 1, scenes: 2, beats: 6 },
   full: { sessions: 3, scenes: 3, beats: 10 },
   modeLabel: (m) => ({ solo: "Solo (Solo play tools)", "p2-gm": "2 players + GM", "p3-gm": "3 players + GM", "p2-co": "2 players, GM-less", "p3-co": "3 players, GM-less",
-    "p2-gm-tabs": "2 players + GM · a phone each", "p3-co-tabs": "3 players, GM-less · a phone each" }[m] || m),
+    "p2-gm-tabs": "2 players + GM · a phone each", "p3-co-tabs": "3 players, GM-less · a phone each", walkthrough: "Solo walkthrough (every function, screenshots)" }[m] || m),
   // A phone each: device = seat order (the GM's phone first).
   seats: (m) => {
     const list = [...(hasGM(m) ? [{ role: "gm", seat: 0 }] : []), ...Array.from({ length: players(m) }, (_, i) => ({ role: "player", seat: i + 1 }))];
@@ -44,6 +45,9 @@ module.exports = {
   } : null),
 
   initScript(m) {
+    // The walkthrough starts as a brand-new install (first-launch prompt included), cloud sync off.
+    if (WALK(m)) return `(() => { try { if (localStorage.getItem("bots.init")) return; localStorage.setItem("bots.init", "1");
+      localStorage.setItem("imperium.settings", ${JSON.stringify(JSON.stringify({ localOnly: true, haptics: false }))}); } catch (_) {} })();`;
     const settings = { localOnly: !tabs(m), tutorial: { seen: true, completedLessons: [], pregenId: null }, haptics: false, level: "player",
       journal: soloTools(m), gmScreen: hasGM(m) };
     return `(() => { try { if (localStorage.getItem("bots.init")) return; localStorage.setItem("bots.init", "1");
@@ -58,6 +62,7 @@ module.exports = {
   styleHints: { fighter: { skills: ["battle", "move"] }, caster: { skills: ["understand", "communicate"] }, cautious: { skills: ["discipline", "understand"] }, chaos: { skills: SKILLS } },
 
   async setup(ctx) {
+    if (WALK(ctx.mode)) return;
     if (tabs(ctx.mode)) return setupTabs(ctx);
     const taken = [];
     for (const p of ctx.bots.filter((b) => b.role === "player")) {
@@ -69,6 +74,7 @@ module.exports = {
   },
 
   async playSession(ctx, si) {
+    if (WALK(ctx.mode)) return si === 0 ? walkthrough(ctx) : undefined;
     if (tabs(ctx.mode)) return sessionTabs(ctx, si);
     const m = ctx.mode;
     const ps = ctx.bots.filter((b) => b.role === "player" && b.mem.name);
@@ -148,6 +154,22 @@ module.exports = {
   },
 };
 
+
+// ===== The solo walkthrough =====
+async function walkthrough(ctx) {
+  const C = require("./walk-chapters");
+  const H = require("./walkthrough");
+  const me = ctx.bots[0];
+  const only = process.env.WALK_ONLY ? Number(process.env.WALK_ONLY) : Infinity;   // build-time: stop after chapter n
+  const order = C.ORDER || Object.keys(C).filter((k) => typeof C[k] === "function");
+  require("fs").rmSync(H.OUT, { recursive: true, force: true });
+  for (const [i, name] of order.entries()) {
+    if (i >= only) break;
+    await C[name](ctx, me);
+  }
+  const w = H.W(ctx);
+  require("fs").writeFileSync(require("path").join(H.OUT, "walk.json"), JSON.stringify(w, null, 2));
+}
 
 // ===== A phone each =====
 async function setupTabs(ctx) {

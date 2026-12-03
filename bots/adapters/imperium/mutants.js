@@ -19,7 +19,7 @@ module.exports = [
   // Lifecycle, tasks, Threat
   M("scene-decay-2", "momentum-scene-decay", "src/combat.js", "clampMomentum(pools.momentum - DATA.momentumRules.sceneDecay)", "clampMomentum(pools.momentum - 2 * DATA.momentumRules.sceneDecay)"),
   M("task-scores-1", "extended-task", "src/combat.js", "DATA.extendedTask.basePoints + assetQuality", "DATA.extendedTask.basePoints - 1 + assetQuality"),
-  M("threat-1-per-player", "threat-start", "src/gm.js", "const seed = players * DATA.threat.perPlayer;", "const seed = players * (DATA.threat.perPlayer - 1);", ["p2-gm", "p3-gm"]),
+  M("threat-1-per-player", "threat-start", "src/gm.js", "const seed = players * per;", "const seed = players * (per - 1);", ["p2-gm", "p3-gm"]),
   M("big-worm-15", "sandworm-riding", "data.js", "{ size: 'Shai-Hulud',  requirement: 16 }", "{ size: 'Shai-Hulud',  requirement: 15 }"),
   // §3.7 / §3.12 conflict
   M("tie-to-defender", "opposed-test", "src/combat.js", "const hit = st.atkResult.succ >= difficulty;", "const hit = st.atkResult.succ > difficulty;"),

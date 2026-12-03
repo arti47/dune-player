@@ -640,4 +640,4 @@ async function gmToScreen(ctx, gm) {
   return ctx.screen.waitFor("hook-roll", null, 1500);
 }
 
-module.exports = { fight, endAdventure, advance, campaignCard, hostCampaign, chooseRole, joinCampaign, claimCharacter, party, bumpPool, gmToScreen, wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };
+module.exports = { verify, rollIds, extrasIds, pools3, ledger, advReading, attackOnce, takeTurn, takePain, fight, endAdventure, advance, campaignCard, hostCampaign, chooseRole, joinCampaign, claimCharacter, party, bumpPool, gmToScreen, wait, num, pool, toPlay, toPrep, makeCharacter, becomes, beginScene, test, write, ask, longEffort, endScene, gmSeedThreat, gmHook, story, stat };

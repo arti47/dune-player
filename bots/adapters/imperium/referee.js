@@ -51,6 +51,8 @@ function roll(r) {
   }
   own += num(r.bonus) || 0;
   const assists = String(r.assists || "").split(",").filter(Boolean).map(Number);
+  // Assist dice follow every die rule (checkpoint ruling #2): one at or above the range complicates too.
+  for (const d of String(r.assistDice || "").split(",").filter(Boolean).map(Number)) if (d >= comp) complications++;
   const total = own + (own >= 1 ? assists.reduce((a, b) => a + b, 0) : 0);
   const sac = r.sac === "yes";
   const passed = sac ? true : total >= diff;
@@ -230,5 +232,73 @@ function defeatRequirement({ req, rating }) {
   return out1(req === rating, `A PC's defeat requirement starts at ${req}, the rules say the defending skill (${rating})`);
 }
 
-module.exports = { roll, momentumAfterRoll, sceneEnd, taskProgress, MOMENTUM_CAP, rollExtras, determinationGate, rerollKept, poolsAfterRoll,
+
+// ----- House creation (Core House chapter; skill arrays from The Great Game) -----
+// Starting domains by type: Nascent 0P/1S · Minor 1P/1S · Major 1P/2S · Great 2P/3S.
+// Starting enemies: Nascent 0 · Minor 1 · Major 2 · Great 3. GM starting Threat per player: 0/1/2/3.
+// House skills (Great Game): Nascent 6/5/5/4/4 · Minor 7/6/6/5/4 · Major 8/7/6/5/4 · Great 9/8/7/6/5.
+const HOUSE = {
+  domains: { nascent: [0, 1], minor: [1, 1], major: [1, 2], great: [2, 3] },
+  enemies: { nascent: 0, minor: 1, major: 2, great: 3 },
+  threat: { nascent: 0, minor: 1, major: 2, great: 3 },
+  skills: { nascent: [6, 5, 5, 4, 4], minor: [7, 6, 6, 5, 4], major: [8, 7, 6, 5, 4], great: [9, 8, 7, 6, 5] },
+};
+function houseBuild(h, greatGame) {
+  const out = [];
+  const t = h && h.type;
+  if (!HOUSE.domains[t]) return [`House type "${t}" is not one of the four`];
+  const [p, s] = HOUSE.domains[t];
+  const np = h.domains.filter((d) => d.tier === "primary").length, ns = h.domains.filter((d) => d.tier === "secondary").length;
+  if (np !== p || ns !== s) out.push(`A ${t} House starts with ${p} primary + ${s} secondary domains, got ${np} + ${ns}`);
+  if ((h.enemies || []).length < HOUSE.enemies[t]) out.push(`A ${t} House starts with ${HOUSE.enemies[t]} enemies, got ${(h.enemies || []).length}`);
+  if (greatGame) {
+    const got = Object.values(h.skills || {}).map(Number).sort((a, b) => b - a).join("/");
+    if (got !== HOUSE.skills[t].join("/")) out.push(`A ${t} House's skills should be ${HOUSE.skills[t].join("/")}, got ${got}`);
+  }
+  return out;
+}
+const houseStartingThreat = (type, players) => HOUSE.threat[type] * players;
+
+// ----- Character creation (§3.5) -----
+// Skills: primary 6, secondary 5, rest 4, then +5 points, none above 8. Four focuses, at least one
+// on the primary and one on the secondary skill. Three talents. Drives 8/7/6/5/4, a statement on
+// each of the 8/7/6 drives. Three assets, at least one tangible.
+function characterBuild(c, primary, secondary) {
+  const out = [];
+  const sk = c.skills || {};
+  const total = Object.values(sk).reduce((a, b) => a + Number(b), 0);
+  if (total !== 6 + 5 + 4 * 3 + 5) out.push(`Skills should total 28 (6/5/4/4/4 + 5), got ${total}`);
+  if (Object.values(sk).some((v) => v > 8 || v < 4)) out.push(`A skill is outside 4–8: ${JSON.stringify(sk)}`);
+  if (sk[primary] < 6 || sk[secondary] < 5) out.push(`Primary ${primary} ${sk[primary]} / secondary ${secondary} ${sk[secondary]} are below their base`);
+  const fo = c.focuses || [];
+  if (fo.length !== 4) out.push(`Four focuses, got ${fo.length}`);
+  if (!fo.some((f) => f.skill === primary) || !fo.some((f) => f.skill === secondary)) out.push("Needs a focus on the primary and on the secondary skill");
+  if ((c.talents || []).length !== 3) out.push(`Three talents, got ${(c.talents || []).length}`);
+  const dv = Object.values(c.drives || {}).map(Number).sort((a, b) => b - a).join("/");
+  if (dv !== "8/7/6/5/4") out.push(`Drives should be 8/7/6/5/4, got ${dv}`);
+  for (const [d, v] of Object.entries(c.drives || {})) if (v >= 6 && !(c.driveStatements && c.driveStatements[d] && c.driveStatements[d].text)) out.push(`The ${d} drive (${v}) has no statement`);
+  const as = c.assets || [];
+  if (as.length !== 3) out.push(`Three assets, got ${as.length}`);
+  if (!as.some((a) => a.tangible === true)) out.push("At least one asset must be tangible");
+  return out;
+}
+
+// Difficulty after traits and opposition (§3.1 / §3.6): a negative trait +1, a positive one −1
+// (0–5); in an opposed test the defender's successes + 1 per defensive asset set the Difficulty,
+// and a failed active roll gives the defender the shortfall as Momentum.
+function rollDifficulty(r) {
+  const out = [];
+  const opp = String(r.opposed || "").split(",").filter((x) => x !== "").map(Number);
+  const base = opp.length ? opp[0] + opp[1] : num(r.setDiff);
+  const raw = base + (num(r.traitsNeg) || 0) - (num(r.traitsPos) || 0) + (num(r.talentDiff) || 0);
+  const want = Math.max(0, opp.length ? raw : Math.min(5, raw));
+  if (num(r.diff) !== want) out.push({ type: "rules", message: `Difficulty: the app says ${r.diff}, the rules say ${want}`, detail: `${opp.length ? `defender ${opp[0]} + ${opp[1]} assets` : `set ${r.setDiff}`}, ${r.traitsNeg || 0} negative / ${r.traitsPos || 0} positive traits` });
+  if (opp.length) {
+    const sf = r.passed === "yes" ? 0 : num(r.diff) - num(r.successes);
+    if (num(r.shortfall) !== sf) out.push({ type: "rules", message: `Opposed: the defender gains ${r.shortfall} Momentum, the rules say ${sf}` });
+  }
+  return out;
+}
+
+module.exports = { rollDifficulty, characterBuild, houseBuild, houseStartingThreat, HOUSE, roll, momentumAfterRoll, sceneEnd, taskProgress, MOMENTUM_CAP, rollExtras, determinationGate, rerollKept, poolsAfterRoll,
   attack, poolsAfterAttack, defeatTrack, turnPassed, newRound, keepCost, advanceCost, advancePurchase, advanceGate, startDetermination, defeatRequirement, buyCost, successesOf };

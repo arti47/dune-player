@@ -585,10 +585,13 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     // Bot readings (play-bots): the inputs a referee needs and the outputs the app worked out.
     Object.assign(verdict.dataset, { bot: 'roll-result', botSkill: cfg.skill, botDrive: cfg.drive, botTn: tn(), botRating: skillRating(),
       botFocus: cfg.focus ? 'yes' : 'no', botComp: compThreshold(), botDiff: diff, botDice: result.values.join(','), botBonus: bonusAuto,
-      botAssists: assistDice.map((a) => a.successes).join(','), botSuccesses: successes, botComplications: complications,
+      botAssists: assistDice.map((a) => a.successes).join(','), botAssistDice: assistDice.map((a) => a.value).join(','), botSuccesses: successes, botComplications: complications,
       botPassed: passed ? 'yes' : 'no', botMomentum: momentum, botSac: sacOn ? 'yes' : 'no', botRerolls: result.reRolls,
       botBought: cfg.bought, botBuyWith: cfg.bought ? cfg.buyWith : '', botCost: cfg.bought ? buyCost(cfg.bought) : 0, botAuto1: cfg.autoOne ? 'yes' : 'no',
       botDetLeft: detLeft, botCanReroll: canReRoll ? 'yes' : 'no',
+      botSetDiff: cfg.difficulty, botTraitsNeg: [...cfg.appliedTraits].filter((i) => (character.traits || [])[i]?.negative).length,
+      botTraitsPos: [...cfg.appliedTraits].filter((i) => (character.traits || [])[i] && !character.traits[i].negative).length,
+      botTalentDiff: talentDiffDelta(), botOpposed: opposedActive() ? `${cfg.opposed.successes},${cfg.opposed.dAssets}` : '', botShortfall: opposedShortfall,
       botEarn: (() => { const f = DATA.advancement.earn.find((e) => e.trigger === 'Failure' && e.minDifficulty != null); return f && !passed && diff >= f.minDifficulty ? f.points : 0; })() });
     setUI(
       verdict,

@@ -2208,7 +2208,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     const { validate } = req('play-bots/core/coverage');
     check('the bots\' rules inventory is valid (ids, a rule, a status, a why for manual/gap)', validate(inv).length === 0, validate(inv).join('; '));
     const ids = new Set(inv.map((r) => r.id));
-    const flowsSrc = readFileSync(join(root, 'bots/adapters/imperium/flows.js'), 'utf8') + readFileSync(join(root, 'bots/adapters/imperium/index.js'), 'utf8');
+    const flowsSrc = ['flows.js', 'index.js', 'walk-chapters.js'].map((f) => readFileSync(join(root, 'bots/adapters/imperium', f), 'utf8')).join('\n');
     const used = [...flowsSrc.matchAll(/"([a-z0-9]+(?:-[a-z0-9]+)+)"/g)].map((m) => m[1]).filter((x) => /^(target|dice|die|crit|difficulty|momentum|complication|succeed|buy|threat|determination|opposed|extended|sandworm|attack|defeat|turn|keep|round|earn|advance|homebrew)-/.test(x));
     const unknown = [...new Set(used)].filter((x) => !ids.has(x) && !/^(defeat-req|attack-?$)/.test(x));
     check('every rule id the bots verify is in the inventory', unknown.length === 0, unknown.join(', '));
@@ -2216,6 +2216,28 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     const stale = muts.filter((m) => readFileSync(join(root, m.file), 'utf8').split(m.find).length !== 2).map((m) => m.id);
     check(`every planted bug (${muts.length}) matches its file exactly once`, stale.length === 0, stale.join(', '));
     check('every planted bug targets a checked rule', muts.every((m) => (inv.find((r) => r.id === m.rule) || {}).status === 'checked'), muts.filter((m) => (inv.find((r) => r.id === m.rule) || {}).status !== 'checked').map((m) => m.id).join(', '));
+  }
+  {
+    // Fixes found by the solo walkthrough bot (v0.138.0).
+    const src = (f) => readFileSync(join(root, f), 'utf8');
+    check('Prep: no character card passes a bare null to append (rendered "null")', !/'›'\)\) : null,\s*el\('div', \{ class: 'prep-grid' \}/.test(src('src/hubs.js')));
+    check('GM Story Hook: result children are null-filtered before replaceChildren', /actions\(h\)\)\) : null\]\.filter\(Boolean\)/.test(src('src/gm.js')));
+    check('number inputs are styled like text inputs (venture dialog)', /input\[type="number"\]/.test(src('styles.css')));
+    check('GM starting Threat follows the House type (houseStartingThreat) when a House exists', /DATA\.houseStartingThreat\[house\.type\]/.test(src('src/gm.js')));
+    check('Define-in-play note reads its skill base from DATA.creationInPlay', !/primary 6 · secondary 5 · rest 4\) and drives at 4/.test(src('src/wizard.js')));
+    const sh = src('src/sheet.js');
+    check('Challenge and Comply each earn 1 Determination (§3.1)', /'stmt-comply'[\s\S]{0,900}determination: clampDetermination\(cur\.determination \+ 1\)/.test(sh) && /'stmt-challenge'[\s\S]{0,600}determination: clampDetermination\(c\.determination \+ 1\)/.test(sh));
+    check('every store function sheet.js calls is imported', ['getCharacter'].every((fn) => !sh.includes(fn + '(') || new RegExp(`import \\{[^}]*\\b${fn}\\b[^}]*\\} from './store\\.js'`).test(sh)));
+    check('Retraining: choosing what to drop re-renders (enables Buy advance)', /state\.drop = sel\.value \|\| null; render\(\);/.test(sh));
+    check('Resist Defeat costs 1 Momentum + the attacking asset\'s Quality (§3.7)', /momentumCost \+ Math\.max\(0, Math\.min\(5, Number\(q\)/.test(src('src/combat.js')));
+    check('roll result exposes the readings the referee needs (set Difficulty, traits, opposed, assist dice)', ['botSetDiff', 'botTraitsNeg', 'botOpposed', 'botAssistDice'].every((k) => src('src/roller.js').includes(k)));
+    const { createRequire } = await import('node:module');
+    const ref = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/referee.js');
+    check('referee: House Minor = 1 primary + 1 secondary, 1 enemy, skills 7/6/6/5/4', ref.houseBuild({ type: 'minor', domains: [{ tier: 'primary' }, { tier: 'secondary' }], enemies: [{}], skills: { a: 7, b: 6, c: 6, d: 5, e: 4 } }, true).length === 0
+      && ref.houseBuild({ type: 'minor', domains: [{ tier: 'primary' }], enemies: [], skills: {} }, false).length === 2);
+    check('referee: starting Threat by House type (Minor 1 per player)', ref.houseStartingThreat('minor', 2) === 2 && ref.houseStartingThreat('great', 2) === 6);
+    check('referee: an assist die at the complication range complicates', ref.roll({ dice: '3,14', tn: 12, rating: 5, diff: 1, comp: 19, assists: '0', assistDice: '19', successes: 1, passed: 'yes', momentum: 0, complications: 1 }).length === 0);
+    check('referee: a positive trait lowers the Difficulty; opposed sets it from the defender', ref.rollDifficulty({ setDiff: 2, traitsNeg: 0, traitsPos: 1, talentDiff: 0, diff: 1 }).length === 0 && ref.rollDifficulty({ opposed: '1,1', diff: 2, passed: 'no', successes: 1, shortfall: 1 }).length === 0);
   }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']

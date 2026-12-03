@@ -5,7 +5,7 @@
 
 import { el, capitalize, uid } from './core.js';
 import {
-  listCharacters, currentCharacterId, setCurrentCharacterId,
+  listCharacters, getCharacter, currentCharacterId, setCurrentCharacterId,
   saveCharacter, deleteCharacter, getPools, savePools, getRollLog, deleteRollAt, clearRollLog, restoreRollLog,
   characterToMarkdown, characterFromMarkdown,
 } from './store.js';
@@ -397,13 +397,25 @@ function statementsSection(c) {
         (challengeLocked && !s.challenged)
           ? el('span', { class: 'small muted' }, 'locked until complete')
           : s.challenged
-            ? el('button', { class: 'chip', onclick: () => recoverStatementDialog(c, drive) }, icon('undo', { size: 14 }), 'Recover…')
-            : el('button', { class: 'chip',
-                onclick: () => {
-                  const next = { ...c.driveStatements, [drive]: { ...s, challenged: true } };
-                  saveCharacter({ ...c, driveStatements: next });
-                  showToast('Statement challenged'); refresh();
-                } }, icon('threat', { size: 14 }), 'Challenge')))));
+            ? el('button', { class: 'chip', 'data-bot': 'stmt-recover', 'data-bot-drive': drive, onclick: () => recoverStatementDialog(c, drive) }, icon('undo', { size: 14 }), 'Recover…')
+            // §3.1 earn: when a statement conflicts with the action the GM offers 1 Determination;
+            // accept it and either comply (an immediate complication) or challenge (cross it out).
+            : el('span', { class: 'stmt-actions' },
+                el('button', { class: 'chip', 'data-bot': 'stmt-comply', 'data-bot-drive': drive, title: 'Accept the GM’s Determination and follow the statement: take a complication',
+                  onclick: async () => {
+                    const name = await promptModal('Comply: name the complication you suffer (+1 Determination)', { value: '' });
+                    if (name == null || !name.trim()) return;
+                    const cur = getCharacter(c.id) || c;
+                    saveCharacter({ ...cur, determination: clampDetermination(cur.determination + 1),
+                      traits: [...(cur.traits || []), { name: name.trim(), negative: true, source: 'complication' }] });
+                    showToast('Complied — complication taken, +1 Determination'); refresh();
+                  } }, icon('determination', { size: 14 }), 'Comply'),
+                el('button', { class: 'chip', 'data-bot': 'stmt-challenge', 'data-bot-drive': drive, title: 'Accept the GM’s Determination and challenge the statement: cross it out',
+                  onclick: () => {
+                    const next = { ...c.driveStatements, [drive]: { ...s, challenged: true } };
+                    saveCharacter({ ...c, driveStatements: next, determination: clampDetermination(c.determination + 1) });
+                    showToast('Statement challenged — +1 Determination'); refresh();
+                  } }, icon('threat', { size: 14 }), 'Challenge'))))));
 }
 
 /** §3.8 guided recovery of a challenged statement: write a new statement (drive unchanged), or
@@ -797,7 +809,8 @@ function openAdvanceDialog(c) {
     function selWrap(label, pairs) {
       const sel = el('select', { 'aria-label': label }, el('option', { value: '' }, `${label}…`),
         ...pairs.map(([v, t]) => el('option', { value: v, selected: state.drop === v ? '' : null }, t)));
-      sel.addEventListener('change', () => { state.drop = sel.value || null; });
+      // Re-render so Buy advance enables once something to drop is chosen.
+      sel.addEventListener('change', () => { state.drop = sel.value || null; render(); });
       return el('div', { class: 'field' }, el('span', {}, label), sel);
     }
   }

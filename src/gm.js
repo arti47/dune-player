@@ -9,7 +9,7 @@ import { medallion } from './crests.js';
 import { poolsHeader } from './sheet.js';
 import { Settings } from './settings.js';
 import { party } from './sync.js';
-import { getPools, savePools, listCharacters } from './store.js';
+import { getPools, savePools, listCharacters, getHouse } from './store.js';
 import { confirmModal, showToast } from './ui.js';
 import { DATA } from '../data.js';
 import { NPCS } from '../data-npcs.js';
@@ -70,13 +70,18 @@ function threatCard() {
   // In a campaign the table is the party's players (GM excluded); otherwise this device's characters.
   const members = party();
   const players = Math.max(1, members.length ? members.filter((m) => m.role !== 'gm').length : listCharacters().length);
-  const seed = players * DATA.threat.perPlayer;
+  // The House's type sets the GM's starting Threat per player (Core House chapter: Nascent 0 ·
+  // Minor 1 · Major 2 · Great 3); without a House, the general ~2 per player.
+  const house = getHouse();
+  const per = house && DATA.houseStartingThreat[house.type] != null ? DATA.houseStartingThreat[house.type] : DATA.threat.perPlayer;
+  const why = house && DATA.houseStartingThreat[house.type] != null ? ` for a ${DATA.houseTypes.find((t) => t.id === house.type).name}` : '';
+  const seed = players * per;
   return el('section', { class: 'card' },
     el('h3', {}, 'Starting Threat'),
     // Seed the adventure's starting Threat (§3.1: ~2 per player; House type may override).
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn secondary', 'data-bot': 'gm-seed-threat', 'data-bot-seed': seed, 'data-bot-players': players, onclick: async () => {
-        if (!await confirmModal(`Set Threat to ${seed} (${DATA.threat.perPlayer} × ${players} player${players === 1 ? '' : 's'})? This replaces the current Threat.`, { okLabel: 'Set' })) return;
+      el('button', { class: 'btn secondary', 'data-bot': 'gm-seed-threat', 'data-bot-seed': seed, 'data-bot-players': players, 'data-bot-per': per, onclick: async () => {
+        if (!await confirmModal(`Set Threat to ${seed} (${per} × ${players} player${players === 1 ? '' : 's'}${why})? This replaces the current Threat.`, { okLabel: 'Set' })) return;
         savePools({ ...getPools(), threat: seed }); showToast(`Threat set to ${seed}`); refresh();
       } }, `Start adventure Threat (${seed})`)),
     el('p', { class: 'small muted' }, DATA.threat.startNote));
@@ -126,9 +131,10 @@ export function hookCard(actions = null) {
   const out = el('div', {});
   const roll = () => {
     const h = rollStoryHook();
-    out.replaceChildren(el('ul', {}, ...Object.keys(DATA.storyHooks.columns).map((name) =>
+    // A bare null passed to replaceChildren becomes a "null" text node — only pass real nodes.
+    out.replaceChildren(...[el('ul', {}, ...Object.keys(DATA.storyHooks.columns).map((name) =>
       el('li', { class: 'small' }, el('strong', {}, capitalize(name) + ': '), h[name], el('span', { class: 'small muted' }, ` (d20=${h.rolls[name]})`)))),
-      actions ? el('div', { class: 'cta-row' }, ...[].concat(actions(h))) : null);
+      actions ? el('div', { class: 'cta-row' }, ...[].concat(actions(h))) : null].filter(Boolean));
   };
   return el('section', { class: 'card' },
     el('h3', {}, 'Story hook generator'),

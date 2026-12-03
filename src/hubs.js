@@ -91,7 +91,7 @@ export function renderPrep(root, rerender) {
         el('span', { class: 'eyebrow' }, count > 1 ? `Your characters · ${count}` : 'Your character'),
         el('strong', { class: 'prep-who-name' }, c.identity.name || 'Unnamed'),
         el('span', { class: 'small muted' }, 'Open the sheet')),
-      el('span', { class: 'more-chev', 'aria-hidden': 'true' }, '›')) : null,
+      el('span', { class: 'more-chev', 'aria-hidden': 'true' }, '›')) : '',
     el('div', { class: 'prep-grid' }, ...[
       tile('plus', 'New character', 'Step-by-step wizard', startCharacterWizard),
       tile('star', 'Play an iconic', 'Ready-made characters', openPregenPicker),
