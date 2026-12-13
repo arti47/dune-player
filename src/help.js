@@ -8,6 +8,10 @@
 import { el } from './core.js';
 import { modal } from './ui.js';
 import { HELP } from '../data-help.js';
+import { Settings } from './settings.js';
+
+/** Novice level shows plain words beside game terms (an element carrying them gets class `gloss`). */
+export const isNovice = () => Settings.level() === 'novice';
 
 /** Open the help sheet for a { steps, example, intro?, closing? } block.
  *  `extra(close)` returns nodes appended under the example (e.g. a hand-off button). */
@@ -37,8 +41,24 @@ export function helpFrom(block, label = 'How to use', extra = null) {
   queueMicrotask(() => {
     const prev = btn.previousElementSibling;
     if (prev && /^H[2-4]$/.test(prev.tagName)) prev.append(btn);
+    liftOutOfSummary(btn);
   });
   return btn;
+}
+
+/** A control inside a fold-out row's <summary> can't be reached by screen readers (nested
+ *  interactive). Move it, and any rules link beside it, into a tools strip right after the
+ *  summary; CSS lays the strip over the summary's right end so it looks the same. */
+export function liftOutOfSummary(node) {
+  const summary = node && node.closest && node.closest('summary');
+  if (!summary || !summary.parentElement) return;
+  let tools = summary.nextElementSibling;
+  if (!tools || !tools.classList.contains('summary-tools')) {
+    tools = document.createElement('span');
+    tools.className = 'summary-tools';
+    summary.after(tools);
+  }
+  for (const c of summary.querySelectorAll('a, button')) tools.append(c);
 }
 
 /** The help button for an app surface by its key in data-help.js. */

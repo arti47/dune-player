@@ -191,3 +191,33 @@ export function actionChip(ico, label, onclick, { danger = false, on = false, ar
     'aria-label': aria, title, 'aria-pressed': on ? 'true' : null, onclick },
   ico ? icon(ico, { size: 14 }) : null, label);
 }
+
+/** Ghost-tap guard (UX bots, 2026-12-13): the second tap of a quick double tap must not land on
+ *  a *different* control that only appeared under the finger after the first tap (a hero tile
+ *  under the welcome Next button, a confirm's Cancel under Continue, a nav tab under a closing
+ *  sheet). A tap is ignored when it comes within `windowMs` (a double tap’s gap) of the last one, at nearly the same
+ *  spot, on a control inserted after that tap, with a different label. Repeating the same control
+ *  (a + stepper tapped twice) still works; keyboard clicks (detail 0) are never blocked. */
+export function initGhostTapGuard({ windowMs = 280, radius = 32 } = {}) {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+  const born = new WeakMap();
+  new MutationObserver((records) => {
+    const t = performance.now();
+    for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) born.set(n, t);
+  }).observe(document.body, { childList: true, subtree: true });
+  const bornAt = (node) => { let t = 0; for (let e = node; e && e !== document.body; e = e.parentElement) { const b = born.get(e); if (b > t) t = b; } return t; };
+  const labelOf = (c) => (c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim();
+  const CONTROL = 'button, a[href], summary, input, select, textarea, label, [role=button], [role=tab]';
+  let last = null;
+  document.addEventListener('click', (e) => {
+    if (e.detail === 0) return;                     // keyboard / programmatic
+    const now = performance.now();
+    const ctl = e.target && e.target.closest ? e.target.closest(CONTROL) : null;
+    if (last && ctl && now - last.t < windowMs && Math.hypot(e.clientX - last.x, e.clientY - last.y) < radius
+        && bornAt(ctl) > last.t && labelOf(ctl) !== last.label) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      return;
+    }
+    last = { t: now, x: e.clientX, y: e.clientY, label: ctl ? labelOf(ctl) : '' };
+  }, true);
+}

@@ -22,7 +22,8 @@ import { modal, showToast, rollHaptic } from './ui.js';
 import { getPools, savePools, saveCharacter, appendRoll, getHouse, listCharacters } from './store.js';
 import { targetNumber, clampMomentum, clampDetermination } from './derived.js';
 import { cite } from './cite.js';
-import { help } from './help.js';
+import { help, isNovice } from './help.js';
+import { HELP } from '../data-help.js';
 import { icon, pips } from './icons.js';
 import { findTalent, driveName, allDrives } from './content.js';
 import { DATA } from '../data.js';
@@ -595,7 +596,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       botEarn: (() => { const f = DATA.advancement.earn.find((e) => e.trigger === 'Failure' && e.minDifficulty != null); return f && !passed && diff >= f.minDifficulty ? f.points : 0; })() });
     setUI(
       verdict,
-      el('p', { class: 'small muted' }, `${SKILLS.find((s) => s.id === cfg.skill).name} + ${driveName(cfg.drive)} · TN ${tn()} · Difficulty ${diff}${cfg.architect ? ' · Architect' : ''}${cfg.voice ? ` · +${cfg.voice} Voice` : ''}${cfg.otherMemory && om ? ` · +${om.auto.count} ${om.name}` : ''}`),
+      el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `${SKILLS.find((s) => s.id === cfg.skill).name} + ${driveName(cfg.drive)} · TN ${tn()}${isNovice() ? ` (${HELP.plain.tn})` : ''} · Difficulty ${diff}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}${cfg.architect ? ' · Architect' : ''}${cfg.voice ? ` · +${cfg.voice} Voice` : ''}${cfg.otherMemory && om ? ` · +${om.auto.count} ${om.name}` : ''}`),
       el('div', { class: 'dice-row' }, ...dice.map(dieChip)),
       assistDice.length ? el('div', {},
         el('p', { class: 'small muted' }, leaderOwn >= 1 ? 'Assist dice' : 'Assist dice (void — you scored 0 successes)'),

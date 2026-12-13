@@ -14,6 +14,8 @@ import { driveName } from './content.js';
 import { DATA } from '../data.js';
 import { Settings } from './settings.js';
 import { withSpark } from './spark.js';
+import { isNovice } from './help.js';
+import { HELP } from '../data-help.js';
 
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
 
@@ -66,7 +68,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
         return el('button', { class: 'ritual-row', 'data-bot': 'ritual-drive', 'data-bot-drive': id, 'data-bot-rating': c.drives[id], 'data-bot-tn': sk + c.drives[id],
           'data-bot-statement': s && s.text && !s.challenged ? 'yes' : 'no', onclick: () => { st.drive = id; st.step = 2; draw(); } },
-          el('span', { class: 'ritual-row-tn' }, el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, 'TN')),
+          el('span', { class: 'ritual-row-tn' + (isNovice() ? ' gloss' : '') }, el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, isNovice() ? 'or under' : 'TN')),
           el('span', { class: 'ritual-row-text' },
             el('strong', {}, `${driveName(id)} ${c.drives[id]}`),
             s && s.text ? el('span', { class: 'small' + (s.challenged ? ' struck' : '') }, `“${s.text}”`)
@@ -98,7 +100,9 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         el('span', { class: 'small muted' }, `crits on ≤ ${sk}`)) : null,
       el('div', { class: 'ritual-sum' },
         el('span', {}, `${DATA.skills.find((s) => s.id === st.skill).name} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
-        el('strong', { class: 'num' }, `TN ${tn} · ${pool}d20 · need ${st.difficulty}`)),
+        isNovice()
+          ? el('strong', { class: 'num gloss' }, `Roll ${pool} dice — each ${tn} or under is a success · need ${st.difficulty}`)
+          : el('strong', { class: 'num' }, `TN ${tn} · ${pool}d20 · need ${st.difficulty}`)),
       el('button', { class: 'btn ritual-go', 'data-bot': 'ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
       el('div', { class: 'ritual-foot' }, back(),
         el('button', { class: 'chip', 'data-bot': 'ritual-more', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];

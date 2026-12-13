@@ -38,23 +38,23 @@ function pregenById(id) { return PREGENS.find((p) => p.pregenId === id) || null;
 export const LESSONS = [
   {
     id: 'first-test', title: 'Your first test', available: true,
-    summary: 'Roll 2d20 against Skill + Drive — successes, crits, and complications.',
+    summary: 'Roll two dice. Learn hits, big hits and snags.',
     beats: firstTestBeats,
   },
   { id: 'pools', title: 'Momentum, Threat & Determination', available: true,
-    summary: 'The three shared/personal resources that power the game.', beats: poolsBeats },
+    summary: 'The three pools you spend in play.', beats: poolsBeats },
   { id: 'drives', title: 'Drives & statements', available: true,
-    summary: 'Why your drives and their statements matter — and how they earn Determination.', beats: drivesBeats },
+    summary: 'What you believe, and how it helps you.', beats: drivesBeats },
   { id: 'create', title: 'Create your character', available: true,
-    summary: 'Hand off to the real 8-step wizard and build a keeper.', beats: createBeats,
+    summary: 'Build a real character you keep.', beats: createBeats,
     finishLabel: 'Open the character wizard',
     // The graduation: launch the REAL wizard. Record the baseline character count so build()
     // can tick this lesson only once a new character actually exists (§7e acceptance).
     onFinish: () => { Settings.setTutorial({ createBaseline: listCharacters().length }); startCharacterWizard(); } },
   { id: 'conflict', title: 'Conflict & defeat', available: true,
-    summary: 'Opposed tests, defeat tracks, and staying in the fight.', beats: conflictBeats },
+    summary: 'Attack, defend, and stay in the fight.', beats: conflictBeats },
   { id: 'lifecycle', title: 'Scene lifecycle & advancement', available: true,
-    summary: 'Ending scenes/adventures and spending advancement.', beats: lifecycleBeats },
+    summary: 'End scenes, end adventures, and grow.', beats: lifecycleBeats },
   // Solo play: only offered when the Journal tab is switched on (it teaches that tab).
   { id: 'solo', title: 'Playing solo with the Journal', available: true,
     summary: 'Run the game without a GM: frame scenes, check them against Chaos, ask the oracle.',
@@ -103,8 +103,8 @@ function renderPicker(root, render) {
       example: 'Never played a tabletop RPG? Pick anyone, then start with "Your first test".',
     }, 'How the tutorial works'),
     el('p', { class: 'small muted' },
-      'A short, hands-on tour of Dune: Adventures in the Imperium — using the app’s real dice engine, with scripted rolls so every example lands the same way. Nothing here touches your saved characters.'),
-    el('p', { class: 'small' }, 'First, pick an iconic character to learn with:'),
+      'A short tour of the game. You roll real dice rules, but the dice are set so each example works. Nothing here changes your saved characters.'),
+    el('p', { class: 'small' }, 'First, pick a character to learn with:'),
     el('ul', { class: 'char-list' }, ...PREGENS.map((p) => el('li', {},
       el('button', { class: 'btn secondary', style: 'width:100%;text-align:left',
         onclick: () => { sandbox = makeSandbox(p); Settings.setTutorial({ pregenId: p.pregenId }); render(); } },
@@ -120,7 +120,7 @@ function renderMenu(root, render) {
   const c = sandbox.char;
   root.append(el('section', { class: 'card' },
     el('h2', {}, 'Lessons'),
-    el('p', { class: 'small muted' }, `Learning with ${c.identity.name}. Pick any lesson — do them in order the first time.`),
+    el('p', { class: 'small muted' }, `Learning with ${c.identity.name}. Pick a lesson. Go in order the first time.`),
     helpFrom({
       steps: [
         'Each lesson is a few minutes long and teaches one idea by doing it.',
@@ -155,13 +155,13 @@ function runLesson(root, lesson, backToMenu) {
   const beats = lesson.beats(sandbox);
   const draw = () => {
     root.replaceChildren();
-    const body = el('div', {});
+    const body = el('div', { class: 'lesson-body gloss' });   // the lesson IS the explanation of its game words
     beats[i].render(body);
     root.append(el('section', { class: 'card' },
       el('p', { class: 'small muted' }, `${lesson.title} · step ${i + 1} of ${beats.length}`),
       el('h2', {}, beats[i].title),
       body,
-      el('div', { class: 'modal-actions' },
+      el('div', { class: 'modal-actions lesson-nav' },   // pinned near the thumb (UX bots: it sat mid-screen)
         el('button', { class: 'btn secondary', onclick: () => { i > 0 ? (i--, draw()) : backToMenu(); } }, i > 0 ? 'Back' : 'Menu'),
         i < beats.length - 1
           ? el('button', { class: 'btn', onclick: () => { i++; draw(); } }, 'Next')
@@ -209,8 +209,8 @@ function firstTestBeats(sb) {
   return [
     { title: 'What a test is', render: (b) => {
       b.append(
-        el('p', { class: 'small' }, `Almost everything in the game is a skill test. You build a dice pool of 2d20 and try to roll low.`, cite('Skill test basics')),
-        el('p', { class: 'small' }, `Each die that rolls at or under your Target Number scores 1 success. Your Target Number is a Skill + a Drive — both rated 4–8.`),
+        el('p', { class: 'small' }, `Most things you do are a test. You roll two d20 dice and try to roll low.`, cite('Skill test basics')),
+        el('p', { class: 'small' }, `Each die at or under your Target Number is 1 success. Your Target Number is a Skill plus a Drive. Each is 4 to 8.`),
         el('p', { class: 'small muted' }, `${c.identity.name} will show you how.`));
     } },
     { title: 'Build the Target Number', render: (b) => {
@@ -222,7 +222,7 @@ function firstTestBeats(sb) {
       skillSel.addEventListener('change', () => { state.skill = skillSel.value; tnPill.textContent = `Target number ${tn()}`; });
       driveSel.addEventListener('change', () => { state.drive = driveSel.value; tnPill.textContent = `Target number ${tn()}`; });
       b.append(
-        el('p', { class: 'small' }, 'Pick a Skill and a Drive. Watch the Target Number — it’s just the two added together.'),
+        el('p', { class: 'small' }, 'Pick a Skill and a Drive. The Target Number is the two added up.'),
         el('div', { class: 'field' }, el('span', {}, 'Skill'), skillSel),
         el('div', { class: 'field' }, el('span', {}, 'Drive'), driveSel),
         el('p', {}, tnPill));
@@ -234,21 +234,21 @@ function firstTestBeats(sb) {
       b.append(
         el('p', { class: 'small' }, `Here's a roll against Target Number ${tn()} at Difficulty 1 (you need 1 success):`),
         r.node,
-        el('p', { class: 'small muted' }, `A natural 1 is a critical hit — it counts as 2 successes. Extra successes past the Difficulty become Momentum, a shared resource you'll meet next lesson.`));
+        el('p', { class: 'small muted' }, `A 1 is a big hit. It counts as 2 successes. Spare successes become Momentum. You meet it next lesson.`));
     } },
     { title: 'Crits, focuses & complications', render: (b) => {
       const badValues = [20, Math.max(2, skillRating() - 1)];
       const r = scriptedRoll(badValues, { tn: tn(), skillRating: skillRating(), focus: true, difficulty: 2 });
       b.append(
-        el('p', { class: 'small' }, `A focus widens your crit range: with an applicable focus, any die at or under your Skill rating (${skillRating()}) crits, not just a natural 1.`),
-        el('p', { class: 'small' }, `And a natural 20 always causes a complication — a snag the GM introduces. Here's a focused roll at Difficulty 2 that both crits and complicates:`),
+        el('p', { class: 'small' }, `A focus gives you more big hits. With a focus, any die at or under your Skill (${skillRating()}) counts twice, not just a 1.`),
+        el('p', { class: 'small' }, `A 20 is a snag, called a complication. The GM adds a problem. Here is a roll with a focus at Difficulty 2. It gets a big hit and a snag:`),
         r.node,
-        el('p', { class: 'small muted' }, 'You can buy off a complication for 2 Threat, or spend Determination to re-roll — more on those soon.', cite('Complications')));
+        el('p', { class: 'small muted' }, 'You can pay 2 Threat to drop a snag, or spend Determination to roll again. More on those soon.', cite('Complications')));
     } },
     { title: 'You’ve got it', render: (b) => {
       b.append(
-        el('p', { class: 'small' }, 'That’s the core loop: pick Skill + Drive, roll 2d20, count successes at/under the Target Number, beat the Difficulty.'),
-        el('p', { class: 'small' }, 'On your real characters, the floating d20 (Roll a test) button does all this for you — buying dice, focuses, Determination, and talents included.'),
+        el('p', { class: 'small' }, 'That is the core of the game. Pick a Skill and a Drive. Roll two dice. Count the dice at or under your number. Meet the Difficulty.'),
+        el('p', { class: 'small' }, 'With your own character, the Roll button does all of this for you.'),
         el('p', { class: 'small muted' }, 'Next up: Momentum, Threat & Determination.'));
     } },
   ];

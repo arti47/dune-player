@@ -2240,6 +2240,25 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('referee: a positive trait lowers the Difficulty; opposed sets it from the defender', ref.rollDifficulty({ setDiff: 2, traitsNeg: 0, traitsPos: 1, talentDiff: 0, diff: 1 }).length === 0 && ref.rollDifficulty({ opposed: '1,1', diff: 2, passed: 'no', successes: 1, shortfall: 1 }).length === 0);
   }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  {
+    // UX-bot fixes (v0.139.0).
+    const src = (f) => readFileSync(join(root, f), 'utf8');
+    const css = src('styles.css');
+    check('UX: ghost-tap guard exists and is started at boot', /export function initGhostTapGuard/.test(src('src/ui.js')) && /initGhostTapGuard\(\)/.test(src('src/main.js')));
+    check('UX: search results are a plain labelled list (no listbox of buttons)', !/role: 'listbox'/.test(src('src/palette.js')) && /'aria-label': 'Results'/.test(src('src/palette.js')));
+    check('UX: attack dialog is named by its heading', /labelledBy: 'atk-title'/.test(src('src/combat.js')) && /id: 'atk-title'/.test(src('src/combat.js')));
+    check('UX: links/buttons are lifted out of a <summary> (no nested interactive)', /export function liftOutOfSummary/.test(src('src/help.js')) && /liftOutOfSummary\(btn\)/.test(src('src/help.js')));
+    check('UX: statement chips wrap; headings break long words (200% text)', /\.stmt-actions \{[^}]*flex-wrap: wrap/.test(css) && /h1, h2, h3, h4 \{[^}]*overflow-wrap: break-word/.test(css));
+    check('UX: Side A tokens use the contrast text colour', /\.token\.side-a \{[^}]*color: var\(--accent-contrast\)/.test(css));
+    check('UX: ⓘ links and carousel dots have a 44px tap area', /\.cite \{[^}]*min-width: 44px/.test(css) || /\.cite \{[^}]*min-height: 44px/.test(css));
+    check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/ritual.js', 'src/roller.js', 'src/combat.js', 'src/feed.js'].every((f) => /isNovice\(\)/.test(src(f))));
+    check('UX: lesson Back/Next stay pinned above the nav', /lesson-nav/.test(src('src/tutorial.js')) && /\.lesson-nav \{[^}]*position: sticky/.test(css));
+    check('UX: section headings keep order (h2 sections, h3 sub-headings — no h4 skip)', !/el\('h4'/.test(src('src/sheet.js')) && !/el\('h4'/.test(src('src/combat.js')) && /el\('h2', \{ class: 'sec' \}, 'Conflict'/.test(src('src/combat.js')));
+    check('UX: Battle fills only the next fighter\'s Attack', /isNext \? '' : ' secondary'/.test(src('src/combat.js')));
+    const { createRequire } = await import('node:module');
+    const ux = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/ux.js');
+    check('UX adapter: every accepted finding gives a reason', Array.isArray(ux.accept) && ux.accept.length > 0 && ux.accept.every((a) => a.kind && a.why));
+  }
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']
     && JSON.parse(readFileSync(join(root, 'bots/package.json'), 'utf8')).type === 'commonjs');
 }

@@ -16,7 +16,7 @@ import {
 } from './store.js';
 import { clampMomentum, clampDetermination, hasSupportingStatement } from './derived.js';
 import { cite } from './cite.js';
-import { help, helpFrom } from './help.js';
+import { help, helpFrom, isNovice } from './help.js';
 import { icon, emptyState } from './icons.js';
 import { expansionNpcs, driveName } from './content.js';
 import { evaluateDice } from './roller.js';
@@ -153,7 +153,7 @@ export function renderLifecycle(onChange) {
     LIFECYCLE_ACTIONS[kind][0]);
 
   return el('section', { class: 'card' },
-    el('h3', {}, 'Scene & adventure', cite('Scene & adventure lifecycle')),
+    el('h2', { class: 'sec' }, 'Scene & adventure', cite('Scene & adventure lifecycle')),
     help('lifecycle'),
     el('p', { class: 'small muted' }, 'End-of-scene and end-of-adventure bookkeeping (§3.17). Each shows what changed with one-step Undo.'),
     el('div', { class: 'cta-row' },
@@ -248,7 +248,7 @@ function taskRow(task, onChange) {
 export function renderTasks(onChange) {
   const tasks = getTasks();
   return el('section', { class: 'card' },
-    el('h3', {}, 'Extended tasks', cite('Extended tasks')),
+    el('h2', { class: 'sec' }, 'Extended tasks', cite('Extended tasks')),
     help('tasks'),
     el('p', { class: 'small muted' }, 'Shared progress tracks — recovery, sandworm riding, projects. Each success scores 2 + an applicable asset’s Quality (§3.1); Momentum adds points, a complication subtracts.'),
     el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: () => newTaskDialog(onChange) }, '+ New task')),
@@ -359,7 +359,7 @@ export function renderDefeat(character, onChange) {
   const pct = Math.min(100, Math.round((track.progress / Math.max(1, track.req)) * 100));
   const d = el('details', { class: 'defeat-block' + (defeated ? ' is-defeated' : '') },
     el('summary', {},
-      el('h4', {}, icon('shield', { size: 16 }), 'Defeat',
+      el('h3', { class: 'sub' }, icon('shield', { size: 16 }), 'Defeat',
         el('span', { class: 'defeat-sum num' + (defeated ? ' danger-text' : '') }, `${track.progress} / ${track.req || '—'}${defeated ? ' · DEFEATED' : ''}`),
         cite('Defeat & recovery')),
       helpFrom(HELP.defeat, 'How to use', () => el('p', { class: 'small muted' },
@@ -492,7 +492,7 @@ export function renderConflict(onChange) {
       save(c);
     };
     return el('section', { class: 'card' },
-      el('h3', {}, 'Conflict', cite('Conflict turn order')),
+      el('h2', { class: 'sec' }, 'Conflict', cite('Conflict turn order')),
       help('conflict'),
       el('div', { class: 'starter' },
         emptyState('swords', HELP.starters.conflict),
@@ -568,6 +568,9 @@ export function renderConflict(onChange) {
     zoneSel.addEventListener('change', () => save({ ...conflict, combatants: conflict.combatants.map((x) => x.id === c.id ? { ...x, zoneId: zoneSel.value } : x) }));
 
     const isTurn = c.side === conflict.currentSide && !c.defeated;
+    // One clear next step (UX bots): only the next fighter to act gets a filled Attack button.
+    const nextActor = conflict.combatants.find((x) => x.side === conflict.currentSide && !x.defeated && !x.actedThisRound);
+    const isNext = !!nextActor && nextActor.id === c.id;
     const keepBox = el('input', { type: 'checkbox', id: `keep-${c.id}`, 'data-bot': 'fighter-keep', 'data-bot-id': c.id });
     keepBox.disabled = conflict.keptInitiative;   // can't keep twice in a row
 
@@ -615,9 +618,9 @@ export function renderConflict(onChange) {
         el('div', { class: 'task-bar defeat-bar' }, el('div', { class: 'task-fill' + (c.defeated ? ' danger' : ''), style: `width:${pct}%` })),
         el('span', { class: 'small muted' }, `Defeat ${track.progress} / ${track.req || '—'}`)),
       el('div', { class: 'fighter-actions' },
-        el('button', { class: 'btn', 'data-bot': 'fighter-attack', 'data-bot-id': c.id, disabled: c.defeated ? '' : null, onclick: () => attackDialog(c) },
+        el('button', { class: 'btn' + (isNext ? '' : ' secondary'), 'data-bot': 'fighter-attack', 'data-bot-id': c.id, disabled: c.defeated ? '' : null, onclick: () => attackDialog(c) },
           icon('swords', { size: 18 }), ' Attack'),
-        el('button', { class: 'btn' + (isTurn ? '' : ' secondary'), 'data-bot': 'fighter-turn', 'data-bot-id': c.id, disabled: c.defeated ? '' : null,
+        el('button', { class: 'btn secondary', 'data-bot': 'fighter-turn', 'data-bot-id': c.id, disabled: c.defeated ? '' : null,
           onclick: () => takeTurnWithCost(c, keepBox.checked) }, 'Take turn'),
         el('label', { class: 'keep-chip', for: `keep-${c.id}`, title: `Keep the Initiative: costs ${DATA.initiative.keepInitiativeCost} Momentum (or Threat for NPCs); not twice in a row` },
           keepBox, ' Keep')));
@@ -656,7 +659,8 @@ export function renderConflict(onChange) {
       quality: 0,
     };
     const wrap = el('div', {});
-    const close = modal([wrap]);
+    // The body is drawn after the dialog opens, so name it explicitly (its h2 gets this id).
+    const close = modal([wrap], { labelledBy: 'atk-title' });
     render();
 
     function render() {
@@ -678,26 +682,26 @@ export function renderConflict(onChange) {
 
       // Filter nullish so a `? … : null` branch can't leave a stray "null" text node.
       wrap.replaceChildren(...[
-        el('h2', {}, `Attack — ${atk.name}`, cite('Defeat & recovery')),
+        el('h2', { id: 'atk-title' }, `Attack — ${atk.name}`, cite('Defeat & recovery')),
         el('p', { class: 'small muted' }, `${capOf(atkSkill)} conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.`),
 
         el('div', { class: 'field' }, el('span', {}, 'Target'), targetSel),
 
         // --- Defender rolls first ---
-        el('h4', {}, `Defender: ${def.name}`),
+        el('h3', { class: 'sub' }, `Defender: ${def.name}`),
         el('div', { class: 'field' }, el('span', {}, 'Defence skill'), defSkillSel),
-        el('p', { class: 'small muted' }, `Defence pool: ${capOf(st.defSkill)} ${def.skills[st.defSkill] || 0} + ${defDrive ? driveName(defDrive) : '—'} ${defDrive ? def.drives[defDrive] : 0} = TN ${defTN}`),
+        el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Defence pool: ${capOf(st.defSkill)} ${def.skills[st.defSkill] || 0} + ${defDrive ? driveName(defDrive) : '—'} ${defDrive ? def.drives[defDrive] : 0} = TN ${defTN}${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
         el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Defensive assets in zone (+1 Diff each)'),
           stepper(st.defAssets, (v) => { st.defAssets = v; render(); }, { min: 0, max: 6, label: 'defensive assets', bot: 'atk-assets' })),
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn secondary', 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, false); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
+          el('button', { class: 'btn' + (st.defResult ? ' secondary' : ''), 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, false); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
           st.defResult ? el('span', { class: 'small', 'data-bot': 'atk-def', 'data-bot-dice': st.defResult.dice.join(','), 'data-bot-tn': defTN,
             'data-bot-rating': def.skills[st.defSkill] || 0, 'data-bot-successes': st.defResult.succ, 'data-bot-assets': st.defAssets, 'data-bot-diff': difficulty,
             'data-bot-npc': target.npc ? 'yes' : 'no' }, `[${st.defResult.dice.join(', ')}] → ${st.defResult.succ} successes${st.defResult.comp ? ` · ${st.defResult.comp} comp` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
-        el('p', {}, el('span', { class: 'pill' }, `Attacker Difficulty: ${difficulty}`)),
+        el('p', {}, el('span', { class: 'pill' + (isNovice() ? ' gloss' : '') }, `Attacker Difficulty: ${difficulty}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}`)),
 
         // --- Attacker rolls ---
-        el('h4', {}, `Attacker: ${atk.name}`),
+        el('h3', { class: 'sub' }, `Attacker: ${atk.name}`),
         (() => {
           const driveSel = el('select', { 'aria-label': 'Attack drive' },
             ...Object.keys(atk.drives || {}).sort((a, b) => atk.drives[b] - atk.drives[a])
@@ -705,14 +709,14 @@ export function renderConflict(onChange) {
           driveSel.addEventListener('change', () => { st.atkDrive = driveSel.value; st.atkResult = null; render(); });
           return el('div', { class: 'field' }, el('span', {}, 'Attack drive'), driveSel);
         })(),
-        el('p', { class: 'small muted' }, `Attack pool: ${capOf(atkSkill)} ${atk.skills[atkSkill] || 0} + drive = TN ${atkTN}`),
+        el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Attack pool: ${capOf(atkSkill)} ${atk.skills[atkSkill] || 0} + drive = TN ${atkTN}${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
         atkHasFocus ? (() => {
           const box = el('input', { type: 'checkbox', id: 'atk-focus' }); box.checked = st.atkFocus;
           box.addEventListener('change', () => { st.atkFocus = box.checked; st.atkResult = null; render(); });
           return el('label', { class: 'toggle-row', for: 'atk-focus' }, el('span', {}, `Applicable focus (crit on ≤ ${atk.skills[atkSkill]})`), box);
         })() : null,
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn', 'data-bot': 'atk-roll', disabled: st.defResult ? null : '', onclick: () => {
+          el('button', { class: 'btn' + (st.defResult && !st.atkResult ? '' : ' secondary'), 'data-bot': 'atk-roll', disabled: st.defResult ? null : '', onclick: () => {
             if (!st.defResult) { showToast('Roll the defender first.'); return; }
             const dice = rollPool(2, atkTN, atk.skills[atkSkill] || 0, st.atkFocus);
             st.atkResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render();
@@ -740,7 +744,7 @@ export function renderConflict(onChange) {
       };
       const box = el('div', { class: 'recover-opt', 'data-bot': 'atk-resolve', 'data-bot-hit': hit ? 'yes' : 'no', 'data-bot-diff': difficulty,
         'data-bot-shortfall': shortfall, 'data-bot-score': hit ? DATA.defeat.pointsPerHitBase + st.quality : 0, 'data-bot-target': target.id },
-        el('h4', {}, hit ? 'HIT' : 'Miss'));
+        el('h3', { class: 'sub' }, hit ? 'HIT' : 'Miss'));
       if (hit) {
         box.append(
           el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Attacker asset Quality'),
@@ -891,7 +895,7 @@ export function renderConflict(onChange) {
   return el('div', { class: 'conflict-board' },
     el('section', { class: 'card conflict-head' },
       el('div', { class: 'section-head' },
-        el('h3', {}, 'Conflict', cite('Conflict turn order')),
+        el('h2', { class: 'sec' }, 'Conflict', cite('Conflict turn order')),
         help('conflict'),
         el('button', { class: 'more-btn', 'aria-label': 'Conflict options', 'data-bot': 'conflict-more', onclick: headMore }, icon('more', { size: 20 }))),
       header,
@@ -899,7 +903,8 @@ export function renderConflict(onChange) {
       zonesUI,
       el('div', { class: 'cta-row' },
       // §6: default = the opposing side opens next round; pay 2 to keep the opener on your side.
-      el('button', { class: 'btn', 'data-bot': 'conflict-next', onclick: () => save(nextRound(conflict, false)) }, 'Next round'),
+      // Filled only once nobody on the acting side can still act — otherwise a fighter's Attack is the next step.
+      el('button', { class: 'btn' + (conflict.combatants.some((x) => x.side === conflict.currentSide && !x.defeated && !x.actedThisRound) ? ' secondary' : ''), 'data-bot': 'conflict-next', onclick: () => save(nextRound(conflict, false)) }, 'Next round'),
       conflict.lastActorId ? el('button', { class: 'btn secondary', onclick: () => {
         const last = conflict.combatants.find((x) => x.id === conflict.lastActorId);
         if (!spendKeepCost(last ? last.npc : false, 'Keep the opener')) return;

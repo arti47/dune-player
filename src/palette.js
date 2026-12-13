@@ -44,7 +44,7 @@ export function paletteEntries() {
 
 export function openPalette() {
   const input = el('input', { type: 'search', placeholder: 'Search screens, actions and rules…', 'aria-label': 'Search' });
-  const list = el('ul', { class: 'palette-list', role: 'listbox' });
+  const list = el('ul', { class: 'palette-list', 'aria-label': 'Results' });   // a plain list of buttons (not a listbox: its items aren't options)
   let rules = null;
   const close = modal([el('h2', { class: 'sr-only' }, 'Search'), input, list], { sheet: true });
   const row = (ico, label, sub, run) => el('li', {}, el('button', { class: 'palette-row', onclick: () => { close(); run(); } },

@@ -21,7 +21,7 @@ import { hookCard, npcCard, rollStoryHook } from './gm.js';
 import { openOracle } from './oracle.js';
 import { HELP } from '../data-help.js';
 import { modal, showToast, undoToast, promptModal } from './ui.js';
-import { help, setAppHelp } from './help.js';
+import { help, setAppHelp, isNovice } from './help.js';
 import { startHouseWizard } from './wizard.js';
 import { Settings } from './settings.js';
 import {
@@ -291,7 +291,7 @@ function rollLine(r, rerender, narrateFor) {
   const who = r.characterName || 'You';
   const verb = (HELP.verbs || {})[r.skill];
   const did = r.action ? `tried to ${r.action}` : `${verb ? verb.toLowerCase() : 'tested'} (${SKILL_NAME[r.skill] || r.skill} + ${driveName(r.drive)})`;
-  const facts = [`${r.successes} success${r.successes === 1 ? '' : 'es'}`, `TN ${r.tn}`,
+  const facts = [`${r.successes} success${r.successes === 1 ? '' : 'es'}`, isNovice() ? `each die ${r.tn} or under succeeds` : `TN ${r.tn}`,
     r.momentumDelta ? `${r.momentumDelta > 0 ? '+' : ''}${r.momentumDelta} Momentum` : null,
     r.threatDelta ? `${r.threatDelta > 0 ? '+' : ''}${r.threatDelta} Threat` : null,
     r.complications ? `${r.complications} complication${r.complications === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ');

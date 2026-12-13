@@ -18,7 +18,7 @@ import {
 } from './rules.js';
 import { allTalents, focusExamplesFor, driveName, findTalent } from './content.js';
 import { cite } from './cite.js';
-import { help, setAppHelp } from './help.js';
+import { help, setAppHelp, isNovice } from './help.js';
 import { icon, pips, emptyState, radar, poolArt } from './icons.js';
 import { factionCrest, archetypeCrest, medallion } from './crests.js';
 import { startCharacterWizard, openPregenPicker, startRandomCharacter } from './wizard.js';
@@ -79,11 +79,12 @@ export function poolsHeader(current, onChange = refresh, { threatFirst = false }
     ].filter(Boolean), { sheet: true, onClose: () => onChange() });
   };
   return el('div', { class: 'pool-chips' + (defs.length === 2 ? ' two' : ''), role: 'group', 'aria-label': 'Shared resources' },
-    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}`, 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''} — adjust`,
+    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}` + (isNovice() ? ' gloss' : ''), 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''} — adjust`,
       'data-bot': 'pool', 'data-bot-pool': d.key, 'data-bot-amount': d.value, 'data-bot-max': d.max ?? '', onclick: () => open(d) },
       el('span', { class: 'pool-chip-name' }, icon(d.ico, { size: 14 }), d.name),
       // Play redesign: each pool drawn as an object — hourglass, storm cloud, flames — beside its number.
-      el('span', { class: 'pool-chip-body' }, poolArt(d.key, d.value, d.max), el('strong', { class: 'pool-chip-val num' }, String(d.value))))));
+      el('span', { class: 'pool-chip-body' }, poolArt(d.key, d.value, d.max), el('strong', { class: 'pool-chip-val num' }, String(d.value))),
+      isNovice() && HELP.plain[d.key] ? el('span', { class: 'pool-chip-plain' }, HELP.plain[d.key]) : null)));
 }
 
 // Character screen (UI overhaul Stage 2): compact header → pools bar → sub-tabs. The open
@@ -217,13 +218,13 @@ function sheetBody(c) {
         el('div', { class: 'radar-pair' },
           radar(DATA.skills.map((s) => ({ label: s.name, value: c.skills[s.id] })), { cls: 'radar-skills', size: 130 }),
           radar(Object.keys(c.drives).map((d) => ({ label: driveName(d), value: c.drives[d] })), { cls: 'radar-drives', size: 130 })),
-        el('h4', {}, 'Skills'),
+        el('h3', { class: 'sub' }, 'Skills'),
         el('div', { class: 'stat-grid' }, ...DATA.skills.map((s) => statChip(s.name, c.skills[s.id]))),
-        el('h4', {}, 'Drives'),
+        el('h3', { class: 'sub' }, 'Drives'),
         el('div', { class: 'stat-grid' }, ...Object.keys(c.drives).sort((a, b) => c.drives[b] - c.drives[a]).map((d) => statChip(driveName(d), c.drives[d]))),
-        el('h4', {}, 'Focuses'),
+        el('h3', { class: 'sub' }, 'Focuses'),
         el('p', { class: 'small' }, (c.focuses || []).map((f) => `${f.name} (${SKILL_NAME[f.skill]})`).join(', ') || '—'),
-        el('h4', {}, 'Talents'),
+        el('h3', { class: 'sub' }, 'Talents'),
         // Tap a talent to read what it actually does — in play this is the only place you have it.
         (c.talents || []).length
           ? el('div', {}, ...(c.talents || []).map((t) => {
@@ -253,9 +254,9 @@ function sheetBody(c) {
         creationInPlaySection(c),
         statementsSection(c),
         renderDefeat(c, refresh),
-        id.ambition ? el('div', {}, el('h4', {}, 'Ambition'), el('p', { class: 'small' }, id.ambition)) : null,
+        id.ambition ? el('div', {}, el('h3', { class: 'sub' }, 'Ambition'), el('p', { class: 'small' }, id.ambition)) : null,
         id.appearance || id.relationships
-          ? el('div', {}, el('h4', {}, 'Details'),
+          ? el('div', {}, el('h3', { class: 'sub' }, 'Details'),
               id.appearance ? el('p', { class: 'small' }, el('strong', {}, 'Appearance: '), id.appearance) : null,
               id.relationships ? el('p', { class: 'small' }, el('strong', {}, 'Relationships: '), id.relationships) : null)
           : null);
@@ -356,7 +357,7 @@ function rollLogSection() {
   const log = getRollLog().slice(0, 8);
   return el('div', {},
     el('div', { class: 'section-head' },
-      el('h4', {}, 'Roll log'),
+      el('h3', { class: 'sub' }, 'Roll log'),
       help('rollLog'),
       log.length
         ? el('button', { class: 'chip', onclick: async () => {
@@ -387,7 +388,7 @@ function statementsSection(c) {
   // §T40: a drive can't be challenged until the character is complete (creation-in-play).
   const challengeLocked = c.creationInPlay.active && !c.creationInPlay.complete;
   return el('div', {},
-    el('h4', {}, 'Drive statements', cite('Drive statements')),
+    el('h3', { class: 'sub' }, 'Drive statements', cite('Drive statements')),
     el('ul', { class: 'stmt-list' }, ...entries.map(([drive, s]) =>
       el('li', { class: 'stmt-item' + (s.challenged ? ' challenged' : '') },
         el('div', { class: 'small' },
@@ -426,7 +427,7 @@ function recoverStatementDialog(c, driveId) {
 
   const options = [
     el('div', { class: 'recover-opt' },
-      el('h4', {}, 'Write a new statement'),
+      el('h3', { class: 'sub' }, 'Write a new statement'),
       el('p', { class: 'small muted' }, 'Keep the drive rating; the recovered statement replaces the old one.'),
       newText,
       el('button', { class: 'btn secondary', onclick: () => {
@@ -444,7 +445,7 @@ function recoverStatementDialog(c, driveId) {
       ? el('textarea', { rows: '2', placeholder: `A new ${driveName(shift.target)} belief`, 'aria-label': `New ${driveName(shift.target)} statement` })
       : null;
     options.push(el('div', { class: 'recover-opt' },
-      el('h4', {}, 'Shift a drive'),
+      el('h3', { class: 'sub' }, 'Shift a drive'),
       el('p', { class: 'small muted' }, shift.kept
         ? `The drive stays ≥ ${STATEMENT_MIN_DRIVE}, so the statement is kept.`
         : `The drive drops below ${STATEMENT_MIN_DRIVE}, so this statement is lost.`),
@@ -490,7 +491,7 @@ function supportingStatements(c) {
 function traitsSection(c) {
   return el('div', {},
     el('div', { class: 'section-head' },
-      el('h4', {}, 'Traits'),
+      el('h3', { class: 'sub' }, 'Traits'),
       el('div', {},
         actionChip('determination', 'Declaration', () => declarationDialog(c)),
         actionChip('plus', 'Add', () => addTraitDialog(c), { aria: 'Add trait' }))),
@@ -573,7 +574,7 @@ function assetsSection(c) {
   const permCount = permanentAssetCount(c);
   return el('div', {},
     el('div', { class: 'section-head' },
-      el('h4', {}, `Assets · ${permCount}/${cap} permanent`, cite('Assets & wealth')),
+      el('h3', { class: 'sub' }, `Assets · ${permCount}/${cap} permanent`, cite('Assets & wealth')),
       actionChip('plus', 'Add', () => addAssetDialog(c), { aria: 'Add asset' })),
     (c.assets || []).length
       ? el('ul', { class: 'asset-list' }, ...c.assets.map((a, i) => assetRow(c, a, i, cap, permCount)))
@@ -665,7 +666,7 @@ function advancementSection(c) {
     'data-bot-skills': DATA.skills.map((x) => `${x.id}:${c.skills[x.id]}`).join(','),
     'data-bot-assets': (c.assets || []).map((a) => a.quality || 0).join(',') };
   return el('div', advReading,
-    el('h4', {}, `Advancement · ${adv.points} point${adv.points === 1 ? '' : 's'}`, cite('Advancement')),
+    el('h3', { class: 'sub' }, `Advancement · ${adv.points} point${adv.points === 1 ? '' : 's'}`, cite('Advancement')),
     help('advancement'),
     el('p', { class: 'small muted' }, gated
       ? 'Advance already purchased this adventure — resets on End adventure.'
@@ -896,12 +897,12 @@ function creationInPlaySection(c) {
   // Only "define in play" characters carry the tracker; it's started from the wizard, not the sheet.
   if (!cip.active) return null;
   if (cip.complete) return el('div', { class: 'cip-done' },
-    el('h4', {}, 'Creation in Play · complete'),
+    el('h3', { class: 'sub' }, 'Creation in Play · complete'),
     el('p', { class: 'small muted' },
       'All options defined — advancement is unlocked and drive statements can now be challenged.'));
   const remaining = (o) => o.uses - (cip.used[o.id] || 0);
   return el('div', {},
-    el('h4', {}, 'Creation in Play'),
+    el('h3', { class: 'sub' }, 'Creation in Play'),
     el('p', { class: 'small muted' },
       'Started incomplete — skills sit at your archetype base and drives at 4. Define your remaining choices as play demands. Defining a drive statement grants 1 Determination; drives can’t be challenged until you’re complete.'),
     el('ul', { class: 'cip-list' }, ...CIP.options.map((o) => {
@@ -1092,5 +1093,5 @@ function notesSection(c) {
   const ta = el('textarea', { rows: '4', placeholder: 'Session notes, reminders…' }, c.notes || '');
   ta.value = c.notes || '';
   ta.addEventListener('change', () => { saveCharacter({ ...c, notes: ta.value }); });
-  return el('div', {}, el('h4', {}, 'Notes'), ta);
+  return el('div', {}, el('h3', { class: 'sub' }, 'Notes'), ta);
 }

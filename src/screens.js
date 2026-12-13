@@ -63,8 +63,8 @@ function welcome() {
       i === 0 ? el('p', { class: 'eyebrow' }, 'Welcome to Imperium Player') : null,
       el('div', { class: 'slide-art', 'aria-hidden': 'true' }, icon(s.ico, { size: 56 })),
       el('h2', { class: 'home-welcome-title' }, s.title),
-      el('p', { class: 'muted' }, s.text),
-      i === 1 ? el('p', { class: 'small slide-facts' }, facts) : null,
+      el('p', { class: 'muted gloss' }, s.text),
+      i === 1 ? el('p', { class: 'small slide-facts gloss' }, facts) : null,
       last ? el('div', { class: 'hero-pick' }, ...PREGENS.map((pg) => el('button', {
         class: 'hero-pick-btn', onclick: () => instantiatePregen(pg, 'home'), 'aria-label': `Play ${pg.identity.name}` },
         medallion(pg.identity, 52), el('span', { class: 'small' }, shortName(pg.identity.name))))) : null,

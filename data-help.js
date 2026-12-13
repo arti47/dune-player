@@ -53,6 +53,14 @@ export const HELP = {
   },
 
   // ---------- the persistent resource bar ----------
+  // Plain words shown beside game terms at the Novice level (UX bots, 2026-12-13). UI copy, not rules.
+  plain: {
+    momentum: 'spare successes, shared',
+    threat: 'trouble the GM can spend',
+    determination: 're-rolls from your beliefs',
+    tn: 'roll this or under on a die',
+    difficulty: 'successes you need',
+  },
   pools: {
     steps: [
       'Momentum is the group’s pool of good luck. You earn it by rolling better than you needed, and spend it to buy extra dice or extra effects.',
