@@ -59,6 +59,7 @@ module.exports = {
 
   rules: RULES,        // the rules inventory the report's coverage matrix is measured against
   mutants: require("./mutants"),
+  ux: require("./ux"),   // UX bots (npx play-bots ux): newcomer tasks by visible label, jargon, undo, update prompt
   styleHints: { fighter: { skills: ["battle", "move"] }, caster: { skills: ["understand", "communicate"] }, cautious: { skills: ["discipline", "understand"] }, chaos: { skills: SKILLS } },
 
   async setup(ctx) {

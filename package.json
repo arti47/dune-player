@@ -7,10 +7,12 @@
     "test": "node tests/run.mjs",
     "serve": "python3 -m http.server 8321",
     "bots": "play-bots run",
-    "bots:quick": "play-bots run --quick"
+    "bots:quick": "play-bots run --quick",
+    "bots:ux": "play-bots ux",
+    "bots:ux:all": "play-bots ux --personas all"
   },
   "devDependencies": {
-    "play-bots": "github:arti47/play-bots#v1.2.0",
+    "play-bots": "github:arti47/play-bots#v1.3.1",
     "playwright-core": "1.48"
   }
 }
