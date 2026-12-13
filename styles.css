@@ -1407,7 +1407,7 @@ html[data-theme="dark"] .die.blank.bought { --die-bg: color-mix(in srgb, var(--a
 .slide-art { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; margin: var(--sp-4) auto var(--sp-2);
   color: var(--accent); background: radial-gradient(circle at 50% 40%, var(--surface), var(--surface-2)); border: 1px solid var(--border); }
 .slide-facts { max-width: 34ch; margin: 0 auto; padding: var(--sp-2) var(--sp-3); border-radius: 10px; background: var(--surface-2); }
-.carousel-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; margin: var(--sp-4) 0; }
+.carousel-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); width: 100%; margin: var(--sp-4) 0; }
 .carousel-dots { display: flex; gap: 0; }
 /* 44px tap area; the visible dot is drawn by ::before (UX bots: 10px dots were too small to tap). */
 .carousel-dot { width: 44px; height: 44px; border: 0; padding: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }

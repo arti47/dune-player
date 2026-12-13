@@ -2252,6 +2252,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('UX: Side A tokens use the contrast text colour', /\.token\.side-a \{[^}]*color: var\(--accent-contrast\)/.test(css));
     check('UX: ⓘ links and carousel dots have a 44px tap area', /\.cite \{[^}]*min-width: 44px/.test(css) || /\.cite \{[^}]*min-height: 44px/.test(css));
     check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/ritual.js', 'src/roller.js', 'src/combat.js', 'src/feed.js'].every((f) => /isNovice\(\)/.test(src(f))));
+    check('UX: welcome carousel nav wraps at 200% text (wide dots + All heroes)', /\.carousel-nav \{[^}]*flex-wrap: wrap/.test(css));
     check('UX: lesson Back/Next stay pinned above the nav', /lesson-nav/.test(src('src/tutorial.js')) && /\.lesson-nav \{[^}]*position: sticky/.test(css));
     check('UX: section headings keep order (h2 sections, h3 sub-headings — no h4 skip)', !/el\('h4'/.test(src('src/sheet.js')) && !/el\('h4'/.test(src('src/combat.js')) && /el\('h2', \{ class: 'sec' \}, 'Conflict'/.test(src('src/combat.js')));
     check('UX: Battle fills only the next fighter\'s Attack', /isNext \? '' : ' secondary'/.test(src('src/combat.js')));
