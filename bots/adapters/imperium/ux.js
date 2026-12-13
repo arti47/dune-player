@@ -141,7 +141,7 @@ module.exports = {
       await u.wait(300);
     }, undo: ["Undo"] }],
   update: { sw: "service-worker.js", prompt: ".toast-action:not(.toast-undo)" },
-  screens: ["Now", "Prep", "Character", "Conflict", "Rules"],
+  screens: ["Play", "Prep", "Character", "Battle", "Rules library", "Learn to play"],   // app-bar titles
   ends: [],
   quiz: [
     { q: "How much Momentum does the group have right now?", answer: "() => (document.querySelector('[data-bot=pool][data-bot-pool=momentum]') || {}).dataset?.botAmount || ''" },
