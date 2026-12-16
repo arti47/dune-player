@@ -48,13 +48,22 @@ export function capitalize(s) {
 }
 
 // ---------- Raw dice (no rules knowledge here) ----------
+// Test hook (play-bots rules checks): `globalThis.__pbDice` may hold a queue of [sides, value]
+// pairs; the next die with those sides takes the queued value. Empty or absent → a real roll.
+function queuedDie(n) {
+  const q = globalThis.__pbDice;
+  if (!Array.isArray(q) || !q.length) return null;
+  const i = q.findIndex((d) => Array.isArray(d) && d[0] === n);
+  return i < 0 ? null : q.splice(i, 1)[0][1];
+}
+
 export function d20() {
-  return Math.floor(Math.random() * 20) + 1;
+  return queuedDie(20) ?? Math.floor(Math.random() * 20) + 1;
 }
 
 /** Roll a single die with n faces → 1..n. */
 export function dN(n) {
-  return Math.floor(Math.random() * n) + 1;
+  return queuedDie(n) ?? Math.floor(Math.random() * n) + 1;
 }
 
 /** Roll n d20s → array of face values. */

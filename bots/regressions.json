@@ -1,0 +1,63 @@
+{
+ "run": [],
+ "explore": [
+  {
+   "id": "x001",
+   "key": "walk@866922916",
+   "seed": 866922916,
+   "taps": 80,
+   "setup": false,
+   "found": [
+    "A page error: console: Cloud sync failed to start: TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/fir"
+   ],
+   "added": "2026-12-16"
+  },
+  {
+   "id": "x002",
+   "key": "walk@866938754",
+   "seed": 866938754,
+   "taps": 80,
+   "setup": false,
+   "found": [
+    "A page error: console: Cloud sync failed to start: TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/fir",
+    "No way on from this screen: Dialog \"Chapter 1 · Warehouse\" has only: nothing",
+    "No way on from this screen: Nothing on screen can be tapped"
+   ],
+   "added": "2026-12-16"
+  },
+  {
+   "id": "x003",
+   "key": "walk@866946673",
+   "seed": 866946673,
+   "taps": 80,
+   "setup": true,
+   "found": [
+    "No way on from this screen: Dialog \"Chapter 1 · An unnamed place\" has only: nothing",
+    "No way on from this screen: Nothing on screen can be tapped"
+   ],
+   "added": "2026-12-16"
+  },
+  {
+   "id": "x004",
+   "key": "walk@866954592",
+   "seed": 866954592,
+   "taps": 80,
+   "setup": false,
+   "found": [
+    "A page error: console: Cloud sync failed to start: TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/fir"
+   ],
+   "added": "2026-12-16"
+  },
+  {
+   "id": "x005",
+   "key": "walk@866970430",
+   "seed": 866970430,
+   "taps": 80,
+   "setup": false,
+   "found": [
+    "A page error: console: Cloud sync failed to start: TypeError: Failed to fetch dynamically imported module: https://www.gstatic.com/fir"
+   ],
+   "added": "2026-12-16"
+  }
+ ]
+}

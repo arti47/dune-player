@@ -22,7 +22,7 @@ export async function initSync() {
     await cloud.initCloud();
     return true;
   } catch (e) {
-    console.error('Cloud sync failed to start:', e);
+    console.warn('Cloud sync failed to start (carrying on locally):', e);
     return false;
   }
 }

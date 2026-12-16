@@ -825,6 +825,15 @@ check('deviceUid is stable across calls', store.deviceUid() === store.deviceUid(
   check('rules: a player cannot edit another member', !can('p', 'campaigns/c1/members/gm', mem('player')));
   check('rules: a role must be player or gm', !can('own', 'campaigns/c1/members/p', mem('admin')));
   check('rules: only a GM may write Threat', !can('p', 'campaigns/c1/threat', 5) && can('gm', 'campaigns/c1/threat', 5));
+  // Join codes (stranger probe, play-bots --chaos): readable by anyone signed in, writable only by the
+  // owner of the campaign the code points to.
+  check('rules: only the campaign owner may point a join code at it', can('own', 'joinCodes/a-b-c', 'c1') && !can('stranger', 'joinCodes/a-b-c', 'c1') && !can('p', 'joinCodes/a-b-c', 'c1'));
+  {
+    const t2 = T.store({ campaigns: { c1: { meta: { ownerUid: 'own' } }, c9: { meta: { ownerUid: 'thief' } } }, joinCodes: { 'a-b-c': 'c1' } });
+    const can2 = (uid, path, value) => { const nr = T.setAt(T.clone(t2), T.split(path), T.store(value)); const auth = { uid, provider: 'anonymous', token: {} };
+      return R.canWrite(t2, nr, path, auth) && !R.validates(t2, nr, path, auth); };
+    check('rules: a stranger cannot repoint or delete someone else\'s join code', !can2('thief', 'joinCodes/a-b-c', 'c9') && !can2('thief', 'joinCodes/a-b-c', null) && can2('own', 'joinCodes/a-b-c', 'c1'));
+  }
 }
 const fbcfg = await import(join(root, 'firebase-config.js'));
 check('cloudEnabled() reflects the FIREBASE_ENABLED flag', sync.cloudEnabled() === !!fbcfg.FIREBASE_ENABLED);

@@ -232,9 +232,13 @@ function chaptersSheet() {
   const scenes = getStory().scenes;
   const all = feedItems({ rolls: getRollLog(), feed: getFeed(), entries: getJournal().entries, limit: 0 });
   const legacy = all.filter((it) => !sceneOf(it));
-  const read = (title, items) => () => modal([el('h2', {}, title),
-    items.length ? el('ol', { class: 'story reading' }, ...items.map((it) => el('li', { class: `story-line kind-${it.kind}` }, ...lineBody(it, null, null))))
-      : el('p', { class: 'small muted' }, 'Nothing was recorded in this scene.')], { sheet: true });
+  const read = (title, items) => () => {
+    let close = null;
+    close = modal([el('h2', {}, title),
+      items.length ? el('ol', { class: 'story reading' }, ...items.map((it) => el('li', { class: `story-line kind-${it.kind}` }, ...lineBody(it, null, null))))
+        : el('p', { class: 'small muted' }, 'Nothing was recorded in this scene.'),
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn', onclick: () => close && close() }, 'Done'))], { sheet: true });
+  };
   const row = (title, sub, items) => el('li', {}, el('button', { class: 'more-row', onclick: read(title, items) },
     el('span', { class: 'more-text' }, el('strong', {}, title), el('span', { class: 'small muted' }, sub)),
     el('span', { class: 'more-chev', 'aria-hidden': 'true' }, '›')));

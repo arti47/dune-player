@@ -42,6 +42,9 @@ module.exports = {
   network: (m) => (tabs(m) ? {
     devices: [...(hasGM(m) ? ["GM's phone"] : []), ...Array.from({ length: players(m) }, (_, i) => `P${i + 1}'s phone`)],
     rulesFile: "database.rules.json", sdk: "**/firebasejs/**",
+    // Join codes are read before a player is a member (join by code), so reading is meant to be open.
+    // The probe skips both read and write here; writes (owner only) are checked by npm test.
+    public: ["^/joinCodes"],
   } : null),
 
   initScript(m) {
@@ -59,7 +62,10 @@ module.exports = {
 
   rules: RULES,        // the rules inventory the report's coverage matrix is measured against
   mutants: require("./mutants"),
-  ux: require("./ux"),   // UX bots (npx play-bots ux): newcomer tasks by visible label, jargon, undo, update prompt
+  ux: require("./ux"),
+  // Free exploration (npx play-bots explore). Battle needs a fight set up first (the UX "fight" task
+  // and the scripted modes reach it), so a random walk isn't expected to land there.
+  explore: { screens: ["Play", "Prep", "Character", "Rules library", "Learn to play"] },   // UX bots (npx play-bots ux): newcomer tasks by visible label, jargon, undo, update prompt
   styleHints: { fighter: { skills: ["battle", "move"] }, caster: { skills: ["understand", "communicate"] }, cautious: { skills: ["discipline", "understand"] }, chaos: { skills: SKILLS } },
 
   async setup(ctx) {
