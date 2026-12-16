@@ -83,7 +83,7 @@ export function evaluateDice(values, { tn, skillRating, focus, complicationThres
   return values.map((v) => {
     const success = v <= tn;
     const crit = success && (v === 1 || (focus && v <= skillRating));
-    return { value: v, success, crit, complication: v >= complicationThreshold, successes: crit ? 2 : success ? 1 : 0 };
+    return { value: v, success, crit, complication: v >= complicationThreshold, successes: crit ? DATA.crit.naturalOne : success ? 1 : 0 };
   });
 }
 
@@ -299,7 +299,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       ...DATA.difficulty.map((d) => el('option', { value: String(d.value), selected: cfg.difficulty === d.value ? '' : null }, `${d.value} · ${d.name}`)));
     diffSel.addEventListener('change', () => { cfg.difficulty = Number(diffSel.value); render(); });
 
-    const compSel = el('select', { 'aria-label': 'Complication range' },
+    const compSel = el('select', { 'aria-label': 'Complication range', 'data-bot': 'roll-comp-range' },
       ...DATA.complications.ranges.map((r) => el('option', { value: r.id, selected: cfg.compRange === r.id ? '' : null }, `${r.name} · ${r.occursOn}`)));
     compSel.addEventListener('change', () => { cfg.compRange = compSel.value; render(); });
 

@@ -3,15 +3,30 @@
    Every task starts on a fresh device (first launch: the "Learn to play" prompt, then the welcome
    slides). Budgets are for a newcomer; personas scale them. Modelled on Dragonbane's ux.js. */
 
+// Learning curve (play-bots 1.7.0): the newbie plays each task three times on the same device, the
+// app reopened in between with its storage kept. Attempt 1 is a first launch; on attempts 2–3 the
+// tutorial prompt and welcome slides are gone (a character exists) and the app reopens where it was
+// left — the Play tab, a fight, or a screen from the last task.
+
 // First launch as a newcomer: skip the tutorial prompt, read the two welcome slides, pick a hero.
+// On a repeat: go back to the Play tab's scene.
 async function firstRun(u, { hero = "Play Paul Atreides" } = {}) {
+  if (u.attempt > 1 && !(await u.sees("Maybe later"))) return toPlay(u);
   await u.tap("Maybe later");
   await u.tap("Start");
   if (await u.sees("Next")) await u.tap("Next");        // an impatient double tap on Start may already be on the last slide
   if (await u.sees(hero)) await u.tap(hero);           // …or have picked a hero already (the hero grid sits under Next)
 }
-// Open a scene from the book's Story Hook table (the quickest way in).
+// Back to the scene from wherever the app reopened (a dialog, a fight, Prep, the sheet).
+async function toPlay(u) {
+  await closeStray(u);
+  if (await u.sees("Back to the story")) { await u.tap("Back to the story"); return; }
+  if (!(await u.sees("Start from a Story Hook")) && !(await u.sees("Figure out"))) await u.tap("Play");
+  if (await u.sees("Back to the story")) await u.tap("Back to the story");   // Play opened on a live fight
+}
+// Open a scene from the book's Story Hook table (the quickest way in). A repeat may find one open.
 async function openScene(u) {
+  if (!(await u.sees("Start from a Story Hook"))) return;
   await u.tap("Start from a Story Hook");
   await u.tap("Begin scene");
   await closeStray(u);
@@ -20,6 +35,13 @@ async function openScene(u) {
 // after Begin scene): close what it opened, as a person would, and carry on.
 async function closeStray(u) {
   if (await u.eval(() => !!document.querySelector(".modal"))) { await u.eval(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))); await u.wait(250); }
+}
+// Prep's tile (repeats reach the tutorial and the Random character from there).
+async function prepTile(u, label) {
+  await closeStray(u);
+  if (await u.sees("Back to the story")) await u.tap("Back to the story");
+  await u.tap("Prep");
+  await u.tap(label);
 }
 
 module.exports = {
@@ -76,7 +98,8 @@ module.exports = {
       } },
     { id: "look-up", goal: "Look up what Momentum is", budget: { taps: 5, seconds: 25 },
       async run(u) {
-        await u.tap("Maybe later");
+        if (await u.sees("Maybe later")) await u.tap("Maybe later");
+        await closeStray(u);
         await u.tap("Search screens, actions and rules");
         await u.type("Search", "momentum", { odd: false });
         await u.tap("Momentum spends");
@@ -84,8 +107,9 @@ module.exports = {
       } },
     { id: "learn-dice", goal: "Take the first tutorial lesson", budget: { taps: 12, seconds: 45 },
       async run(u) {
-        await u.tap("Learn to play");
-        await u.tap("Thufir Hawat");
+        if (u.attempt > 1 && !(await u.sees("Learn to play"))) await prepTile(u, "Tutorial");
+        else await u.tap("Learn to play");
+        if (await u.sees("Thufir Hawat")) await u.tap("Thufir Hawat");   // the pick is remembered after the first time
         if (await u.sees("Start")) await u.tap("Start");
         for (let i = 0; i < 6 && !(await u.sees("Finish")); i++) {
           if (await u.sees("Next")) await u.tap("Next"); else if (await u.sees("Start")) await u.tap("Start"); else break;
@@ -95,13 +119,29 @@ module.exports = {
       } },
     { id: "own-character", goal: "Roll a random character, look it over, and keep it", budget: { taps: 6, seconds: 30 },
       async run(u) {
-        await u.tap("Maybe later");
-        await u.tap("Start");
-        await u.tap("Next");
-        await u.tap("Random character");
+        if (u.attempt > 1 && !(await u.sees("Maybe later"))) await prepTile(u, "Random");
+        else {
+          await u.tap("Maybe later");
+          await u.tap("Start");
+          await u.tap("Next");
+          await u.tap("Random character");
+        }
         await u.tap("Create character");
         await u.expect("#app-screen .app-title, [data-bot=sheet-tab]", "The new character's sheet opens");
       } },
+  ],
+  // Rulebook words (play-bots 1.7.0 off-book check): the Core rulebook's own term on the left, the
+  // words other games use for the same thing on the right — the app must say it the book's way.
+  terms: [
+    { use: "Difficulty", not: ["DC", "difficulty class", "target difficulty"] },
+    { use: "complication", not: ["fumble", "botch", "critical failure"] },
+    { use: "critical success", not: ["natural crit", "crit hit"] },
+    { use: "skill test", not: ["skill check", "ability check", "saving throw"] },
+    { use: "focus", not: ["specialty", "specialisation", "specialization"] },
+    { use: "Threat", not: ["Doom", "GM points"] },
+    { use: "Momentum", not: ["stunt points", "hero points"] },
+    { use: "defeat", not: ["hit points", "HP", "wounds"] },
+    { use: "asset", not: ["inventory", "equipment slot"] },
   ],
   // Game words a newcomer won't know, and what to say instead.
   jargon: [

@@ -3,7 +3,25 @@
    referee. status: checked (a referee check reports through ctx.verify with this id) · manual (can't
    be checked automatically — why) · gap (not checked yet — why). The report's Rules coverage matrix
    is measured against this list; keep it in step with §3 when rules are added. */
-const R = (id, rule, cite, status, why) => ({ id, rule, cite, status, ...(why ? { why } : {}) });
+// Citations: "Rulebook — Core, <chapter>[, p. N]" with the app's §3 section in brackets. Chapter
+// numbers known from the owner's pasted text: Ch. 3 Characters (creation, drives, advancement
+// pp. 138–139), Ch. 6 Conflict, Ch. 7 Assets, Ch. 9 NPCs. Other chapters are named by topic and
+// still need their page numbers from the owner (listed in the rules report as "no page").
+const CH = [
+  [/§3\.10|earn/, "Ch. 3 Characters (Advancement), pp. 138–139"],
+  [/§3\.[2458]\b|§3\.18|T1[0-2]|T40/, "Ch. 3 Characters"],
+  [/§3\.(7|12)|T23/, "Ch. 6 Conflict"],
+  [/§3\.11/, "Ch. 7 Assets"],
+  [/§3\.13|T25/, "Sandworms section"],
+  [/§3\.16|T31/, "Gamemaster chapter"],
+  [/§3\.17/, "Scenes and adventures section"],
+  [/§3\.5|House|T16/, "House chapter"],
+  [/§3\.(1|6|9)|T0[4-9]|T13/, "Skill tests chapter"],
+];
+const OVERRIDE = { "stabilize": "Ch. 6 Conflict", "defeat-recovery": "Ch. 6 Conflict", "attack-momentum": "Ch. 6 Conflict", "creation-house": "House chapter" };
+const cite = (id, sec) => (sec === "homebrew" ? "Homebrew (not in the rulebook)"
+  : `Rulebook — Core, ${OVERRIDE[id] || (CH.find(([re]) => re.test(sec.split(" / ")[0])) || [, "chapter to confirm"])[1]} [app ${sec}]`);
+const R = (id, rule, sec, status, why) => ({ id, rule, cite: cite(id, sec), status, ...(why ? { why } : {}) });
 const BOTS_DONT = "The bots don't do this yet";
 
 module.exports = [

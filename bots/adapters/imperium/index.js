@@ -62,10 +62,12 @@ module.exports = {
 
   rules: RULES,        // the rules inventory the report's coverage matrix is measured against
   mutants: require("./mutants"),
+  rulebook: require("./rulebook"),   // rules checks (npx play-bots rules): dice odds, rulebook examples, edge values, random states, planted numbers
+  ui: require("./ui-screens"),   // UI checks (npx play-bots ui): approved pictures, odd screens, longer text, consistency
   ux: require("./ux"),
   // Free exploration (npx play-bots explore). Battle needs a fight set up first (the UX "fight" task
   // and the scripted modes reach it), so a random walk isn't expected to land there.
-  explore: { screens: ["Play", "Prep", "Character", "Rules library", "Learn to play"] },   // UX bots (npx play-bots ux): newcomer tasks by visible label, jargon, undo, update prompt
+  explore: { screens: ["Play", "Prep", "Character", "Rules library", "Learn to play"] },
   styleHints: { fighter: { skills: ["battle", "move"] }, caster: { skills: ["understand", "communicate"] }, cautious: { skills: ["discipline", "understand"] }, chaos: { skills: SKILLS } },
 
   async setup(ctx) {
