@@ -1726,3 +1726,9 @@ details > .summary-tools { position: absolute; top: 6px; right: 32px; display: i
 /* Novice plain words under a pool chip; the tutorial's Back/Next pinned near the thumb (UX bots). */
 .pool-chip-plain { display: block; font-size: var(--fs-2xs); line-height: 1.2; color: var(--muted); margin-top: 2px; text-align: center; }
 .lesson-nav { position: sticky; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom, 0px) + var(--sp-2)); background: var(--surface); padding-block: var(--sp-2); z-index: 2; }
+
+/* UI checks (play-bots ui, 2026-12-16): long chips wrap instead of running off a card at 200% text
+   or on a phone; on desktop the "Back to the story" row and the tutorial's Exit card span both
+   columns instead of taking one and pushing the main card into the other. */
+.adv-earn, .roll-adv-chip { white-space: normal; max-width: 100%; height: auto; text-align: left; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .screen > .battle-top, .hub-body > .battle-top, .screen > .tutorial-exit, .hub-body > .tutorial-exit { column-span: all; } }

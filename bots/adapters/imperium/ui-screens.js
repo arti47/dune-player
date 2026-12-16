@@ -32,7 +32,13 @@ async function ritual(u) {
 
 module.exports = {
   mode: "solo",
-  format: "jpeg",   // dune backdrop + sand grain: a fifth of the size, compares the same
+  format: "jpeg",
+  mask: [".toast"],   // result toasts fade on a timer
+  // Reviewed by eye (2026-12-16): both are by design.
+  accept: [
+    { kind: "overlap", screen: "Roll — options", why: "The roll dialog's Cancel/Roll bar is sticky; the options scroll underneath it." },
+    { kind: "main-varies", why: "Primary buttons differ on purpose: orange call-to-action buttons, the character card on Prep, the d20 Roll pill." },
+  ],   // dune backdrop + sand grain: a fifth of the size, compares the same
   themes: {
     light: { colorScheme: "light", init: SET("light") },
     dark: { colorScheme: "dark", init: SET("dark") },

@@ -110,7 +110,7 @@ function renderPicker(root, render) {
         onclick: () => { sandbox = makeSandbox(p); Settings.setTutorial({ pregenId: p.pregenId }); render(); } },
         `${p.identity.name}`,
         el('span', { class: 'small muted' }, ` · ${p.identity.archetype || 'Iconic'}`)))))));
-  root.append(el('section', { class: 'card' },
+  root.append(el('section', { class: 'card tutorial-exit' },
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn secondary', onclick: () => goto('home') }, 'Exit tutorial'))));
 }
@@ -143,7 +143,7 @@ function renderMenu(root, render) {
       }
       return row;
     }))));
-  root.append(el('section', { class: 'card' },
+  root.append(el('section', { class: 'card tutorial-exit' },
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn secondary', onclick: () => { sandbox = null; Settings.setTutorial({ pregenId: null }); render(); } }, 'Change character'),
       el('button', { class: 'btn secondary', onclick: () => goto('home') }, 'Exit tutorial'))));

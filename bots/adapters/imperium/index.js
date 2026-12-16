@@ -54,7 +54,7 @@ module.exports = {
     const settings = { localOnly: !tabs(m), tutorial: { seen: true, completedLessons: [], pregenId: null }, haptics: false, level: "player",
       journal: soloTools(m), gmScreen: hasGM(m) };
     return `(() => { try { if (localStorage.getItem("bots.init")) return; localStorage.setItem("bots.init", "1");
-      localStorage.setItem("imperium.settings", ${JSON.stringify(JSON.stringify(settings))}); } catch (_) {} })();`;
+      localStorage.setItem("imperium.settings", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("imperium.settings") || "{}"), ${JSON.stringify(settings)}))); } catch (_) {} })();`;
   },
 
   // Dialogs close by tapping their backdrop; toasts are .toast.

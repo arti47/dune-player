@@ -651,7 +651,7 @@ function advancementSection(c) {
   const gated = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;
 
   const earnRow = el('div', { class: 'cta-row' }, ...DATA.advancement.earn.map((e) =>
-    el('button', { class: 'btn small secondary', title: e.desc, 'data-bot': 'adv-earn', 'data-bot-trigger': e.trigger, 'data-bot-points': e.points, onclick: () => {
+    el('button', { class: 'btn small secondary adv-earn', title: e.desc, 'data-bot': 'adv-earn', 'data-bot-trigger': e.trigger, 'data-bot-points': e.points, onclick: () => {
       saveCharacter({ ...c, advancement: { ...logAdvancement(c, `Earned +${e.points} (${e.trigger})`), points: adv.points + e.points } });
       showToast(`+${e.points} advancement`); refresh();
     } }, `+${e.points} ${e.trigger}`)));
