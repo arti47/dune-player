@@ -1732,3 +1732,17 @@ details > .summary-tools { position: absolute; top: 6px; right: 32px; display: i
    columns instead of taking one and pushing the main card into the other. */
 .adv-earn, .roll-adv-chip { white-space: normal; max-width: 100%; height: auto; text-align: left; overflow-wrap: anywhere; }
 @media (min-width: 900px) { .screen > .battle-top, .hub-body > .battle-top, .screen > .tutorial-exit, .hub-body > .tutorial-exit { column-span: all; } }
+
+/* UX bots, 2026-12-17. Voice control: initials are drawn, not text, so a button is named by its
+   label. Large text: pool chip names wrap instead of being clipped. Tap targets: 44px. */
+.medallion-face::before, .token::before { content: attr(data-initials); }
+.pool-chip-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; justify-content: center; text-align: center; line-height: 1.15; }
+.fi-x { min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; }
+summary[data-bot=npc-entry] { min-height: 44px; display: flex; align-items: center; }
+.pool-chip { overflow: visible; }   /* nothing inside may be clipped at large text; the stripe rounds itself */
+.pool-chip::before { border-radius: 12px 12px 0 0; }
+.live-pill { min-height: 44px; }
+.pool-chip-name { letter-spacing: .02em; gap: 2px; }
+/* Narrow chips (phones): drop the small label icon so "DETERMINATION" fits on one line; the pool art below says the same. */
+.pool-chip { container-type: inline-size; }
+@container (max-width: 130px) { .pool-chip-name .icon, .pool-chip-name svg { display: none; } }

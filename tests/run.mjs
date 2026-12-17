@@ -2267,6 +2267,18 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('UX: Battle fills only the next fighter\'s Attack', /isNext \? '' : ' secondary'/.test(src('src/combat.js')));
     const { createRequire } = await import('node:module');
     const ux = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/ux.js');
+    // play-bots 1.7.0 checks (v0.140.0).
+    const sh = src('src/sheet.js'), sc = src('src/screens.js');
+    check('Dice hook: d20()/dN() take a queued value from globalThis.__pbDice first', /globalThis\.__pbDice/.test(src('src/core.js')) && /queuedDie\(20\) \?\?/.test(src('src/core.js')));
+    check('Crits read DATA.crit.naturalOne (no hard-coded 2)', /successes: crit \? DATA\.crit\.naturalOne/.test(src('src/roller.js')));
+    check('Story so far: a chapter sheet has a Done button (no dead end)', /recorded in this scene[\s\S]{0,200}'Done'/.test(src('src/feed.js')));
+    check('Cloud sync start failure is a warning, not an error', /console\.warn\('Cloud sync failed to start/.test(src('src/sync.js')));
+    check('UI: long chips wrap (Advancement earn, More options)', /\.adv-earn, \.roll-adv-chip \{[^}]*white-space: normal/.test(css) && /adv-earn'/.test(sh));
+    check('UI: Back to the story / tutorial Exit span both desktop columns', /\.battle-top[^{]*\.tutorial-exit \{ column-span: all/.test(css));
+    check('UX: pool chip names wrap and are not clipped at large text', /\.pool-chip-name \{[^}]*white-space: normal/.test(css) && /\.pool-chip \{ overflow: visible/.test(css));
+    check('UX voice: initials are drawn by CSS, so names match what a button shows', /face\.dataset\.initials/.test(src('src/crests.js')) && /content: attr\(data-initials\)/.test(css) && /'data-initials': initials\(c\.name\)/.test(src('src/combat.js')));
+    check('UX keyboard: the welcome hero grid is one Tab stop (toolbar, arrow keys)', /role: 'toolbar', 'aria-label': 'Pick a hero'/.test(sc) && /ArrowRight: 1/.test(sc));
+    check('UX: 44px tap areas for Remove line, NPC rows and the live-fight pill', /\.fi-x \{ min-width: 44px/.test(css) && /summary\[data-bot=npc-entry\] \{ min-height: 44px/.test(css) && /\.live-pill \{ min-height: 44px/.test(css));
     check('UX adapter: every accepted finding gives a reason', Array.isArray(ux.accept) && ux.accept.length > 0 && ux.accept.every((a) => a.kind && a.why));
   }
   check('play-bots pinned + bots scripts + CommonJS adapter folder', /github:arti47\/play-bots#v/.test(pkg.devDependencies['play-bots'] || '') && pkg.scripts.bots && pkg.scripts['bots:quick']

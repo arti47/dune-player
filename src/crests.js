@@ -125,7 +125,7 @@ export function medallion(identity = {}, size = 64) {
   const face = document.createElement('span');
   face.className = 'medallion-face';
   face.setAttribute('aria-hidden', 'true');
-  face.textContent = initials;
+  face.dataset.initials = initials;   // drawn by CSS ::before: a picture, not words (voice control names the button by its label)
   wrap.append(face);
   const badge = (svg, cls) => { const b = document.createElement('span'); b.className = `medallion-badge ${cls}`; b.setAttribute('aria-hidden', 'true'); b.append(svg); return b; };
   const bs = Math.round(size * 0.42);

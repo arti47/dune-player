@@ -40,6 +40,27 @@ export function renderHome(root, rerender = () => { root.replaceChildren(); rend
 let welcomeSlide = 0;
 // A first name for the hero grid, skipping titles ("Duke Leto Atreides" → "Leto").
 const shortName = (n) => { const w = String(n).split(/\s+/); return w.find((x) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(x)) || w[0]; };
+// The 12-hero grid on the last welcome slide: one Tab stop, arrow keys move between heroes
+// (roving focus in a toolbar), Home/End jump to the ends. Tapping is unchanged.
+function heroGrid() {
+  const btns = PREGENS.map((pg, k) => el('button', {
+    class: 'hero-pick-btn', tabindex: k === 0 ? '0' : '-1', onclick: () => instantiatePregen(pg, 'home'), 'aria-label': `Play ${pg.identity.name}` },
+    medallion(pg.identity, 52), el('span', { class: 'small' }, shortName(pg.identity.name))));
+  const grid = el('div', { class: 'hero-pick', role: 'toolbar', 'aria-label': 'Pick a hero' }, ...btns);
+  grid.addEventListener('keydown', (e) => {
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    const cols = Math.max(1, btns.filter((b) => b.offsetTop === btns[0].offsetTop).length);
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, Home: -i, End: btns.length - 1 - i }[e.key];
+    if (step == null) return;
+    e.preventDefault();
+    const j = Math.max(0, Math.min(btns.length - 1, i + step));
+    btns.forEach((b, k) => b.setAttribute('tabindex', k === j ? '0' : '-1'));
+    btns[j].focus();
+  });
+  return grid;
+}
+
 function welcome() {
   const slides = HELP.home.slides;
   const wrap = el('section', { class: 'home-welcome carousel' });
@@ -65,9 +86,7 @@ function welcome() {
       el('h2', { class: 'home-welcome-title' }, s.title),
       el('p', { class: 'muted gloss' }, s.text),
       i === 1 ? el('p', { class: 'small slide-facts gloss' }, facts) : null,
-      last ? el('div', { class: 'hero-pick' }, ...PREGENS.map((pg) => el('button', {
-        class: 'hero-pick-btn', onclick: () => instantiatePregen(pg, 'home'), 'aria-label': `Play ${pg.identity.name}` },
-        medallion(pg.identity, 52), el('span', { class: 'small' }, shortName(pg.identity.name))))) : null,
+      last ? heroGrid() : null,
       last ? el('div', { class: 'home-choices' },
         choice('person', 'Build my own', HELP.home.buildOwn, startCharacterWizard, false)) : null,
       el('div', { class: 'carousel-nav' },

@@ -842,7 +842,7 @@ export function renderConflict(onChange) {
   const token = (c) => {
     const t = el('button', { class: `token side-${c.side}` + (c.defeated ? ' out' : '') + (boardPick === c.id ? ' picked' : ''),
       'aria-pressed': boardPick === c.id ? 'true' : 'false', 'aria-label': `${c.name}, side ${c.side.toUpperCase()}${c.defeated ? ', defeated' : ''} — tap then pick a zone`,
-      title: c.name }, initials(c.name));
+      title: c.name, 'data-initials': initials(c.name) });
     let start = null, dragged = false;
     t.addEventListener('pointerdown', (e) => { start = { x: e.clientX, y: e.clientY }; dragged = false; t.setPointerCapture(e.pointerId); });
     t.addEventListener('pointermove', (e) => {

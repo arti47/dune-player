@@ -79,7 +79,7 @@ export function poolsHeader(current, onChange = refresh, { threatFirst = false }
     ].filter(Boolean), { sheet: true, onClose: () => onChange() });
   };
   return el('div', { class: 'pool-chips' + (defs.length === 2 ? ' two' : ''), role: 'group', 'aria-label': 'Shared resources' },
-    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}` + (isNovice() ? ' gloss' : ''), 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''} — adjust`,
+    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}` + (isNovice() ? ' gloss' : ''), 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''}${isNovice() && HELP.plain[d.key] ? `, ${HELP.plain[d.key]}` : ''} — adjust`,
       'data-bot': 'pool', 'data-bot-pool': d.key, 'data-bot-amount': d.value, 'data-bot-max': d.max ?? '', onclick: () => open(d) },
       el('span', { class: 'pool-chip-name' }, icon(d.ico, { size: 14 }), d.name),
       // Play redesign: each pool drawn as an object — hourglass, storm cloud, flames — beside its number.
