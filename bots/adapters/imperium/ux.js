@@ -36,6 +36,14 @@ async function openScene(u) {
 async function closeStray(u) {
   if (await u.eval(() => !!document.querySelector(".modal"))) { await u.eval(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))); await u.wait(250); }
 }
+// One attack in the open fight: the defender rolls first, then you, then apply.
+async function attackOnce(u) {
+  await u.tap("Attack");
+  await u.tap("Roll defender");
+  await u.tap("Roll attack", { result: true });
+  if (await u.sees("Apply")) await u.tap("Apply"); else await u.tap("Bank");   // a hit applies to the track; a miss banks the shortfall
+  await u.expect("Next round", "The fight carries on");
+}
 // Prep's tile (repeats reach the tutorial and the Random character from there).
 async function prepTile(u, label) {
   await closeStray(u);
@@ -82,6 +90,12 @@ module.exports = {
       } },
     { id: "fight", goal: "Bring a Sardaukar into the scene, fight them, and attack once", budget: { taps: 18, seconds: 60 },
       async run(u) {
+        // A repeat finds the last duel still running: the Play tab opens it (battle mode).
+        if (u.attempt > 1 && !(await u.sees("Maybe later"))) {
+          await closeStray(u);
+          if (!(await u.sees("Attack"))) await u.tap("Play");
+        }
+        if (await u.sees("Attack")) return attackOnce(u);
         await firstRun(u);
         await openScene(u);
         await u.tap("Someone");
@@ -90,11 +104,7 @@ module.exports = {
         await u.tap("Add to scene");
         await u.tap("Sardaukar");
         await u.tap("Dueling");
-        await u.tap("Attack");
-        await u.tap("Roll defender");
-        await u.tap("Roll attack", { result: true });
-        if (await u.sees("Apply")) await u.tap("Apply"); else await u.tap("Bank");   // a hit applies to the track; a miss banks the shortfall
-        await u.expect("Next round", "The fight carries on");
+        await attackOnce(u);
       } },
     { id: "look-up", goal: "Look up what Momentum is", budget: { taps: 5, seconds: 25 },
       async run(u) {
