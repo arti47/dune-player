@@ -2315,6 +2315,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /'Wipe data…'\),\s*el\('button'[^)]*report-open/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')) && /recordRow\(\)/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')));
   check('Report: says nothing is sent anywhere; copy failure keeps the text and offers the file',
     /Nothing is sent anywhere/.test(rs) && /Copying didn’t work/.test(rs));
+  check('Headings never auto-hyphenate (TOGETH-ER on iPhone)', !/h1, h2, h3, h4 \{[^}]*hyphens: auto/.test(readFileSync(join(root, 'styles.css'), 'utf8')));
   check('Report files in the service-worker app shell', /src\/report\.js/.test(sw) && /src\/taplog\.js/.test(sw));
 }
 
