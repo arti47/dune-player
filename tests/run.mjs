@@ -2366,5 +2366,13 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('The pinned choices stay short: the skill hint lives in the loop card', !/choice-q[^\n]*\n[^\n]*chooseSkill/.test(F) && /st\.focus \? null : skillGuide\(c\)/.test(F) && /'Which skill\?'/.test(F));
 }
 
+// ---------- Updates arrive whole (2026-12-23): the service worker bypasses the browser's HTTP cache ----------
+{
+  console.log('\nUpdates arrive whole');
+  const SW = readFileSync(join(root, 'service-worker.js'), 'utf8');
+  check('Install caches the shell fresh from the server (cache: reload)', /new Request\(u, \{ cache: 'reload' \}\)/.test(SW));
+  check('Same-origin fetches revalidate (cache: no-cache), navigations included', /cache: 'no-cache', credentials: 'same-origin'/.test(SW) && /new Request\(req, \{ cache: 'no-cache' \}\)/.test(SW) && /fetch\(fresh\)/.test(SW));
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

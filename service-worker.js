@@ -1,6 +1,6 @@
 // service-worker.js — network-first PWA cache. Bump CACHE_VERSION on ANY shipped-file change.
 
-const CACHE_VERSION = 'imperium-v0.145.0';
+const CACHE_VERSION = 'imperium-v0.146.0';
 
 const APP_SHELL = [
   './',
@@ -59,7 +59,9 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
+    // cache: 'reload' — fetch every shell file fresh from the server, never from the browser's HTTP
+    // cache (GitHub Pages lets browsers keep files 10 minutes, so a new worker could store old files).
+    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
   );
   // No auto skipWaiting: the new worker waits until the page's "Reload to update"
   // prompt is accepted (posts SKIP_WAITING below), so updates never disrupt a live session.
@@ -81,8 +83,15 @@ self.addEventListener('activate', (event) => {
 // Network-first: fresh when online, cached when offline.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Same-origin files are revalidated with the server (cache: 'no-cache') so an update never arrives
+  // half new, half old from the browser's 10-minute HTTP cache (play session 2026-12-23).
+  const req = event.request;
+  const same = new URL(req.url).origin === self.location.origin;
+  const fresh = !same ? req
+    : req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(req, { cache: 'no-cache' });
   event.respondWith(
-    fetch(event.request)
+    fetch(fresh)
       .then((resp) => {
         const copy = resp.clone();
         caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, copy)).catch(() => {});
