@@ -107,10 +107,11 @@ export function renderFeed(root, c, count, rerender) {
   const all = feedItems({ rolls: getRollLog(), feed, entries: Settings.journal() ? getJournal().entries : [], limit: 0 });
   const table = Settings.get('playView') === 'table';
   const lines = scene ? all.filter((it) => sceneOf(it) === scene.id) : [];
+  const compRoll = pendingComplication(lines);   // the roll whose complication still needs a name
   const list = el('ol', { class: 'story', 'aria-label': 'This scene so far', 'aria-live': 'polite' },
     ...lines.map((it, i) => el('li', { class: `story-line kind-${it.kind}`, 'data-bot': 'story-line', 'data-bot-kind': it.kind,
       ...(it.kind === 'roll' ? { 'data-bot-successes': it.r.successes, 'data-bot-momentum': it.r.momentumDelta, 'data-bot-complications': it.r.complications, 'data-bot-dice': (it.r.dice || []).join(',') } : {}) },
-      ...lineBody(it, rerender, i === lines.length - 1 ? c : null))));
+      ...lineBody(it, rerender, i === lines.length - 1 ? c : null, it === compRoll ? c : null))));
   root.append(...[
     head(c, count, { session: sessionInfo(feed).session, scene: scene ? scene.n : getStory().scenes.length + 1 }, rerender),
     table ? tableView(c, rerender) : null,
@@ -314,8 +315,8 @@ function chaptersSheet() {
 // ----- story lines -----
 /** One line of the story. `narrateFor` (the character) adds the "say what happened" box under the
  *  newest roll; read-back passes null. */
-function lineBody(it, rerender, narrateFor) {
-  if (it.kind === 'roll') return rollLine(it.r, rerender, narrateFor);
+function lineBody(it, rerender, narrateFor, compFor = null) {
+  if (it.kind === 'roll') return rollLine(it.r, rerender, narrateFor, compFor);
   if (it.kind === 'note' || it.kind === 'frame') {
     const del = rerender ? el('button', { class: 'fi-x', 'aria-label': 'Remove line', onclick: () => {
       const all = getFeed(); removeFeed(it.id); rerender();
@@ -332,7 +333,7 @@ function lineBody(it, rerender, narrateFor) {
     return [el('p', { class: 'story-sys' }, icon('chaos', { size: 14 }), ` ${it.text}`),
       it.event ? el('p', { class: 'small story-sub' }, it.event) : null,
       el('p', { class: 'small muted story-sub' }, `${it.detail} · homebrew solo tool`),
-      narrateFor && rerender && it.outcome === 'altered' ? alteredBox(narrateFor, rerender) : null];
+      narrateFor && rerender && checkOutcome(it) === 'altered' ? alteredBox(narrateFor, rerender) : null];
   }
   if (it.kind === 'combat' || it.kind === 'task') {
     return [el('p', { class: 'story-sys' }, icon(it.kind === 'combat' ? 'swords' : 'hourglass', { size: 14 }), ` ${it.text}`)];
@@ -383,7 +384,7 @@ function alteredBox(c, rerender) {
 
 /** A roll as an outcome sentence (from the real result), the dice, and — under the newest roll —
  *  a box to say what happened, plus a prompt to name a complication as a trait (§3.6). */
-function rollLine(r, rerender, narrateFor) {
+function rollLine(r, rerender, narrateFor, compFor = null) {
   const passed = /^Success|Automatic success/.test(r.note || '');
   const who = r.characterName || 'You';
   const verb = (HELP.verbs || {})[r.skill];
@@ -411,18 +412,36 @@ function rollLine(r, rerender, narrateFor) {
       // Result-aware idea: success / extra successes / failure, with the scene's place and first person here.
       const sc = currentScene() || {};
       const who = String(sc.who || '').split(/\s*(?:,|;|\band\b)\s*/i)[0].replace(/\s*\(.*$/, '').trim();
-      return { passed, momentum: r.momentumDelta || 0, name: (narrateFor.identity.name || 'You').split(' ')[0], where: sc.where || '', who };
+      return { passed, momentum: r.momentumDelta || 0, complications: r.complications || 0, name: (narrateFor.identity.name || 'You').split(' ')[0], where: sc.where || '', who };
     }, 'Stuck? Roll an idea for what happened'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
-    if (r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
+
+  }
+  // Name the complication stays under the roll until it is named, even after you add a line (play
+  // session: the button vanished once "Say what happened" was added, so the complication was lost).
+  const ch0 = compFor || narrateFor;
+  if (ch0 && rerender && r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
       const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true.', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
       if (!name) return;
-      const ch = getCharacter(narrateFor.id) || narrateFor;
+      const ch = getCharacter(ch0.id) || ch0;
       saveCharacter({ ...ch, traits: [...(ch.traits || []), { name, negative: true, source: 'complication' }] });
       appendFeed({ kind: 'note', text: `Complication: ${name}.`, characterName: ch.identity.name || '' });
       rerender();
     } }, icon('plus', { size: 14 }), 'Name the complication'));
-  }
   return out;
+}
+
+/** The newest roll in the scene, if it had a complication that hasn't been named yet. Pure. */
+export function pendingComplication(lines = []) {
+  let k = -1;
+  lines.forEach((l, i) => { if (l.kind === 'roll') k = i; });
+  if (k < 0 || !(lines[k].r.complications > 0)) return null;
+  return lines.slice(k + 1).some((l) => l.kind === 'note' && /^Complication:/.test(l.text || '')) ? null : lines[k];
+}
+/** A scene-check line's outcome; lines from before v0.148.0 carry none, so read it from the text. */
+export function checkOutcome(it = {}) {
+  if (it.outcome) return it.outcome;
+  const o = ORACLE.chaos.outcomes;
+  return Object.keys(o).find((k) => (it.text || '').startsWith(`Scene check: ${o[k].label}`)) || null;
 }
 
 // ----- the play loop: where you are and what to do next (play-session finding 2026-12-23) -----
@@ -438,10 +457,12 @@ export function loopStep(lines = [], name = 'You') {
     const passed = /^Success|Automatic success/.test(last.r.note || '');
     return { lit: [3], text: fill(passed ? L.sayWin : L.sayLose) + (last.r.complications ? ` ${L.complication}` : ''), focus: 'say' };
   }
+  if (last.kind !== 'roll' && pendingComplication(lines)) return { lit: [3], text: fill(L.nameComplication), focus: 'say' };
   if (last.kind === 'oracle') return { lit: [1, 2], text: `${fill(L.oracle).replace('{answer}', last.answer || '')}`, focus: null };
   if (last.kind === 'check') {
-    if (last.outcome === 'altered') return { lit: [1, 2], text: fill(L.altered), focus: 'altered' };
-    if (last.outcome === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), focus: null };
+    const out = checkOutcome(last);
+    if (out === 'altered') return { lit: [1, 2], text: fill(L.altered), focus: 'altered' };
+    if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), focus: null };
     return { lit: [1, 2], text: fill(L.afterCheck), focus: null };
   }
   return { lit: [1, 2], text: fill(L.next), focus: null };

@@ -37,7 +37,7 @@ export function complicationExamples(skill) {
 /** "Say what happened": a question that fits the result + an example sentence from the scene. Pure. */
 export function outcomeIdea(ctx = {}, rng = Math.random) {
   const O = ORACLE.outcomes;
-  const list = !ctx.passed ? O.failure : ctx.momentum > 0 ? O.momentum : O.success;
+  const list = !ctx.passed ? O.failure : ctx.complications > 0 ? O.complication : ctx.momentum > 0 ? O.momentum : O.success;
   const p = pick(list, rng);
   const where = String(ctx.where || '').trim();
   const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You')

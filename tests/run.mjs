@@ -2086,7 +2086,7 @@ console.log('\n— Scene screen: play and story joined (2026-10-13) —');
   check('story in the backup + game wipe', !!st.exportAll().story && st.WIPE_CATEGORIES.game.keys.includes('imperium.story'));
   const fd = readFileSync(join(root, 'src/feed.js'), 'utf8');
   check('roll written as an outcome sentence from the real result', /tried to \$\{r\.action\}/.test(fd) && /passed \? 'success' : 'failure'/.test(fd));
-  check('under the newest roll: say-what-happened + name the complication as a trait (§3.6)', /Say what happened/.test(fd) && /source: 'complication'/.test(fd) && /if \(r\.complications\)/.test(fd));
+  check('under the newest roll: say-what-happened + name the complication as a trait (§3.6)', /Say what happened/.test(fd) && /source: 'complication'/.test(fd) && /if \(ch0 && rerender && r\.complications\)/.test(fd));
   check('new scene: where / who / at stake + solo scene check', /Where are you\?/.test(fd) && /Who is here\?/.test(fd) && /What is at stake\?/.test(fd) && /sceneCheckLine\(\)/.test(fd));
   check('chapters + threads/people drawer folded in from the Journal', /function chaptersSheet\(/.test(fd) && /threadsCard\(j, draw\), contactsCard\(j, draw\)/.test(fd));
   check('solo End scene moves Chaos and Undo restores it', /chaosAfterScene\(before, inControl\)/.test(fd) && /setChaos\(before\)/.test(fd));
@@ -2419,7 +2419,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Altered: twist ideas from the scene (homebrew), no {…} left, and a box to write the change',
     ORACLE.altered.ideas.length >= 8 && /homebrew/.test(ORACLE.altered.note)
     && [...Array(30)].every(() => fd.alteredIdeas({ name: 'Duncan', where: 'pilgrim stop', who: 'Heretic preachers' }).every((t) => !/[{}]/.test(t) && /^[A-Z]/.test(t)))
-    && fd.alteredIdeas({}, 3).length === 3 && /it\.outcome === 'altered' \? alteredBox/.test(F) && /kind: 'check', outcome/.test(F));
+    && fd.alteredIdeas({}, 3).length === 3 && /checkOutcome\(it\) === 'altered' \? alteredBox/.test(F) && /kind: 'check', outcome/.test(F));
   check('Loop card after a check: Altered says write what is different; Interrupted says read the event',
     /Altered/.test(fd.loopStep([{ kind: 'check', outcome: 'altered' }], 'Duncan').text) && /event/.test(fd.loopStep([{ kind: 'check', outcome: 'interrupted' }], 'Duncan').text)
     && !/if you haven/.test(fd.loopStep([{ kind: 'check', outcome: 'expected' }], 'Duncan').text));
@@ -2436,6 +2436,25 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /soloOn\(\); draw\(\)/.test(SC) && !/#\/journal';\n\s*window\.dispatchEvent/.test(SC.slice(SC.indexOf('function welcome'), SC.indexOf('// ---------- Rules library')))
     && /'Dr\. Wellington Yueh': 'Yueh'/.test(SC) && /'Glossu Rabban \(the Beast\)': 'Rabban'/.test(SC) && /'Count Hasimir Fenring': 'Fenring'/.test(SC));
   check('Re-roll hint says 1 Determination re-rolls all the selected dice', /1 Determination re-rolls them all/.test(R('src/roller.js')) && !/1 Determination each/.test(R('src/roller.js')));
+}
+
+{
+  console.log('\nPlay-session fixes, round 5');
+  const fd = await import(join(root, 'src/feed.js'));
+  const sp = await import(join(root, 'src/spark.js'));
+  const { ORACLE } = await import(join(root, 'data-oracle.js'));
+  const roll = (c) => ({ kind: 'roll', r: { note: 'Success', complications: c } });
+  check('An old scene check (no outcome field) is read from its text: Altered / Interrupted / As expected',
+    fd.checkOutcome({ text: 'Scene check: Altered — Something…' }) === 'altered' && fd.checkOutcome({ text: 'Scene check: Interrupted — x' }) === 'interrupted'
+    && fd.checkOutcome({ text: 'Scene check: As expected — x' }) === 'expected' && fd.checkOutcome({ outcome: 'altered', text: '' }) === 'altered'
+    && /Altered/.test(fd.loopStep([{ kind: 'check', text: 'Scene check: Altered — x' }], 'Duncan').text));
+  check('Success with a complication draws a "but…" idea, never "exactly as planned"',
+    ORACLE.outcomes.complication.length >= 5 && [...Array(60)].every(() => { const i = sp.outcomeIdea({ passed: true, complications: 1, name: 'Duncan' }); return /but/.test(i.text) && !/exactly as/.test(i.text); }));
+  const pend = [roll(1), { kind: 'note', text: 'He sees the case.' }];
+  check('Name the complication stays under the roll after a line is added, until it is named',
+    fd.pendingComplication(pend) === pend[0] && fd.pendingComplication([...pend, { kind: 'note', text: 'Complication: Choking smoke.' }]) === null
+    && fd.pendingComplication([roll(0), { kind: 'note', text: 'x' }]) === null
+    && /Name the complication/.test(fd.loopStep(pend, 'Duncan').text));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

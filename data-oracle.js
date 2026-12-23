@@ -326,6 +326,15 @@ export const ORACLE = {
       { q: 'Who is caught off guard?', a: 'It works so well that {who} is caught off guard.' },
       { q: 'What advantage does {name} keep?', a: '{name} succeeds and leaves no trace behind.' },
     ],
+    // Success with a complication: it works, but something else goes wrong (play session 2026-12-23).
+    complication: [
+      { q: 'It worked, but what went wrong as well?', a: '{name} does it, but someone at {where} notices.' },
+      { q: 'What did it cost?', a: '{name} does it, but it takes longer than it should.' },
+      { q: 'What new problem is there?', a: '{name} manages it, but leaves a trace behind.' },
+      { q: 'Who noticed?', a: '{name} succeeds, but {who} starts to wonder what {name} is up to.' },
+      { q: 'What got hurt or lost?', a: '{name} gets there, but pays for it with a fresh hurt.' },
+      { q: 'What is harder now?', a: '{name} does it, but the way back is no longer safe.' },
+    ],
     failure: [
       { q: 'What went wrong?', a: 'Someone at {where} notices {name}.' },
       { q: 'What did it cost?', a: 'It takes far too long, and the chance slips away.' },
