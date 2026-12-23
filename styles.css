@@ -1652,7 +1652,20 @@ body.simple .intro { display: none; }   /* text diet: explanatory lines step asi
 .scene-lab { display: block; margin: var(--sp-2) 0 var(--sp-1); }
 .grow-box { width: 100%; resize: none; overflow: hidden; line-height: 1.4; }
 .scene-new > .grow-box { margin-bottom: var(--sp-2); }
-.choice-hint { margin: 0 0 var(--sp-2); text-align: center; }
+.choice-hint { margin: var(--sp-2) 0 0; }
+/* The play loop (2026-12-23): four steps, the current one lit, and one sentence on what to do now. */
+.loop-card { scroll-margin-bottom: 380px; margin: var(--sp-3) 0; padding: var(--sp-3); border: 1px dashed var(--accent); border-radius: 12px; }
+.loop-strip { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1); }
+.loop-strip li { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center; font-size: var(--fs-xs); color: var(--muted); }
+.loop-strip .loop-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); }
+.loop-strip li.on { color: var(--text); font-weight: 600; }
+.loop-strip li.on .loop-n { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.loop-text { margin: 0; }
+.narrate .grow-box.suggest { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.write-scene { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-2); margin: 0 0 var(--sp-2); }
+.write-scene dt { color: var(--muted); }
+.write-scene dd { margin: 0; }
+.write-last { margin: 0 0 var(--sp-2); }
 .scene-title { margin: 0 0 var(--sp-2); font-size: var(--fs-xl); letter-spacing: .06em; }
 .scene-head-top { display: flex; justify-content: space-between; align-items: center; }
 .scene-meta { margin: 0 0 var(--sp-1); }

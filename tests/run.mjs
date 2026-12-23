@@ -2344,5 +2344,25 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /sessionStorage\.setItem\('imperium\.welcomeSlide'/.test(SC) && /style: i === 0 \? 'visibility:hidden'/.test(SC));
 }
 
+// ---------- The play loop (2026-12-23): strip + next-step line, Say box wraps, Write shows the scene ----------
+{
+  console.log('\nPlay loop');
+  const fd = await import(join(root, 'src/feed.js'));
+  const F = readFileSync(join(root, 'src/feed.js'), 'utf8');
+  const roll = (note, complications = 0) => ({ kind: 'roll', r: { note, complications } });
+  check('Loop: an empty scene asks what you do first (steps 1+2 lit)', fd.loopStep([], 'Duncan').lit.join() === '1,2' && /Duncan do first/.test(fd.loopStep([], 'Duncan').text));
+  check('Loop: after a roll it is Say what happened (step 3), with the complication nudge when there is one',
+    fd.loopStep([roll('Success · …')], 'D').lit.join() === '3' && /It worked/.test(fd.loopStep([roll('Success')]).text)
+    && /didn’t work/.test(fd.loopStep([roll('Failure')]).text) && /Name the complication/.test(fd.loopStep([roll('Failure', 1)]).text));
+  check('Loop: after an oracle answer it says the answer and asks what next',
+    /The answer is No\./.test(fd.loopStep([{ kind: 'oracle', answer: 'No' }], 'D').text) && fd.loopStep([{ kind: 'oracle', answer: 'No' }]).lit.join() === '1,2');
+  check('Loop: after a written line it asks what next and mentions Ask', /Ask/.test(fd.loopStep([{ kind: 'note', text: 'x' }]).text));
+  check('Loop card sits right under the story, before the House nudge and the choices',
+    F.indexOf('loopCard(lines, c) : null') < F.indexOf('nextUp(c, rerender, scene),') && F.indexOf('nextUp(c, rerender, scene),') < F.indexOf('scene ? choices(c, rerender) : null'));
+  check('Say what happened is a wrapping box (long sentences stay readable)', /growBox\('Say what happened'/.test(F));
+  check('Write the story shows the scene keywords, the last line and the joining pattern', /write-scene/.test(F) && /write-last/.test(F) && /HELP\.scene\.pattern/.test(F));
+  check('The pinned choices stay short: the skill hint lives in the loop card', !/choice-q[^\n]*\n[^\n]*chooseSkill/.test(F) && /st\.focus \? null : el\('p', \{ class: 'small muted choice-hint' \}, HELP\.chooseSkill\)/.test(F));
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

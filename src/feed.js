@@ -117,11 +117,13 @@ export function renderFeed(root, c, count, rerender) {
     scene ? sceneHeader(scene, c, rerender) : newSceneCard(c, rerender),
     scene && !table ? (lines.length ? list : el('p', { class: 'story-empty small muted' }, 'Nothing has happened yet. What do you do?')) : null,
     isNewSitting(all) && !welcomedBack ? beginCard(all, rerender) : null,
+    scene && !table ? loopCard(lines, c) : null,   // right under the newest line, so the box to write in stays in view
     nextUp(c, rerender, scene),
     scene ? choices(c, rerender) : null,
   ].filter(Boolean));
   // The newest line sits just above the choices, like the page of a book you are writing.
-  requestAnimationFrame(() => { const last = list.lastElementChild; if (last) last.scrollIntoView({ block: 'end' }); });
+  // …and the loop card (what to do next) sits just above the pinned choices, so it is always in view.
+  requestAnimationFrame(() => { const t = root.querySelector('.loop-card') || list.lastElementChild; if (t) t.scrollIntoView({ block: 'end' }); });
 }
 
 /** Which scene a line belongs to (legacy lines have none). */
@@ -356,9 +358,12 @@ function rollLine(r, rerender, narrateFor) {
       el('span', { class: 'small muted' }, facts)),
   ];
   if (narrateFor && rerender) {
-    const say = el('input', { type: 'text', placeholder: passed ? 'Say what happened…' : 'Say how it went wrong…', 'aria-label': 'Say what happened', 'data-bot': 'narrate' });
+    // A box that wraps and grows, so a long sentence stays readable (it used to scroll out of sight).
+    const say = growBox('Say what happened', passed ? 'Say what happened…' : 'Say how it went wrong…');
+    say.classList.add('suggest');
+    say.setAttribute('data-bot', 'narrate');
     const post = () => { if (!say.value.trim()) return; appendFeed({ kind: 'note', text: say.value.trim(), characterName: narrateFor.identity.name || '' }); rerender(); };
-    say.addEventListener('keydown', (e) => { if (e.key === 'Enter') post(); });
+    say.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); post(); } });
     out.push(el('div', { class: 'narrate' }, withSpark(say, 'story', {}, 'Roll homebrew words'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
     if (r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
       const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true.', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
@@ -372,6 +377,35 @@ function rollLine(r, rerender, narrateFor) {
   return out;
 }
 
+// ----- the play loop: where you are and what to do next (play-session finding 2026-12-23) -----
+/** Which step of the loop you are on, from the last line of the scene, and one sentence saying what
+ *  to do now. Pure (exported for tests). Steps: 1 Decide · 2 Roll or Write · 3 Say what happened ·
+ *  4 Ask if unsure. Deciding and choosing go together, so both light up. */
+export function loopStep(lines = [], name = 'You') {
+  const L = HELP.loop;
+  const fill = (t) => t.replace(/\{name\}/g, name);
+  const last = lines[lines.length - 1];
+  if (!last) return { lit: [1, 2], text: fill(L.first), focus: null };
+  if (last.kind === 'roll') {
+    const passed = /^Success|Automatic success/.test(last.r.note || '');
+    return { lit: [3], text: fill(passed ? L.sayWin : L.sayLose) + (last.r.complications ? ` ${L.complication}` : ''), focus: 'say' };
+  }
+  if (last.kind === 'oracle') return { lit: [1, 2], text: `${fill(L.oracle).replace('{answer}', last.answer || '')}`, focus: null };
+  if (last.kind === 'check') return { lit: [1, 2], text: fill(L.afterCheck), focus: null };
+  return { lit: [1, 2], text: fill(L.next), focus: null };
+}
+
+function loopCard(lines, c) {
+  const st = loopStep(lines, (c.identity.name || 'You').split(' ')[0]);
+  return el('section', { class: 'loop-card', 'aria-label': 'What to do next', 'data-bot': 'loop', 'data-bot-step': st.lit.join(',') },
+    el('ol', { class: 'loop-strip' }, ...HELP.loop.steps.map((t, i) =>
+      el('li', { class: st.lit.includes(i + 1) ? 'on' : '', 'aria-current': st.lit.includes(i + 1) ? 'step' : null },
+        el('span', { class: 'loop-n num' }, String(i + 1)), el('span', {}, t)))),
+    el('p', { class: 'loop-text' }, st.text),
+    // How to pick a skill, only while you are deciding (kept out of the pinned panel so it stays short).
+    st.focus ? null : el('p', { class: 'small muted choice-hint' }, HELP.chooseSkill));
+}
+
 // ----- choices: what do you do? -----
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
 function choices(c, rerender) {
@@ -383,7 +417,6 @@ function choices(c, rerender) {
   const go = (id) => () => { location.hash = `#/${id}`; };
   return el('nav', { class: 'choice-dock', 'aria-label': 'What do you do?' },
     el('p', { class: 'choice-q' }, 'What do you do?'),
-    el('p', { class: 'small muted choice-hint' }, HELP.chooseSkill),
     el('div', { class: 'verbs' }, ...DATA.skills.map(verb)),
     el('div', { class: 'choice-more' },
       chip('pencil', 'Write', () => noteSheet(c, rerender)),
@@ -499,7 +532,7 @@ function head(c, count, info, rerender) {
 function nextUp(c, rerender, scene) {
   const dismissed = Settings.get('homeDismissed') || [];
   const n = nextUpFor(c, { house: getHouse(), rolls: getRollLog().length, dismissed });
-  if (!n || (n.id === 'firstRoll' && !scene)) return null;   // set the scene first; then the choices appear
+  if (!n || n.id === 'firstRoll') return null;   // the loop card says what to do next once a scene is open
   const go = () => n.go === 'roll' ? openRollRitual(c, rerender) : n.go === 'house' ? startHouseWizard() : (location.hash = `#/${n.go}`);
   return el('div', { class: 'feed-next' },
     icon('flag', { size: 16 }),
@@ -515,10 +548,20 @@ function noteSheet(c, rerender) {
     appendFeed({ kind, text: text.value.trim(), characterName: c.identity.name || '' });
     close(); rerender();
   };
-  const close = modal([el('h2', {}, 'Write the story'), withSpark(text, 'story', {}, 'Roll homebrew words'),
+  // Keep the scene in view: the sheet covers the scene card (play-session finding 2026-12-23).
+  const sc = currentScene();
+  const kw = sc ? [['Where', sc.where], ['Who', sc.who], ['At stake', sc.stakes], ['In the way', sc.hazard]].filter(([, v]) => v) : [];
+  const lastLine = sc ? feedItems({ rolls: getRollLog(), feed: getFeed(), entries: [], limit: 0 }).filter((it) => sceneOf(it) === sc.id).pop() : null;
+  const lastText = !lastLine ? '' : lastLine.kind === 'roll' ? `${lastLine.r.action ? `Tried to ${lastLine.r.action}` : 'A roll'} — ${/^Success|Automatic success/.test(lastLine.r.note || '') ? 'success' : 'failure'}`
+    : lastLine.kind === 'oracle' ? `“${lastLine.question || 'Oracle'}” — ${lastLine.answer}` : (lastLine.text || '');
+  const close = modal([el('h2', {}, 'Write the story'),
+    kw.length ? el('dl', { class: 'write-scene small' }, ...kw.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])) : null,
+    lastText ? el('p', { class: 'small write-last' }, el('span', { class: 'muted' }, 'Last: '), lastText) : null,
+    el('p', { class: 'small muted' }, HELP.scene.pattern),
+    withSpark(text, 'story', {}, 'Roll homebrew words'),
     el('div', { class: 'modal-actions' },
       el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
-      el('button', { class: 'btn', 'data-bot': 'note-add', onclick: post('note') }, 'Add to the story'))], { sheet: true });
+      el('button', { class: 'btn', 'data-bot': 'note-add', onclick: post('note') }, 'Add to the story'))].filter(Boolean), { sheet: true });
   setTimeout(() => text.focus(), 50);
 }
 

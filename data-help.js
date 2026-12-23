@@ -24,6 +24,18 @@ export const HELP = {
   verbs: { battle: 'Fight', communicate: 'Persuade', discipline: 'Endure', move: 'Move', understand: 'Figure out' },
   // Under "What do you do?" (play-session finding 2026-12-23: "How do I know which skill to use").
   chooseSkill: 'Decide what you do first, then pick how you do it: talk → Persuade · sneak or climb → Move · strike → Fight · hold firm → Endure · search or work it out → Figure out. A higher number succeeds more often.',
+  // The play loop (2026-12-23, owner: "I didn't know what was the next button to click"): a strip of the
+  // four steps and one sentence saying what to do now. {name} = the character's first name.
+  loop: {
+    steps: ['Decide', 'Roll or Write', 'Say what happened', 'Ask if unsure'],
+    first: 'The scene is set. What does {name} do first? Risky → tap a skill below. Easy → tap Write.',
+    afterCheck: 'Write your opening if you haven’t, then decide what {name} does first. Risky → tap a skill. Easy → tap Write.',
+    sayWin: 'It worked. Say what happened: one sentence in the box under the roll, then Add.',
+    sayLose: 'It didn’t work. Say how it went wrong: one sentence in the box under the roll, then Add.',
+    complication: 'Then tap Name the complication.',
+    oracle: 'The answer is {answer}. Work it into the story: what does {name} do next? Risky → tap a skill. Easy → tap Write.',
+    next: 'What does {name} do next, after that? Risky → tap a skill. Easy → tap Write. Not sure of a fact → tap Ask.',
+  },
   // Set the scene (2026-12-23): keywords → opening → check.
   scene: {
     opening: 'Opening — what do you expect to happen?',
