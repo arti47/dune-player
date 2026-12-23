@@ -364,7 +364,12 @@ function rollLine(r, rerender, narrateFor) {
     say.setAttribute('data-bot', 'narrate');
     const post = () => { if (!say.value.trim()) return; appendFeed({ kind: 'note', text: say.value.trim(), characterName: narrateFor.identity.name || '' }); rerender(); };
     say.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); post(); } });
-    out.push(el('div', { class: 'narrate' }, withSpark(say, 'story', {}, 'Roll homebrew words'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
+    out.push(el('div', { class: 'narrate' }, withSpark(say, 'outcome', () => {
+      // Result-aware idea: success / extra successes / failure, with the scene's place and first person here.
+      const sc = currentScene() || {};
+      const who = String(sc.who || '').split(/\s*(?:,|;|\band\b)\s*/i)[0].replace(/\s*\(.*$/, '').trim();
+      return { passed, momentum: r.momentumDelta || 0, name: (narrateFor.identity.name || 'You').split(' ')[0], where: sc.where || '', who };
+    }, 'Stuck? Roll an idea for what happened'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
     if (r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
       const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true.', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
       if (!name) return;

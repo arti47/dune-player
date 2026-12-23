@@ -303,6 +303,41 @@ export const ORACLE = {
       'Cautious', 'Charming', 'Stoic', 'Ambitious', 'Curious', 'Honourable', 'Wary', 'Generous'],
   },
 
+  // "Say what happened" ideas (homebrew, NOT from any rulebook — play session 2026-12-23, owner:
+  // "make it more useful for this function"). A question that fits the roll's result + an example
+  // sentence built from the scene. {name} = the character's first name, {where} = the scene's place,
+  // {who} = the first person here. Success with extra successes (Momentum) gets its own list.
+  outcomes: {
+    note: 'homebrew idea',
+    success: [
+      { q: 'What did {name} gain?', a: '{name} does it cleanly, and no one is the wiser.' },
+      { q: 'What did {name} learn?', a: '{name} learns something {who} meant to keep hidden.' },
+      { q: 'What changed?', a: '{where} is no longer closed to {name}.' },
+      { q: 'Who noticed, and does it matter?', a: 'Only {who} might have noticed, and says nothing.' },
+      { q: 'How did {name} do it?', a: "{name}'s training shows: quick, quiet and sure." },
+      { q: 'What did {name} find?', a: '{name} finds a clue that points to the next step.' },
+      { q: 'What is possible now?', a: '{name} has an opening that was not there before.' },
+      { q: 'What does it look like when it works?', a: 'It goes exactly as {name} planned.' },
+    ],
+    momentum: [
+      { q: 'What extra did {name} get?', a: '{name} succeeds, and spots something useful on the way.' },
+      { q: 'What went better than hoped?', a: '{name} succeeds with time to spare.' },
+      { q: 'What else did {name} learn?', a: '{name} succeeds, and learns who else is involved.' },
+      { q: 'Who is caught off guard?', a: 'It works so well that {who} is caught off guard.' },
+      { q: 'What advantage does {name} keep?', a: '{name} succeeds and leaves no trace behind.' },
+    ],
+    failure: [
+      { q: 'What went wrong?', a: 'Someone at {where} notices {name}.' },
+      { q: 'What did it cost?', a: 'It takes far too long, and the chance slips away.' },
+      { q: 'What stands in the way now?', a: '{name} hits a dead end and must find another way.' },
+      { q: 'What did {name} miss?', a: '{name} misreads the moment, and {who} gains the upper hand.' },
+      { q: 'What gave way?', a: 'Something gives way at the worst possible moment.' },
+      { q: 'Who is suspicious now?', a: '{who} starts to wonder what {name} is up to.' },
+      { q: 'What did {name} give away?', a: '{name} reveals more than intended.' },
+      { q: 'What is harder now?', a: 'That way is closed for now; {name} needs another path.' },
+    ],
+  },
+
   // House-wizard sparks (homebrew, NOT from any rulebook). Original names only — no canon Houses or
   // worlds. Crest phrases use words banner.js draws as an emblem; colours use words it can paint.
   house: {

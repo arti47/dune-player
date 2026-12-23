@@ -2116,7 +2116,7 @@ console.log('\n— Idea dice beside text fields (2026-10-13) —');
   check('stakes = book plot + goal', sp.SPARKS.stakes.roll(seq(0)) === 'Break in and steal or kidnap the Secret Data');
   check('complication examples by skill, pooled where the source has none', sp.complicationExamples('battle').includes('Bruised') && sp.complicationExamples('move').length === 18);
   check('ambition themes come from the book line for that drive', sp.ambitionThemes('duty').length >= 2 && sp.ambitionThemes('duty').every((t) => D.creationGuidance.ambitionByDrive.duty.includes(t)));
-  check('every spark kind rolls text', Object.keys(sp.SPARKS).every((k) => { const t = sp.SPARKS[k].roll(Math.random, { skill: 'battle', drive: 'power' }); return typeof t === 'string' && t.length > 0; }));
+  check('every spark kind rolls text (or text + a question)', Object.keys(sp.SPARKS).every((k) => { const t = sp.SPARKS[k].roll(Math.random, { skill: 'battle', drive: 'power' }); const s = typeof t === 'string' ? t : t && t.text; return typeof s === 'string' && s.length > 0; }));
   check('homebrew House tables present + labelled', O.house.names.length >= 20 && O.house.worlds.length >= 20 && /Homebrew/.test(O.house.note));
   const files = ['src/feed.js', 'src/ritual.js', 'src/journal.js', 'src/wizard.js'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n');
   check('dice wired to scene, story, complication, threads/people, character + House fields',
@@ -2372,6 +2372,32 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   const SW = readFileSync(join(root, 'service-worker.js'), 'utf8');
   check('Install caches the shell fresh from the server (cache: reload)', /new Request\(u, \{ cache: 'reload' \}\)/.test(SW));
   check('Same-origin fetches revalidate (cache: no-cache), navigations included', /cache: 'no-cache', credentials: 'same-origin'/.test(SW) && /new Request\(req, \{ cache: 'no-cache' \}\)/.test(SW) && /fetch\(fresh\)/.test(SW));
+}
+
+// ---------- Say what happened: result-aware ideas (2026-12-23) ----------
+{
+  console.log('\nSay what happened ideas');
+  const sp = await import(join(root, 'src/spark.js'));
+  const { ORACLE } = await import(join(root, 'data-oracle.js'));
+  const F = readFileSync(join(root, 'src/feed.js'), 'utf8');
+  const O = ORACLE.outcomes;
+  check('Outcome ideas: success, extra-success and failure lists, each a question + example, labelled homebrew',
+    O.success.length >= 6 && O.momentum.length >= 4 && O.failure.length >= 6 && [...O.success, ...O.momentum, ...O.failure].every((x) => x.q.endsWith('?') && x.a) && /homebrew/.test(O.note));
+  const ctx = { name: 'Duncan', where: 'Manor House', who: 'Bashira' };
+  const fails = new Set(O.failure.map((x) => x.q)), wins = new Set(O.success.map((x) => x.q)), extra = new Set(O.momentum.map((x) => x.q));
+  let ok = true;
+  for (let i = 0; i < 40; i++) {
+    const f = sp.outcomeIdea({ ...ctx, passed: false }); const w = sp.outcomeIdea({ ...ctx, passed: true, momentum: 0 }); const m = sp.outcomeIdea({ ...ctx, passed: true, momentum: 2 });
+    if (!fails.has(f.note.replace(/Duncan/g, '{name}').replace(/the Manor House/g, '{where}').replace(/Bashira/g, '{who}')) && ![...fails].some((q) => q.replace('{name}', 'Duncan') === f.note)) ok = false;
+    if (/\{/.test(f.text + w.text + m.text + f.note + w.note + m.note)) ok = false;
+    if (/^[a-z]/.test(f.text + '') || /^[a-z]/.test(w.text)) ok = false;
+  }
+  check('Outcome ideas pick the list by result and fill name, place and person (no {…} left)', ok);
+  check('Failure idea uses the scene place: "Someone at the Manor House notices Duncan."',
+    [...Array(200)].map(() => sp.outcomeIdea({ ...ctx, passed: false }).text).includes('Someone at the Manor House notices Duncan.'));
+  check('Say what happened rolls an outcome idea from the roll result and the scene', /withSpark\(say, 'outcome'/.test(F) && /passed, momentum: r\.momentumDelta/.test(F) && /'Stuck\? Roll an idea for what happened'/.test(F));
+  const step = sp.sparkStep('outcome', '', null, { ...ctx, passed: true, momentum: 0 });
+  check('Idea die fills the box and returns the question to show', typeof step.fill === 'string' && typeof step.note === 'string' && step.note.endsWith('?'));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

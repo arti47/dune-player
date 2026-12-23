@@ -34,13 +34,27 @@ export function complicationExamples(skill) {
   return (by[skill] && by[skill].length) ? by[skill] : Object.values(by).flat();
 }
 
-/** Generators: { roll(rng, ctx) → text, more?(text, rng, ctx) → text }. */
+/** "Say what happened": a question that fits the result + an example sentence from the scene. Pure. */
+export function outcomeIdea(ctx = {}, rng = Math.random) {
+  const O = ORACLE.outcomes;
+  const list = !ctx.passed ? O.failure : ctx.momentum > 0 ? O.momentum : O.success;
+  const p = pick(list, rng);
+  const where = String(ctx.where || '').trim();
+  const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You')
+    .replace(/\{where\}/g, where ? (/^the\s/i.test(where) ? where.replace(/^The\s/, 'the ') : `the ${where}`) : 'this place')
+    .replace(/\{who\}/g, ctx.who || 'someone');
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  return { text: cap(fill(p.a)), note: fill(p.q) };
+}
+
+/** Generators: { roll(rng, ctx) → text | { text, note }, more?(text, rng, ctx) → text }. */
 export const SPARKS = {
   where: { roll: (r) => hook('location', r), more: (t, r) => `${t} — ${low(pick(words('descriptor'), r))}` },
   who: { roll: (r) => { const [n, ...role] = hook('character', r).split(', '); return role.length ? `${n} (${role.join(', ')})` : n; }, more: (t, r) => `${t} — ${low(pick(words('descriptor'), r))}` },
   stakes: { roll: (r) => plotGoal(r), more: (t, r) => `${t} — ${pick(words('lore'), r)}` },
   action: { roll: (r) => `${low(pick(words('action'), r))} — ${low(pick(words('descriptor'), r))}` },
   story: { roll: (r) => `${pick(words('action'), r)}, ${low(pick(words('descriptor'), r))} — ${low(pick(words('event'), r))}` },
+  outcome: { roll: (r, ctx = {}) => outcomeIdea(ctx, r) },   // tap again → another pair (no `more`)
   complication: { roll: (r, ctx = {}) => pick(complicationExamples(ctx.skill), r) },
   thread: { roll: (r) => plotGoal(r) },
   npc: { roll: (r) => homebrewName(r), more: (t, r) => `${t} — ${hook('character', r).split(', ').slice(1).join(', ')}` },
@@ -60,12 +74,14 @@ export const SPARKS = {
 export function sparkStep(kind, value, last, ctx = {}, rng = Math.random) {
   const g = SPARKS[kind];
   const v = String(value || '').trim();
-  if (!v) { const t = g.roll(rng, ctx); return { fill: t, last: { text: t, stage: 'roll' } }; }
+  const roll = () => { const o = g.roll(rng, ctx); return typeof o === 'string' ? { text: o, note: null } : o; };
+  if (!v) { const o = roll(); return { fill: o.text, note: o.note, last: { text: o.text, stage: 'roll' } }; }
   if (last && v === last.text) {
     if (g.more && last.stage === 'roll') { const t = g.more(v, rng, ctx); return { fill: t, last: { text: t, stage: 'more' } }; }
-    const t = g.roll(rng, ctx); return { fill: t, last: { text: t, stage: 'roll' } };
+    const o = roll(); return { fill: o.text, note: o.note, last: { text: o.text, stage: 'roll' } };
   }
-  return { suggest: g.roll(rng, ctx) };
+  const o = roll();
+  return { suggest: o.text, note: o.note };
 }
 
 /** Wrap an input/textarea with a die button. `ctx` may be a function (read at tap time). */
@@ -79,8 +95,14 @@ export function withSpark(input, kind, ctx = {}, label = 'Roll an idea') {
   const btn = el('button', { type: 'button', class: 'spark-btn', 'aria-label': label, title: label, 'data-bot': 'spark', 'data-bot-kind': kind, onclick: (e) => {
     e.preventDefault(); e.stopPropagation();
     const step = sparkStep(kind, input.value, last, typeof ctx === 'function' ? ctx() : ctx);
-    if (step.fill != null) { last = step.last; set(step.fill); slot.replaceChildren(); return; }
-    slot.replaceChildren(el('div', { class: 'spark-sugg' },
+    // A question that fits the result shows under the box, with a homebrew-words chip for flavour.
+    const noteRow = () => step.note ? el('p', { class: 'small spark-note-q', 'data-bot': 'spark-question' },
+      el('strong', {}, step.note), el('span', { class: 'muted' }, ` · ${ORACLE.outcomes.note}`),
+      kind === 'outcome' ? el('button', { type: 'button', class: 'chip', onclick: () => {
+        const w = SPARKS.story.roll(Math.random); set(`${input.value.trim()}${input.value.trim() ? ' — ' : ''}${w}`); last = null;
+      } }, 'Add idea words') : null) : null;
+    if (step.fill != null) { last = step.last; set(step.fill); slot.replaceChildren(...[noteRow()].filter(Boolean)); return; }
+    slot.replaceChildren(...[noteRow()].filter(Boolean), el('div', { class: 'spark-sugg' },
       el('span', { class: 'spark-text' }, step.suggest),
       el('button', { type: 'button', class: 'chip', onclick: () => { last = { text: step.suggest, stage: 'roll' }; set(step.suggest); slot.replaceChildren(); } }, 'Use'),
       el('button', { type: 'button', class: 'chip', onclick: () => { const t = `${input.value.trim()}${input.tagName === 'TEXTAREA' ? '\n' : ' — '}${step.suggest}`; last = null; set(t); slot.replaceChildren(); } }, 'Add'),
