@@ -2457,5 +2457,20 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && /Name the complication/.test(fd.loopStep(pend, 'Duncan').text));
 }
 
+{
+  console.log('\nWhen to add a thread');
+  const fd = await import(join(root, 'src/feed.js'));
+  const { HELP } = await import(join(root, 'data-help.js'));
+  const CA = readFileSync(join(root, 'src/cast.js'), 'utf8');
+  check('Threads carries a "When to add a thread" help with the quick tests and an example',
+    /help\('threads', 'When to add a thread'\)/.test(CA) && HELP.threads.steps.length >= 3 && /next session/.test(HELP.threads.steps.join(' ')) && /one roll/.test(HELP.threads.steps.join(' ')) && HELP.threads.example);
+  check('After a line you wrote, the guide nudges "+ Thread"; not after a thread or complication note',
+    /\+ Thread/.test(fd.loopStep([{ kind: 'note', text: 'Liet spots the traitor.' }], 'Liet').text)
+    && !/\+ Thread/.test(fd.loopStep([{ kind: 'note', text: 'New thread: Why?' }], 'Liet').text)
+    && !/\+ Thread/.test(fd.loopStep([{ kind: 'oracle', answer: 'Yes' }], 'Liet').text));
+  check('Join them for me lowercases a leading "A"/"An" ("arrives at a hidden station")',
+    fd.openingDraft({ where: 'A hidden research station' }, 'Liet') === 'Liet arrives at a hidden research station.');
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

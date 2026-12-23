@@ -40,6 +40,7 @@ export const HELP = {
     nameComplication: 'One more thing: tap Name the complication under the roll. It becomes a trait on {name} until it stops being true.',
     oracle: 'The answer is {answer}. Work it into the story: what does {name} do next? Risky → tap a skill. Easy → tap Write.',
     next: 'What does {name} do next, after that? Risky → tap a skill. Easy → tap Write. Not sure of a fact → tap Ask.',
+    threadNudge: 'Did that raise a new “why?” or “what next?” → tap + Thread under the scene.',
   },
   // Set the scene (2026-12-23): keywords → opening → check.
   scene: {
@@ -129,6 +130,18 @@ export const HELP = {
     example: 'Climbing a wall: Move + Duty, Difficulty 1. You roll 7 and 19 — the 7 succeeds, so you are up.',
   },
 
+  // When to add a thread (play session 2026-12-23: "How to know when to add the new thread" → "make this more explicit").
+  threads: {
+    intro: 'A thread is an open question or goal the story keeps coming back to. Add one when the story raises a question you want answered later.',
+    steps: [
+      'Would you still wonder about it next session? → add a thread.',
+      'Can one roll settle it right now? → just roll; it is not a thread.',
+      'Is it a goal that will take several scenes? → add a thread.',
+      'At the end of each scene the app asks whether each thread moved, was resolved, or stayed the same.',
+    ],
+    example: '“One of Liet’s own guides stands beside the noble” leaves a “why?” → thread: Why did the guide betray Liet?',
+    closing: 'Threads are optional. One to three open at a time is plenty.',
+  },
   lifecycle: {
     steps: [
       'A scene is one place and moment — a conversation, a fight, a search.',

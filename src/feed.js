@@ -134,7 +134,7 @@ function sceneOf(it) { return it.kind === 'roll' ? it.r.sceneId : it.kind === 'e
 /** A draft opening from the scene keywords, for the player to edit. Pure (exported for tests).
  *  Joins: where you are → who is there → what you want → what is in the way. */
 export function openingDraft({ where = '', who = '', stakes = '', hazard = '' } = {}, name = 'You') {
-  const the = (t) => (/^(the|a|an)\s/i.test(t) ? t.replace(/^The\s/, 'the ') : `the ${t}`);
+  const the = (t) => (/^(the|a|an)\s/i.test(t) ? t.replace(/^(The|A|An)\s/, (m) => m.toLowerCase()) : `the ${t}`);
   const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   const out = [];
   if (where.trim()) out.push(`${name} arrives at ${the(where.trim())}.`);
@@ -465,7 +465,9 @@ export function loopStep(lines = [], name = 'You') {
     if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), focus: null };
     return { lit: [1, 2], text: fill(L.afterCheck), focus: null };
   }
-  return { lit: [1, 2], text: fill(L.next), focus: null };
+  // After a line you wrote (not a thread change or a complication note), nudge: a new open question? → + Thread.
+  const own = last.kind === 'note' && !/^(Thread (moved|resolved)|New thread|Complication):/.test(last.text || '');
+  return { lit: [1, 2], text: fill(L.next) + (own ? ` ${L.threadNudge}` : ''), focus: null };
 }
 
 function loopCard(lines, c) {

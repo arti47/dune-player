@@ -16,6 +16,7 @@ import { getJournal, saveJournal, updateScene, currentScene, appendFeed, getConf
 import { npcBlock } from './gm.js';
 import { fightNpc } from './combat.js';
 import { withSpark } from './spark.js';
+import { help } from './help.js';
 
 // ----- pure helpers -----
 const strip = (s) => String(s || '').replace(/\s*\(.*\)\s*$/, '').trim();
@@ -89,6 +90,7 @@ export function threadChips(scene, rerender) {
   } }, icon('plus', { size: 14 }), 'Thread');
   return el('div', { class: 'scene-links' },
     el('span', { class: 'scene-links-label' }, 'Threads'),
+    help('threads', 'When to add a thread'),
     ...open.map((t) => el('button', { class: 'chip' + (scene.threadId === t.id ? ' on' : ''), 'aria-pressed': scene.threadId === t.id ? 'true' : 'false',
       title: 'Make this the scene’s stakes',
       onclick: () => {
