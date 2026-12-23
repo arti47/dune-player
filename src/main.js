@@ -7,6 +7,7 @@ import { initRouter } from './router.js';
 import { initSwipe } from './swipe.js';
 import { initSync } from './sync.js';
 import { listCharacters } from './store.js';
+import { initTapLog } from './taplog.js';
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -79,6 +80,7 @@ function maybeOfferTutorial() {
     .then((yes) => { if (yes) location.hash = '#/tutorial'; });
 }
 
+initTapLog();
 applyTheme();
 initThemeButton();
 initServiceWorker();

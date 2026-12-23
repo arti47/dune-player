@@ -20,6 +20,7 @@ import { setSwipe, animateIn, neighbours } from './swipe.js';
 import { setAppHelp } from './help.js';
 import { openPalette } from './palette.js';
 import { getConflict } from './store.js';
+import { noteLeaving, noteScreen } from './taplog.js';
 
 // Play/Prep split (2026-10-07): Play = the table you sit at (Now · Tasks · Conflict · Journal);
 // Prep = everything you set up between sessions. The Library (rules + learning) left the nav in
@@ -101,10 +102,14 @@ function segmentBar(route) {
     ...segs.map((s) => el('a', { href: `#/${s.id}`, 'aria-current': s.id === route.id ? 'page' : null }, s.label)));
 }
 
+let lastRoute = null;
 export function renderScreen() {
   const screen = qs('#screen');
+  noteLeaving(lastRoute, screen);   // remember the Play screen as you left it (memory only)
   screen.replaceChildren();
   const route = currentRoute();
+  if (!lastRoute || lastRoute.id !== route.id) noteScreen(route);   // only when Record my taps is on
+  lastRoute = route;
   let mount = screen;
   if (route.hub) {
     rememberSegment(route);

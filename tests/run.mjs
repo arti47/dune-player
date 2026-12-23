@@ -2285,5 +2285,38 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && JSON.parse(readFileSync(join(root, 'bots/package.json'), 'utf8')).type === 'commonjs');
 }
 
+// ---------- Problem report + Record my taps (2026-12-23) ----------
+{
+  const tl = await import('../src/taplog.js');
+  const rp = await import('../src/report.js');
+  const st = await import('../src/store.js');
+  const sw = readFileSync(join(root, 'service-worker.js'), 'utf8');
+  const core = readFileSync(join(root, 'src/core.js'), 'utf8');
+  check('Report: APP_VERSION matches the service-worker CACHE_VERSION',
+    `imperium-v${core.match(/APP_VERSION = '([^']+)'/)[1]}` === sw.match(/CACHE_VERSION = '([^']+)'/)[1]);
+  globalThis.localStorage.removeItem('imperium.taplog');
+  globalThis.localStorage.setItem('imperium.settings', JSON.stringify({}));
+  tl.record('tap', 'should not be kept');
+  check('Record my taps: off by default and records nothing while off', !tl.recording() && tl.getTapLog().length === 0);
+  globalThis.localStorage.setItem('imperium.settings', JSON.stringify({ recordTaps: true }));
+  for (let i = 0; i < tl.TAPLOG_CAP + 5; i++) tl.record('tap', `t${i}`);
+  check('Record my taps: kept apart from the save and capped, oldest dropped', tl.getTapLog().length === tl.TAPLOG_CAP && tl.getTapLog()[0].text === 't5' && !('taplog' in st.exportAll()));
+  check('Record my taps: Wipe → Settings & progress clears it', st.WIPE_CATEGORIES.settings.keys.includes(tl.TAPLOG_KEY));
+  globalThis.localStorage.removeItem('imperium.taplog');
+  globalThis.localStorage.removeItem('imperium.settings');
+  const red = rp.redactSave({ app: 'imperium-player', characters: [], campaign: { id: 'abc', meta: { name: 'C', joinCode: 'spice-falcon-blade', ownerUid: 'uidA' },
+    members: { uidA: { displayName: 'Ann', role: 'gm', characterName: 'Paul' }, uidB: { displayName: 'Bo', role: 'player', characterName: 'Chani', authToken: 'x' } } } });
+  const txt = JSON.stringify(red);
+  check('Report: party keeps names/roles/characters but no ids, join code or tokens',
+    /Ann/.test(txt) && /Chani/.test(txt) && !/uidA|uidB|spice-falcon-blade|authToken/.test(txt) && red.campaign.meta.ownerUid === 'member-1');
+  const rs = readFileSync(join(root, 'src/report.js'), 'utf8');
+  check('Report: eleven sections in the agreed order', [1,2,3,4,5,6,7,8,9,10,11].every((n, i, a) => i === 0 || rs.indexOf(`head(${n},`) > rs.indexOf(`head(${a[i-1]},`)));
+  check('Report: button beside Wipe data, Record my taps switch, both in Settings only',
+    /'Wipe data…'\),\s*el\('button'[^)]*report-open/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')) && /recordRow\(\)/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')));
+  check('Report: says nothing is sent anywhere; copy failure keeps the text and offers the file',
+    /Nothing is sent anywhere/.test(rs) && /Copying didn’t work/.test(rs));
+  check('Report files in the service-worker app shell', /src\/report\.js/.test(sw) && /src\/taplog\.js/.test(sw));
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

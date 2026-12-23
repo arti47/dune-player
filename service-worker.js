@@ -1,6 +1,6 @@
 // service-worker.js — network-first PWA cache. Bump CACHE_VERSION on ANY shipped-file change.
 
-const CACHE_VERSION = 'imperium-v0.140.0';
+const CACHE_VERSION = 'imperium-v0.141.0';
 
 const APP_SHELL = [
   './',
@@ -53,6 +53,8 @@ const APP_SHELL = [
   './src/swipe.js',
   './src/router.js',
   './src/main.js',
+  './src/report.js',
+  './src/taplog.js',
 ];
 
 self.addEventListener('install', (event) => {

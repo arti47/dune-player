@@ -14,10 +14,10 @@ const K_POOLS = 'imperium.pools';
 const K_ROLLLOG = 'imperium.rollLog';
 const K_DEVICE = 'imperium.deviceUid';
 const K_CAMPAIGN = 'imperium.campaign';
-const ROLL_LOG_CAP = 300;   // rolls are the backbone of each scene's chapter
+const ROLL_LOG_CAP = 1000;  // rolls are the backbone of each scene's chapter (raised for problem reports, 2026-12-23)
 const K_FEED = 'imperium.feed';
 const K_STORY = 'imperium.story';
-const FEED_CAP = 300;
+const FEED_CAP = 1000;
 
 const listeners = new Set();
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -300,7 +300,7 @@ export const WIPE_CATEGORIES = {
     keys: [K_CHARS, K_CURRENT, K_HOUSE, K_POOLS, K_ROLLLOG, K_TASKS, K_CONFLICT, K_FEED, K_STORY] },
   journal: { label: 'Solo Journal', desc: 'Entries, threads, NPCs & places, scene pad, Chaos Factor.', keys: [K_JOURNAL] },
   campaign: { label: 'Campaign membership', desc: 'Forget the campaign on this device. The cloud copy is untouched.', keys: [K_CAMPAIGN] },
-  settings: { label: 'Settings & progress', desc: 'Theme, toggles, tutorial progress and How to play ticks.', keys: ['imperium.settings'] },
+  settings: { label: 'Settings & progress', desc: 'Theme, toggles, tutorial progress, How to play ticks and your recorded taps.', keys: ['imperium.settings', 'imperium.taplog'] },
 };
 /** Remove the chosen categories from this device. Returns the keys removed. */
 export function wipeData(categories = []) {

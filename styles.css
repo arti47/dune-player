@@ -1746,3 +1746,8 @@ summary[data-bot=npc-entry] { min-height: 44px; display: flex; align-items: cent
 /* Narrow chips (phones): drop the small label icon so "DETERMINATION" fits on one line; the pool art below says the same. */
 .pool-chip { container-type: inline-size; }
 @container (max-width: 130px) { .pool-chip-name .icon, .pool-chip-name svg { display: none; } }
+
+/* Record my taps — the always-visible sign while recording (2026-12-23) */
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #d62f2f; box-shadow: 0 0 0 3px rgba(214, 47, 47, .25); align-self: center; margin-right: var(--sp-1); flex: none; }
+.report-actions { flex-wrap: wrap; }
+#report-problem { width: 100%; }

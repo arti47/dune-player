@@ -4,6 +4,8 @@ import { el, esc, capitalize } from './core.js';
 import { Settings, TOGGLE_DEFS } from './settings.js';
 import { showToast } from './ui.js';
 import { listCharacters, currentCharacterId, exportAll, importAll, wipeData, WIPE_CATEGORIES } from './store.js';
+import { openReportDialog } from './report.js';
+import { recording, setRecording, getTapLog } from './taplog.js';
 import { confirmModal, promptModal, modal, foldCard } from './ui.js';
 import { getActiveCampaign, createCampaign, myMember, setMyRole, setMyDisplayName, setMyCharacter, party, leaveCampaign, joinCampaign, renameMember, removeMember, setMemberRole, canManageParty, cloudConfigured } from './sync.js';
 import { applyTheme } from './main.js';
@@ -672,7 +674,27 @@ function dataCard() {
       el('button', { class: 'btn secondary', onclick: () => fileInput.click() }, 'Import JSON'),
       fileInput),
     el('div', { class: 'cta-row' },
-      el('button', { class: 'btn danger-btn', onclick: () => openWipeDialog(doExport) }, 'Wipe data…')));
+      el('button', { class: 'btn danger-btn', onclick: () => openWipeDialog(doExport) }, 'Wipe data…'),
+      el('button', { class: 'btn secondary', 'data-bot': 'report-open', onclick: openReportDialog }, 'Make a problem report')),
+    recordRow());
+}
+
+/** "Record my taps" — off until switched on; the report works either way. */
+function recordRow() {
+  const box = el('input', { type: 'checkbox', id: 'tg-recordTaps', 'data-bot': 'record-taps' });
+  box.checked = recording();
+  const note = el('div', { class: 'small muted' });
+  const say = () => {
+    const n = getTapLog().length;
+    note.textContent = (box.checked
+      ? 'On: screens, taps, messages and errors are kept for your problem report (never what you type). A red dot shows at the top while it is on.'
+      : 'Off: nothing is recorded. Problem reports still work, just without your taps.')
+      + (n ? ` ${n} entr${n === 1 ? 'y' : 'ies'} kept; Wipe data → Settings & progress clears them.` : '');
+  };
+  box.addEventListener('change', () => { setRecording(box.checked); say(); showToast(`Record my taps ${box.checked ? 'on' : 'off'}`); });
+  say();
+  return el('div', { class: 'toggle-row' },
+    el('label', { for: 'tg-recordTaps' }, el('div', {}, 'Record my taps'), note), box);
 }
 
 // ---------- Campaign & party (Phase 5 foundation: local-first campaigns + roles) ----------

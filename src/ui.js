@@ -3,6 +3,7 @@
 import { el, qs } from './core.js';
 import { Settings } from './settings.js';
 import { icon } from './icons.js';
+import { record } from './taplog.js';
 
 let lastFocused = null;
 let modalTitleSeq = 0;
@@ -27,6 +28,8 @@ export function modal(content, { labelledBy = null, onClose = null, sheet = fals
     }
   }
   const overlay = el('div', { class: sheet ? 'modal-overlay sheet' : 'modal-overlay' }, box);
+  const named = box.getAttribute('aria-labelledby') && box.querySelector(`#${box.getAttribute('aria-labelledby')}`);
+  record('message', `Dialog: ${named ? named.textContent : 'untitled'}`);   // only when Record my taps is on
 
   function close() {
     overlay.remove();
@@ -59,6 +62,7 @@ export function modal(content, { labelledBy = null, onClose = null, sheet = fals
 export function showToast(message, ms = 2800) {
   const region = qs('#toast-region');
   const t = el('div', { class: 'toast' }, message);
+  record('message', `Toast: ${message}`);
   region.append(t);
   setTimeout(() => t.remove(), ms);
 }
@@ -69,6 +73,7 @@ export function showActionToast(message, actionLabel, onAction) {
   const region = qs('#toast-region');
   const t = el('div', { class: 'toast toast-action', role: 'status', 'aria-live': 'polite' },
     el('span', {}, message));
+  record('message', `Toast: ${message}`);
   const dismiss = () => t.remove();
   t.append(
     el('button', { class: 'toast-btn', onclick: () => onAction(dismiss) }, actionLabel),
@@ -85,6 +90,7 @@ export function undoToast(message, undo, ms = 6000) {
   const region = qs('#toast-region');
   const t = el('div', { class: 'toast toast-action toast-undo', role: 'status', 'aria-live': 'polite' },
     el('span', {}, message));
+  record('message', `Toast: ${message}`);
   let timer = null;
   const dismiss = () => { clearTimeout(timer); t.remove(); if (undoDismiss === dismiss) undoDismiss = null; };
   t.append(el('button', { class: 'toast-btn', onclick: () => { dismiss(); undo(); } }, 'Undo'));
