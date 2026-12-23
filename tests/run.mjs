@@ -2356,7 +2356,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && /didn’t work/.test(fd.loopStep([roll('Failure')]).text) && /Name the complication/.test(fd.loopStep([roll('Failure', 1)]).text));
   check('Loop: after an oracle answer it says the answer and asks what next',
     /The answer is No\./.test(fd.loopStep([{ kind: 'oracle', answer: 'No' }], 'D').text) && fd.loopStep([{ kind: 'oracle', answer: 'No' }]).lit.join() === '1,2');
-  check('Loop: after a written line it asks what next and mentions Ask', /Ask/.test(fd.loopStep([{ kind: 'note', text: 'x' }]).text));
+  check('Loop: after a written line it asks what next and offers Ask', fd.loopStep([{ kind: 'note', text: 'x' }]).choices.includes('ask'));
   check('Loop card sits right under the story, before the House nudge and the choices',
     F.indexOf('loopCard(lines, c) : null') < F.indexOf('nextUp(c, rerender, scene),') && F.indexOf('nextUp(c, rerender, scene),') < F.indexOf('scene ? choices(c, rerender) : null'));
   check('Only the loop card is a dashed accent box (the House nudge is plain)', !/\.feed-next \{[^}]*dashed/.test(readFileSync(join(root, 'styles.css'), 'utf8')));
@@ -2465,9 +2465,12 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Threads carries a "When to add a thread" help with the quick tests and an example',
     /help\('threads', 'When to add a thread'\)/.test(CA) && HELP.threads.steps.length >= 3 && /next session/.test(HELP.threads.steps.join(' ')) && /one roll/.test(HELP.threads.steps.join(' ')) && HELP.threads.example);
   check('After a line you wrote, the guide nudges "+ Thread"; not after a thread or complication note',
-    /\+ Thread/.test(fd.loopStep([{ kind: 'note', text: 'Liet spots the traitor.' }], 'Liet').text)
-    && !/\+ Thread/.test(fd.loopStep([{ kind: 'note', text: 'New thread: Why?' }], 'Liet').text)
-    && !/\+ Thread/.test(fd.loopStep([{ kind: 'oracle', answer: 'Yes' }], 'Liet').text));
+    fd.loopStep([{ kind: 'note', text: 'Liet spots the traitor.' }], 'Liet').choices.includes('thread')
+    && !fd.loopStep([{ kind: 'note', text: 'New thread: Why?' }], 'Liet').choices.includes('thread')
+    && !fd.loopStep([{ kind: 'oracle', answer: 'Yes' }], 'Liet').choices.includes('thread'));
+  check('Loop choices show one per row, not a run-on line of arrows',
+    /class: 'loop-choices small'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && !/→/.test(HELP.loop.next + HELP.loop.first + HELP.loop.oracle)
+    && Object.values(HELP.loop.choices).every((c) => c.length === 2));
   check('Join them for me lowercases a leading "A"/"An" ("arrives at a hidden station")',
     fd.openingDraft({ where: 'A hidden research station' }, 'Liet') === 'Liet arrives at a hidden research station.');
 }

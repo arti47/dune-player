@@ -1787,3 +1787,8 @@ summary[data-bot=npc-entry] { min-height: 44px; display: flex; align-items: cent
 .end-sheet h3 { margin: var(--sp-3) 0 var(--sp-1); }
 .end-sheet .end-rules { list-style: disc; padding-left: var(--sp-5); }
 .ritual-skill-line { margin: 0 0 var(--sp-2); }
+
+/* The loop card's choices, one per row (owner: the run-on arrows were "messy"). */
+.loop-choices { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 0; }
+.loop-choices dt { color: var(--muted); }
+.loop-choices dd { margin: 0; font-weight: 600; }

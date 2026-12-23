@@ -30,17 +30,23 @@ export const HELP = {
   // four steps and one sentence saying what to do now. {name} = the character's first name.
   loop: {
     steps: ['Decide', 'Roll or Write', 'Say what happened', 'Ask if unsure'],
-    first: 'The scene is set. What does {name} do first? Risky → tap a skill below. Easy → tap Write.',
-    afterCheck: 'The scene goes as your opening says. What does {name} do first? Risky → tap a skill. Easy → tap Write.',
+    first: 'The scene is set. What does {name} do first?',
+    afterCheck: 'The scene goes as your opening says. What does {name} do first?',
     altered: 'Altered: one detail of your opening is different. Tap an idea or write your own in the box above, then Add.',
     interrupted: 'Interrupted: read the event above and write how it changes the scene (tap Write), then decide what {name} does.',
     sayWin: 'It worked. Say what happened: one sentence in the box under the roll, then Add.',
     sayLose: 'It didn’t work. Say how it went wrong: one sentence in the box under the roll, then Add.',
     complication: 'There was a complication too: say what went wrong as well, then tap Name the complication under the roll.',
     nameComplication: 'One more thing: tap Name the complication under the roll. It becomes a trait on {name} until it stops being true.',
-    oracle: 'The answer is {answer}. Work it into the story: what does {name} do next? Risky → tap a skill. Easy → tap Write.',
-    next: 'What does {name} do next, after that? Risky → tap a skill. Easy → tap Write. Not sure of a fact → tap Ask.',
-    threadNudge: 'Did that raise a new “why?” or “what next?” → tap + Thread under the scene.',
+    oracle: 'The answer is {answer}. Work it into the story: what does {name} do next?',
+    next: 'What does {name} do next?',
+    // The choices under the question, one per row (owner: the run-on line of arrows was "messy").
+    choices: {
+      roll: ['Risky', 'tap a skill below'],
+      write: ['Easy', 'tap Write'],
+      ask: ['Not sure of a fact', 'tap Ask'],
+      thread: ['A new “why?” or “what next?”', 'tap + Thread'],
+    },
   },
   // Set the scene (2026-12-23): keywords → opening → check.
   scene: {

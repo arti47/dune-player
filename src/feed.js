@@ -452,22 +452,23 @@ export function loopStep(lines = [], name = 'You') {
   const L = HELP.loop;
   const fill = (t) => t.replace(/\{name\}/g, name);
   const last = lines[lines.length - 1];
-  if (!last) return { lit: [1, 2], text: fill(L.first), focus: null };
+  const decide = (text, choices = ['roll', 'write']) => ({ lit: [1, 2], text, choices, focus: null });
+  if (!last) return decide(fill(L.first));
   if (last.kind === 'roll') {
     const passed = /^Success|Automatic success/.test(last.r.note || '');
-    return { lit: [3], text: fill(passed ? L.sayWin : L.sayLose) + (last.r.complications ? ` ${L.complication}` : ''), focus: 'say' };
+    return { lit: [3], text: fill(passed ? L.sayWin : L.sayLose) + (last.r.complications ? ` ${L.complication}` : ''), choices: [], focus: 'say' };
   }
-  if (last.kind !== 'roll' && pendingComplication(lines)) return { lit: [3], text: fill(L.nameComplication), focus: 'say' };
-  if (last.kind === 'oracle') return { lit: [1, 2], text: `${fill(L.oracle).replace('{answer}', last.answer || '')}`, focus: null };
+  if (last.kind !== 'roll' && pendingComplication(lines)) return { lit: [3], text: fill(L.nameComplication), choices: [], focus: 'say' };
+  if (last.kind === 'oracle') return decide(fill(L.oracle).replace('{answer}', last.answer || ''));
   if (last.kind === 'check') {
     const out = checkOutcome(last);
-    if (out === 'altered') return { lit: [1, 2], text: fill(L.altered), focus: 'altered' };
-    if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), focus: null };
-    return { lit: [1, 2], text: fill(L.afterCheck), focus: null };
+    if (out === 'altered') return { lit: [1, 2], text: fill(L.altered), choices: [], focus: 'altered' };
+    if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), choices: [], focus: null };
+    return decide(fill(L.afterCheck));
   }
-  // After a line you wrote (not a thread change or a complication note), nudge: a new open question? → + Thread.
+  // After a line you wrote (not a thread change or a complication note), also offer + Thread.
   const own = last.kind === 'note' && !/^(Thread (moved|resolved)|New thread|Complication):/.test(last.text || '');
-  return { lit: [1, 2], text: fill(L.next) + (own ? ` ${L.threadNudge}` : ''), focus: null };
+  return decide(fill(L.next), ['roll', 'write', 'ask', ...(own ? ['thread'] : [])]);
 }
 
 function loopCard(lines, c) {
@@ -477,6 +478,9 @@ function loopCard(lines, c) {
       el('li', { class: st.lit.includes(i + 1) ? 'on' : '', 'aria-current': st.lit.includes(i + 1) ? 'step' : null },
         el('span', { class: 'loop-n num' }, String(i + 1)), el('span', {}, t)))),
     el('p', { class: 'loop-text' }, st.text),
+    // One row per choice instead of a run-on line of arrows (Ask only with solo play on).
+    st.choices.length ? el('dl', { class: 'loop-choices small' }, ...st.choices.filter((id) => id !== 'ask' || Settings.journal())
+      .flatMap((id) => [el('dt', {}, HELP.loop.choices[id][0]), el('dd', {}, HELP.loop.choices[id][1])])) : null,
     // How to pick a skill, only while you are deciding: folded away under "Which skill?", one row per skill.
     st.focus ? null : skillGuide(c));
 }
