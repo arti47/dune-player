@@ -1735,7 +1735,7 @@ console.log('\n— UI overhaul · Stage 3: Home dashboard + progressive roll dia
   check('Now is the story feed: head with the character + pools when one exists', /renderFeed\(root, current, chars\.length, rerender\)/.test(sc) &&
     /poolsHeader\(c, rerender\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /medallion\(c\.identity, 44\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')));
   check('scene choices: five skill verbs (ritual) · Write · Ask (solo) · Long effort · Fight · End',
-    /openRollRitual\(c, rerender, \{ skill: s\.id, verb: HELP\.verbs\[s\.id\] \}\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /Settings\.journal\(\) \? chip\('oracle', 'Ask'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /chip\('hourglass', 'Long effort'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /chip\('swords', 'Fight'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')));
+    /openRollRitual\(c, rerender, \{ skill: s\.id, verb: HELP\.verbs\[s\.id\] \}\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /Settings\.journal\(\) \? chip\('oracle', 'Ask'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /chip\('hourglass', 'Long effort'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /chip\('swords', 'Conflict'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')));
   const cb = readFileSync(join(root, 'src/combat.js'), 'utf8');
   check('End scene / End adventure share one confirm → apply → Undo path (with scene hooks)', /export async function runLifecycle\(kind, onChange, hooks = \{\}\)/.test(cb) && /runLifecycle\(kind, onChange\)/.test(cb) && /hooks\.undo/.test(cb));
   const rl = readFileSync(join(root, 'src/roller.js'), 'utf8');
@@ -2317,6 +2317,31 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /Nothing is sent anywhere/.test(rs) && /Copying didn’t work/.test(rs));
   check('Headings never auto-hyphenate (TOGETH-ER on iPhone)', !/h1, h2, h3, h4 \{[^}]*hyphens: auto/.test(readFileSync(join(root, 'styles.css'), 'utf8')));
   check('Report files in the service-worker app shell', /src\/report\.js/.test(sw) && /src\/taplog\.js/.test(sw));
+}
+
+// ---------- Play-session fixes (2026-12-23): scene keywords → opening → check, Conflict chip, skill hint, welcome place ----------
+{
+  console.log('\nPlay-session fixes');
+  const fd = await import(join(root, 'src/feed.js'));
+  const F = readFileSync(join(root, 'src/feed.js'), 'utf8');
+  const SC = readFileSync(join(root, 'src/screens.js'), 'utf8');
+  const { HELP } = await import(join(root, 'data-help.js'));
+  const d = fd.openingDraft({ where: 'Manor House', who: 'Bashira (the head of a House Minor’s security)', stakes: 'Cause the murder or destruction of the Secret Data', hazard: 'The Smugglers' }, 'Duncan');
+  check('Opening draft joins where → who → what you want → what is in the way',
+    d === 'Duncan arrives at the Manor House. Bashira (the head of a House Minor’s security) is here. Duncan means to cause the murder or destruction of the Secret Data. In the way: the Smugglers.');
+  check('Opening draft: "The Desert" is not doubled, empty keywords are skipped',
+    fd.openingDraft({ where: 'The Desert' }, 'Paul') === 'Paul arrives at the Desert.' && fd.openingDraft({}, 'Paul') === '');
+  check('Set the scene has three numbered steps, visible labels and wrapping boxes',
+    /step\(1, 'The keywords'\)/.test(F) && /step\(2, S\.opening\)/.test(F) && /step\(3,/.test(F) && /lab\('Where are you\?'\)/.test(F) && /el\('textarea'[^\n]*grow-box/.test(F));
+  check('Opening: hint pattern + "Join them for me", saved as the first story line',
+    /HELP\.scene|S\.pattern/.test(F) && HELP.scene.join === 'Join them for me' && /appendFeed\(\{ kind: 'frame', text: opening\.value\.trim\(\) \}\)/.test(F));
+  check('The scene check runs only after an opening is written, and after it in the story',
+    /if \(check && !opening\.value\.trim\(\)\)/.test(F) && F.indexOf("kind: 'frame', text: opening") < F.indexOf('if (check) sceneCheckLine()') && /'Check: as I expect\?'/.test(F));
+  check('Beginning a scene drops the keyboard (iPhone keyboard bar stayed up)', /document\.activeElement\.blur\(\)/.test(F));
+  check('"What do you do?" says how to pick a skill; the multi-turn chip is Conflict, not a second Fight',
+    /HELP\.chooseSkill/.test(F) && /Persuade/.test(HELP.chooseSkill) && /chip\('swords', 'Conflict'/.test(F) && !/chip\('swords', 'Fight'/.test(F));
+  check('Welcome slide remembered across a trip to Settings / a reload; no Back on slide 1',
+    /sessionStorage\.setItem\('imperium\.welcomeSlide'/.test(SC) && /style: i === 0 \? 'visibility:hidden'/.test(SC));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

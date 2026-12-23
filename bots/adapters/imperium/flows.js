@@ -105,6 +105,11 @@ async function beginScene(ctx, bot, { solo }) {
   const fields = await Promise.all(["scene-where", "scene-who", "scene-stakes"].map((f) => ctx.screen.read(f)));
   if (fields.some((f) => !f || !String(f.value || "").trim())) await ctx.find("stall", "A scene field stayed empty after rolling an idea", fields.map((f) => f && f.value).join(" | "), bot);
   const begin = solo && r.chance(0.6) ? "scene-begin-check" : "scene-begin";
+  // The opening: the check needs one (it tests the scene you expect); otherwise sometimes.
+  if (begin === "scene-begin-check" || r.chance(0.5)) {
+    if (r.chance(0.6)) await ctx.need(bot, "scene-join", null, "Join the keywords into an opening:");
+    else await ctx.screen.type("scene-opening", r.pick(["Night falls as I arrive.", "The guards eye me warily.", "Dust hangs in the air; someone is watching."]));
+  }
   if (!(await ctx.need(bot, begin, null, "Begin the scene:"))) return false;
   if (!(await ctx.screen.waitFor("scene", null, 1500))) { await ctx.find("stall", "Begin scene did not open the scene", "", bot); return false; }
   const s = await ctx.screen.read("scene");

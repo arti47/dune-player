@@ -39,7 +39,9 @@ export function renderHome(root, rerender = () => { root.replaceChildren(); rend
 // Radical UI (2026-10-07): a three-slide welcome carousel. The last slide is the pregen picker
 // itself — one tap on a hero and you land on Now, ready to roll. The two big choices and the
 // quiet links stay on that slide.
-let welcomeSlide = 0;
+// The welcome slide you were on survives a trip to Settings and a reload (per-tab convenience).
+let welcomeSlide = (() => { try { return Number(sessionStorage.getItem('imperium.welcomeSlide')) || 0; } catch { return 0; } })();
+function setWelcomeSlide(n) { welcomeSlide = n; try { sessionStorage.setItem('imperium.welcomeSlide', String(n)); } catch { /* private mode */ } }
 // A first name for the hero grid, skipping titles ("Duke Leto Atreides" → "Leto").
 const shortName = (n) => { const w = String(n).split(/\s+/); return w.find((x) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(x)) || w[0]; };
 // The 12-hero grid on the last welcome slide: one Tab stop, arrow keys move between heroes
@@ -80,8 +82,8 @@ function welcome() {
   const p = DATA.dicePool;
   const facts = `${p.base}d20 to start (up to ${p.max}). A natural 1 counts ${DATA.crit.naturalOne} successes; a 20 is a complication. Extra successes become Momentum.`;
   const draw = () => {
-    const i = welcomeSlide, s = slides[i], last = i === slides.length - 1;
-    const go = (n) => () => { welcomeSlide = Math.max(0, Math.min(slides.length - 1, n)); draw(); };
+    const i = Math.min(welcomeSlide, slides.length - 1), s = slides[i], last = i === slides.length - 1;
+    const go = (n) => () => { setWelcomeSlide(Math.max(0, Math.min(slides.length - 1, n))); draw(); };
     wrap.replaceChildren(...[
       i === 0 ? el('p', { class: 'eyebrow' }, 'Welcome to Imperium Player') : null,
       el('div', { class: 'slide-art', 'aria-hidden': 'true' }, icon(s.ico, { size: 56 })),
@@ -92,7 +94,8 @@ function welcome() {
       last ? el('div', { class: 'home-choices' },
         choice('person', 'Build my own', HELP.home.buildOwn, startCharacterWizard, false)) : null,
       el('div', { class: 'carousel-nav' },
-        el('button', { class: 'chip', onclick: go(i - 1), disabled: i === 0 ? '' : null }, 'Back'),
+        // No Back on the first slide: there is nowhere to go back to (the space is kept so the dots stay centred).
+        el('button', { class: 'chip', onclick: go(i - 1), tabindex: i === 0 ? '-1' : null, 'aria-hidden': i === 0 ? 'true' : null, style: i === 0 ? 'visibility:hidden' : null }, 'Back'),
         el('span', { class: 'carousel-dots', role: 'tablist', 'aria-label': 'Welcome slides' }, ...slides.map((_, k) =>
           el('button', { class: 'carousel-dot' + (k === i ? ' on' : ''), role: 'tab', 'aria-selected': k === i ? 'true' : 'false',
             'aria-label': `Slide ${k + 1}: ${slides[k].title}`, onclick: go(k) }))),
@@ -103,7 +106,7 @@ function welcome() {
   };
   draw();
   // Swipe between slides like the other sections.
-  setSwipe({ prev: () => { if (welcomeSlide > 0) { welcomeSlide--; draw(); } }, next: () => { if (welcomeSlide < slides.length - 1) { welcomeSlide++; draw(); } } });
+  setSwipe({ prev: () => { if (welcomeSlide > 0) { setWelcomeSlide(welcomeSlide - 1); draw(); } }, next: () => { if (welcomeSlide < slides.length - 1) { setWelcomeSlide(welcomeSlide + 1); draw(); } } });
   return wrap;
 }
 

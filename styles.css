@@ -1646,6 +1646,13 @@ body.simple .intro { display: none; }   /* text diet: explanatory lines step asi
 .scene-new, .scene-head { position: relative; }
 .scene-new .spark-field, .scene-new .scene-title { margin-bottom: var(--sp-2); }
 .scene-new input { width: 100%; }
+/* Set the scene in three steps (2026-12-23): numbered step titles, visible field labels, boxes that wrap. */
+.scene-step { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-2); font-weight: 600; }
+.scene-step-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: var(--fs-sm); flex: none; }
+.scene-lab { display: block; margin: var(--sp-2) 0 var(--sp-1); }
+.grow-box { width: 100%; resize: none; overflow: hidden; line-height: 1.4; }
+.scene-new > .grow-box { margin-bottom: var(--sp-2); }
+.choice-hint { margin: 0 0 var(--sp-2); text-align: center; }
 .scene-title { margin: 0 0 var(--sp-2); font-size: var(--fs-xl); letter-spacing: .06em; }
 .scene-head-top { display: flex; justify-content: space-between; align-items: center; }
 .scene-meta { margin: 0 0 var(--sp-1); }

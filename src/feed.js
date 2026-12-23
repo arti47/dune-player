@@ -128,45 +128,93 @@ export function renderFeed(root, c, count, rerender) {
 function sceneOf(it) { return it.kind === 'roll' ? it.r.sceneId : it.kind === 'entry' ? it.e.sceneId : it.sceneId; }
 
 // ----- the scene: begin · header · read back -----
+/** A draft opening from the scene keywords, for the player to edit. Pure (exported for tests).
+ *  Joins: where you are → who is there → what you want → what is in the way. */
+export function openingDraft({ where = '', who = '', stakes = '', hazard = '' } = {}, name = 'You') {
+  const the = (t) => (/^(the|a|an)\s/i.test(t) ? t.replace(/^The\s/, 'the ') : `the ${t}`);
+  const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  const out = [];
+  if (where.trim()) out.push(`${name} arrives at ${the(where.trim())}.`);
+  if (who.trim()) out.push(`${who.trim()} is here.`);
+  if (stakes.trim()) out.push(`${name} means to ${lower1(stakes.trim())}.`);
+  if (hazard.trim()) out.push(`In the way: ${lower1(hazard.trim())}.`);
+  return out.join(' ');
+}
+
+/** A text box that wraps and grows with its text, so long Story Hook lines show in full. */
+function growBox(label, ph, rows = 1) {
+  const t = el('textarea', { rows: String(rows), placeholder: ph, 'aria-label': label, class: 'grow-box' });
+  const fit = () => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; };
+  t.addEventListener('input', fit);
+  requestAnimationFrame(fit);
+  return t;
+}
+
+// Set the scene, in three steps (play-session findings 2026-12-23): 1 the keywords (yours or a
+// Story Hook), 2 the opening you expect, written in your words (or joined for you, then edited),
+// 3 Begin — solo players can first check whether the scene goes as that opening expects.
 function newSceneCard(c, rerender) {
   const n = getStory().scenes.length + 1;
-  const f = (label, ph) => el('input', { type: 'text', placeholder: ph, 'aria-label': label });
-  const where = f('Where are you?', 'Where are you? (the Arrakeen palace, at night)');
-  const who = f('Who is here?', 'Who is here? (Gurney, two guards)');
-  const stakes = f('What is at stake?', 'What is at stake? (the Duke’s message)');
+  const S = HELP.scene;
+  const lab = (text) => el('span', { class: 'scene-lab small muted' }, text);
+  const where = growBox('Where are you?', 'the Arrakeen palace, at night');
+  const who = growBox('Who is here?', 'Gurney, two guards');
+  const stakes = growBox('What is at stake?', 'the Duke’s message');
+  const opening = growBox(S.opening, 'e.g. Night. I reach the manor; its guard captain watches the gate…', 3);
   // Start from a Story Hook (Core book): fills the three fields, notes the Hazard, and on Begin
   // seeds a thread (Plot + Goal), the Character as an NPC and the Location as a place.
   let hook = null;
   const hazardLine = el('p', { class: 'small scene-hazard' });
   hazardLine.hidden = true;
+  const fire = (b) => b.dispatchEvent(new Event('input', { bubbles: true }));
   const fromHook = () => {
     hook = rollStoryHook();
     const s = hookToScene(hook);
     where.value = s.where; who.value = s.who; stakes.value = s.stakes;
+    [where, who, stakes].forEach(fire);
     hazardLine.replaceChildren(el('span', { class: 'muted' }, 'Hazard: '), s.hazard);
     hazardLine.hidden = false;
   };
+  const join = () => {
+    const draft = openingDraft({ where: where.value, who: who.value, stakes: stakes.value, hazard: hook ? hookToScene(hook).hazard : '' }, (c.identity.name || 'You').split(' ')[0]);
+    if (!draft) { showToast('Fill in where, who or what is at stake first.'); return; }
+    opening.value = draft; fire(opening); opening.focus();
+  };
   [where, who, stakes].forEach((i, k) => i.setAttribute('data-bot', ['scene-where', 'scene-who', 'scene-stakes'][k]));
+  opening.setAttribute('data-bot', 'scene-opening');
   hazardLine.setAttribute('data-bot', 'scene-hazard');
   const begin = (check) => () => {
+    if (check && !opening.value.trim()) { showToast(S.needOpening); opening.focus(); return; }
+    // Drop the keyboard before the card goes away (an iPhone kept its keyboard bar up otherwise).
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const s = hook ? hookToScene(hook) : null;
     const threadId = hook && stakes.value.trim() === s.stakes ? seedFromHook(hook) : null;
     beginScene({ where: where.value.trim(), who: who.value.trim(), stakes: stakes.value.trim(), hazard: hook ? s.hazard : '', threadId });
+    if (opening.value.trim()) appendFeed({ kind: 'frame', text: opening.value.trim() });
     if (check) sceneCheckLine();
     rerender();
   };
+  const step = (k, title) => el('p', { class: 'scene-step' }, el('span', { class: 'scene-step-n num' }, String(k)), title);
   return el('section', { class: 'card scene-new', 'data-bot': 'scene-new', 'data-bot-n': n, 'data-bot-chaos': Settings.journal() ? getJournal().chaos : '' },
     sceneBand('play'),
     el('p', { class: 'eyebrow' }, `Scene ${n}`),
     el('h2', { class: 'scene-title' }, 'Set the scene'),
+    step(1, 'The keywords'),
     el('div', { class: 'cta-row' }, el('button', { class: 'chip on', 'data-bot': 'scene-hook', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
-    withSpark(where, 'where', {}, 'Roll a place'), withSpark(who, 'who', {}, 'Roll who is here'), withSpark(stakes, 'stakes', {}, 'Roll what is at stake'),
+    lab('Where are you?'), withSpark(where, 'where', {}, 'Roll a place'),
+    lab('Who is here?'), withSpark(who, 'who', {}, 'Roll who is here'),
+    lab('What is at stake?'), withSpark(stakes, 'stakes', {}, 'Roll what is at stake'),
     hazardLine,
     el('p', { class: 'small muted spark-note' }, 'Die: a Story Hook entry from the book; tap again for homebrew Meaning Table words.'),
+    step(2, S.opening),
+    el('p', { class: 'small muted' }, S.pattern),
+    el('div', { class: 'cta-row' }, el('button', { class: 'chip', 'data-bot': 'scene-join', onclick: join }, icon('pencil', { size: 14 }), S.join)),
+    opening,
+    step(3, Settings.journal() ? 'Begin — or check first' : 'Begin'),
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn', 'data-bot': 'scene-begin', onclick: begin(false) }, icon('flag', { size: 18 }), ' Begin scene'),
-      Settings.journal() ? el('button', { class: 'btn secondary', 'data-bot': 'scene-begin-check', onclick: begin(true) }, 'Begin + scene check') : null),
-    Settings.journal() ? el('p', { class: 'small muted' }, `Scene check rolls a d10 against Chaos ${getJournal().chaos} — homebrew solo tool.`) : null);
+      Settings.journal() ? el('button', { class: 'btn secondary', 'data-bot': 'scene-begin-check', onclick: begin(true) }, 'Check: as I expect?') : null),
+    Settings.journal() ? el('p', { class: 'small muted' }, `${S.checkNote} (Chaos ${getJournal().chaos})`) : null);
 }
 
 function sceneCheckLine() {
@@ -335,13 +383,14 @@ function choices(c, rerender) {
   const go = (id) => () => { location.hash = `#/${id}`; };
   return el('nav', { class: 'choice-dock', 'aria-label': 'What do you do?' },
     el('p', { class: 'choice-q' }, 'What do you do?'),
+    el('p', { class: 'small muted choice-hint' }, HELP.chooseSkill),
     el('div', { class: 'verbs' }, ...DATA.skills.map(verb)),
     el('div', { class: 'choice-more' },
       chip('pencil', 'Write', () => noteSheet(c, rerender)),
       Settings.journal() ? chip('oracle', 'Ask', () => askSheet(rerender)) : null,
       Settings.oracle() ? chip('star', 'Spark', () => { openOracle(); }) : null,
       chip('hourglass', 'Long effort', go('tasks')),
-      chip('swords', 'Fight', go('conflict')),
+      chip('swords', 'Conflict', go('conflict')),   // the Fight tile is one roll; this is a turn-by-turn conflict
       chip('flag', 'End', () => endSheet(rerender))));
 }
 

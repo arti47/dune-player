@@ -11,10 +11,10 @@ export const HELP = {
   // ---------- first run ----------
   firstRun: {
     steps: [
-      'Set the scene: where you are, who is here, what is at stake.',
+      'Set the scene: where you are, who is here, what is at stake — then write the opening you expect.',
       'Pick what you do: Fight, Persuade, Endure, Move or Figure out. Say what you try, pick why it matters, and how hard it is.',
       'The app rolls and writes the result into the story. Add a line in your own words.',
-      'Write, Ask the oracle (solo), start a Long effort or a Fight whenever the story needs it.',
+      'Write, Ask the oracle (solo), start a Long effort or a Conflict whenever the story needs it.',
       'End the scene to close the chapter. "Story so far" reads every chapter back.',
     ],
     example: 'Scene: the palace at night, Gurney waits, the Duke’s message at stake → Move: “slip past the guards” → Truth → Challenging → Roll → “Paul tried to slip past the guards — success.”',
@@ -22,6 +22,16 @@ export const HELP = {
 
   // Scene screen choice verbs (2026-10-13): one plain verb per skill (UI wording, not rules).
   verbs: { battle: 'Fight', communicate: 'Persuade', discipline: 'Endure', move: 'Move', understand: 'Figure out' },
+  // Under "What do you do?" (play-session finding 2026-12-23: "How do I know which skill to use").
+  chooseSkill: 'Decide what you do first, then pick how you do it: talk → Persuade · sneak or climb → Move · strike → Fight · hold firm → Endure · search or work it out → Figure out. A higher number succeeds more often.',
+  // Set the scene (2026-12-23): keywords → opening → check.
+  scene: {
+    opening: 'Opening — what do you expect to happen?',
+    pattern: 'Join the keywords: where you are → who is there → what you want → what is in the way.',
+    join: 'Join them for me',
+    checkNote: 'The check rolls a d10 against Chaos to see whether the scene goes as your opening expects — homebrew solo tool.',
+    needOpening: 'Write your opening first — the check tests the scene you expect.',
+  },
 
   // ---------- Home (overhaul 2026-10-01) — first-run copy ----------
   home: {

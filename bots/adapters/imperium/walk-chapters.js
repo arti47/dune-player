@@ -367,13 +367,16 @@ async function scene(ctx, me) {
   await ctx.act(me, "frames a scene from a Story Hook", async () => {
     await become(ctx, me, "Corin Asheval");
     await F.toPlay(ctx, me);
-    await snap(ctx, "No scene yet", "With no scene open, Play asks three questions: **where are you, who is here, and what is at stake?** Type answers, roll the d20 beside a field for an idea, or start from the book's Story Hook table.");
+    await snap(ctx, "No scene yet", "With no scene open, Play sets the scene in three steps. First the keywords: **where are you, who is here, and what is at stake?** Type answers, roll the d20 beside a field for an idea, or start from the book's Story Hook table.");
     await ctx.screen.tap("scene-hook");
     await P(ctx).waitForTimeout(250);
     await snap(ctx, "From a Story Hook", "**Start from a Story Hook** fills all three from the d20 table and shows the Hazard. Beginning the scene also records the hook's plot as an open thread and its character and place in your notes.");
+    await ctx.screen.tap("scene-join");
+    await P(ctx).waitForTimeout(200);
+    await snap(ctx, "The opening", "Step 2: **Join them for me** writes the keywords into an opening (where you are → who is there → what you want → what is in the way). Edit it into your own words; it becomes the first line of the story.");
     await ctx.screen.tap("scene-begin-check");
     await P(ctx).waitForTimeout(300);
-    await snap(ctx, "The scene is open", "**Begin + scene check** (a homebrew solo tool) rolls a d10 against the Chaos Factor: the scene may go as framed, be *altered*, or be *interrupted* by a random event. Above the story: the scene header, the threads at stake, and who is here.");
+    await snap(ctx, "The scene is open", "**Check: as I expect?** (a homebrew solo tool) rolls a d10 against the Chaos Factor: the scene may go as framed, be *altered*, or be *interrupted* by a random event. Above the story: the scene header, the threads at stake, and who is here.");
   });
   await ctx.act(me, "asks the oracle and writes", async () => {
     await ctx.screen.tap("choice", { where: { choice: "ask" } });
