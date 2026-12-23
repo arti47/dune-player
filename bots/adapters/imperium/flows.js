@@ -112,6 +112,13 @@ async function beginScene(ctx, bot, { solo }) {
   }
   if (!(await ctx.need(bot, begin, null, "Begin the scene:"))) return false;
   if (!(await ctx.screen.waitFor("scene", null, 1500))) { await ctx.find("stall", "Begin scene did not open the scene", "", bot); return false; }
+  // Altered check: pick a twist (or write one) and add it to the story.
+  if (await ctx.screen.has("altered")) {
+    if (r.chance(0.7)) await ctx.need(bot, "altered-idea", null, "Pick a twist:");
+    else await ctx.screen.type("altered-text", "The riot has already started.");
+    await ctx.need(bot, "altered-add", null, "Add the twist:");
+    stat(ctx, "altered twists");
+  }
   const s = await ctx.screen.read("scene");
   story(ctx, "scene", `Scene ${s.n}: ${s.where}`, fields.map((f) => f && f.value).filter(Boolean).slice(1).join(" · "));
   stat(ctx, "scenes begun");
@@ -314,18 +321,16 @@ async function endScene(ctx, bot, { solo }) {
   const chaosBefore = solo ? num(sc.chaos) : null;
   if (!(await ctx.need(bot, "choice", { where: { choice: "end" } }, "End the scene:"))) return;
   if (!(await ctx.need(bot, "end-option", { where: { option: "end-scene" } }, "End the scene:"))) return;
+  if (!(await ctx.screen.waitFor("end-sheet", null, 1000))) return ctx.find("stall", "End scene showed no End sheet", "", bot);
   let inControl = null;
   if (solo) {
-    if (!(await ctx.screen.waitFor("in-control", null, 1000))) return ctx.find("stall", "Solo End scene did not ask whether you were in control", "", bot);
+    if (!(await ctx.screen.has("in-control"))) return ctx.find("stall", "Solo End scene did not ask whether you were in control", "", bot);
     inControl = ctx.rng.chance(0.5);
     await ctx.need(bot, "in-control", { where: { value: inControl ? "yes" : "no" } }, "In control?");
   }
-  if (await ctx.screen.waitFor("thread-mark", null, 500)) {
-    const marks = await ctx.screen.all("thread-mark", { mark: "none" });
-    for (const m of marks) if (ctx.rng.chance(0.3)) await ctx.screen.tap("thread-mark", { where: { thread: m.thread, mark: ctx.rng.pick(["moved", "resolved"]) } });
-    await ctx.need(bot, "review-go", null, "Thread review:");
-  }
-  if (!(await ctx.need(bot, "confirm-ok", null, "Confirm End scene:"))) return;
+  const marks = await ctx.screen.all("thread-mark", { mark: "none" });
+  for (const m of marks) if (ctx.rng.chance(0.3)) await ctx.screen.tap("thread-mark", { where: { thread: m.thread, mark: ctx.rng.pick(["moved", "resolved"]) } });
+  if (!(await ctx.need(bot, "end-go", null, "End the scene:"))) return;
   if (!(await ctx.screen.waitFor("lifecycle-summary", null, 1500))) return ctx.find("stall", "End scene showed no summary", "", bot);
   await ctx.need(bot, "lifecycle-done", null, "Close the summary:");
   await wait(ctx, 200);
@@ -477,7 +482,9 @@ async function endAdventure(ctx, bot) {
   if (!(await toPlay(ctx, bot))) return false;
   if (!(await ctx.need(bot, "choice", { where: { choice: "end" } }, "End or begin:"))) return false;
   if (!(await ctx.need(bot, "end-option", { where: { option: "end-adventure" } }, "End the adventure:"))) return false;
-  if (!(await ctx.need(bot, "confirm-ok", null, "Confirm End adventure:"))) return false;
+  if (!(await ctx.screen.waitFor("end-sheet", null, 1000))) { await ctx.find("stall", "End adventure showed no End sheet", "", bot); return false; }
+  if (await ctx.screen.has("in-control")) await ctx.need(bot, "in-control", { where: { value: ctx.rng.chance(0.5) ? "yes" : "no" } }, "In control?");
+  if (!(await ctx.need(bot, "end-go", null, "End the adventure:"))) return false;
   if (!(await ctx.screen.waitFor("lifecycle-summary", null, 1500))) { await ctx.find("stall", "End adventure showed no summary", "", bot); return false; }
   await ctx.need(bot, "lifecycle-done", null, "Close the summary:");
   await wait(ctx, 150);

@@ -1676,7 +1676,7 @@ console.log('— Journal (solo-play log; store + gating) —');
     /hookCard\(\)/.test(js2) && /npcCard\(\)/.test(js2));
   check('S4: Home surfaces solo play and can enable it', (() => {
     const sc = readFileSync(join(root, 'src/screens.js'), 'utf8');
-    return /function enableSolo/.test(sc) && /enableSolo\]/.test(sc) &&
+    return /function soloOn/.test(sc) && /soloOn\(\); draw\(\)/.test(sc) &&
       /Settings\.set\('journal', true\)/.test(sc) && /Settings\.set\('oracle', true\)/.test(sc);
   })());
   check('S6: journal entries stamp the character who played the scene', (() => {
@@ -2003,7 +2003,7 @@ console.log('\n— Play/Prep split (2026-10-07) —');
   check('roll ritual: skill tiles → drives with statements + TN → Difficulty pips + focus', /export function openRollRitual\(/.test(R('src/ritual.js')) && /DATA\.skills\.map/.test(R('src/ritual.js')) && /sk \+ c\.drives\[id\]/.test(R('src/ritual.js')) && /DATA\.difficulty\.map/.test(R('src/ritual.js')));
   check('ritual hands off to the one engine (autoRoll / More options), FAB uses it', /autoRoll: auto/.test(R('src/ritual.js')) && /if \(preset\.autoRoll\) doRoll\(\)/.test(rl) && /openRollRitual\(cur, rerender\)/.test(hb));
   check('roll dialog accepts a skill preset, validated against DATA.skills', /openRollDialog\(character, onDone = null, preset = \{\}\)/.test(rl) && /SKILLS\.some\(\(s\) => s\.id === preset\.skill\)/.test(rl));
-  check('End sheet: End scene (closes the chapter) + End adventure + New session', /runLifecycle\('scene', rerender, \{/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /endCurrentScene\(\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /runLifecycle\('adventure', rerender\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /kind: 'session'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')));
+  check('End sheet: End scene (closes the chapter) + End adventure + New session', /runLifecycle\(kind, rerender, \{/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /endCurrentScene\(\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /endSheetFor\('adventure', rerender\)/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')) && /kind: 'session'/.test(readFileSync(join(root, 'src/feed.js'), 'utf8')));
   check('Prep page: character, wizard, iconic, random, House, Settings', /export function renderPrep\(/.test(hb) && ['startCharacterWizard', 'openPregenPicker', 'startRandomCharacter', 'startHouseWizard', "go('settings')"].every((t) => hb.includes(t)));
 }
 
@@ -2158,7 +2158,7 @@ console.log('\n— Scene links: hooks, threads, cast, fights (2026-10-13) —');
   check('Undo restores the threads and removes the lines', st.getJournal().threads.find((t) => t.id === tid).status === 'open' && !st.getFeed().some((e) => /Thread resolved|New thread/.test(e.text)));
   const fd = readFileSync(join(root, 'src/feed.js'), 'utf8');
   check('scene wiring: hook start, cast + thread chips, review at End, drawer actions',
-    /Start from a Story Hook/.test(fd) && /castChips\(scene, c, rerender\)/.test(fd) && /threadChips\(scene, rerender\)/.test(fd) && /reviewThreads\(\)/.test(fd) && /Add as thread & people/.test(fd) && /'Add to scene'/.test(fd));
+    /Start from a Story Hook/.test(fd) && /castChips\(scene, c, rerender\)/.test(fd) && /threadChips\(scene, rerender\)/.test(fd) && /threadReviewBlock\(\)/.test(fd) && /Add as thread & people/.test(fd) && /'Add to scene'/.test(fd));
   check('cast.js in the app shell', readFileSync(join(root, 'service-worker.js'), 'utf8').includes('./src/cast.js'));
 }
 
@@ -2174,9 +2174,9 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   Settings.set('localOnly', false);
   check('the toggle sits in Campaign & party only when cloud sync is configured', /cloudConfigured\(\) \? localOnlyRow\(\) : null/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')));
   const tags = { 'src/roller.js': ["bot: 'roll-result'", "'data-bot': 'roll-apply'"], 'src/ritual.js': ["'ritual-drive'", "'ritual-diff'", "'ritual-go'"],
-    'src/feed.js': ["'data-bot': 'verb'", "'data-bot': 'scene-begin'", "'data-bot': 'story-line'", "'data-bot': 'in-control'", "'data-bot': 'active-character'"],
+    'src/feed.js': ["'data-bot': 'verb'", "'data-bot': 'scene-begin'", "'data-bot': 'end-go'", "'data-bot': 'altered-idea'", "'data-bot': 'story-line'", "'data-bot': 'in-control'", "'data-bot': 'active-character'"],
     'src/sheet.js': ["'data-bot': 'pool'", "'data-bot': 'char-switch'", "'data-bot': 'roster'"], 'src/combat.js': ["'data-bot': 'task'", "'data-bot': 'lifecycle-summary'"],
-    'src/ui.js': ["'confirm-ok'", "'prompt-input'"], 'src/router.js': ["'data-bot': 'nav'"], 'src/cast.js': ["'thread-mark'", "'review-go'", "'data-bot': 'cast'", "'cast-add'", "'npc-pick'", "'fight-type'"],
+    'src/ui.js': ["'confirm-ok'", "'prompt-input'"], 'src/router.js': ["'data-bot': 'nav'"], 'src/cast.js': ["'thread-mark'", "'data-bot': 'cast'", "'cast-add'", "'npc-pick'", "'fight-type'"],
     'src/roller.js': ["'roll-buy'", "'roll-buy-with'", "'roll-auto1'", "'roll-die'", "'roll-reroll'", "botEarn"], 'src/gm.js': ["'npc-entry'"] };
   tags['src/combat.js'].push("'data-bot': 'fighter'", "'fighter-attack'", "'fighter-turn'", "'atk-def'", "'atk-atk'", "'atk-resolve'", "'atk-apply'", "'conflict-next'", "'conflict-end'", "'data-bot': 'pain'");
   tags['src/sheet.js'].push("'sheet-tab'", "'data-bot': 'adv'", "'adv-earn'", "'adv-buy'", "'adv-cost'", "'data-bot': 'talent'");
@@ -2336,7 +2336,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Opening: hint pattern + "Join them for me", saved as the first story line',
     /HELP\.scene|S\.pattern/.test(F) && HELP.scene.join === 'Join them for me' && /appendFeed\(\{ kind: 'frame', text: opening\.value\.trim\(\) \}\)/.test(F));
   check('The scene check runs only after an opening is written, and after it in the story',
-    /if \(check && !opening\.value\.trim\(\)\)/.test(F) && F.indexOf("kind: 'frame', text: opening") < F.indexOf('if (check) sceneCheckLine()') && /'Check: as I expect\?'/.test(F));
+    /if \(check && !opening\.value\.trim\(\)\)/.test(F) && F.indexOf("kind: 'frame', text: opening") < F.indexOf('if (check) sceneCheckLine()') && /'scene-begin-check', onclick: begin\(true\)/.test(F));
   check('Beginning a scene drops the keyboard (iPhone keyboard bar stayed up)', /document\.activeElement\.blur\(\)/.test(F));
   check('"What do you do?" says how to pick a skill; the multi-turn chip is Conflict, not a second Fight',
     /HELP\.chooseSkill/.test(F) && /Persuade/.test(F.includes('HELP.verbs[id]') ? 'Persuade' : '') && /chip\('swords', 'Conflict'/.test(F) && !/chip\('swords', 'Fight'/.test(F));
@@ -2398,6 +2398,44 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Say what happened rolls an outcome idea from the roll result and the scene', /withSpark\(say, 'outcome'/.test(F) && /passed, momentum: r\.momentumDelta/.test(F) && /'Stuck\? Roll an idea for what happened'/.test(F));
   const step = sp.sparkStep('outcome', '', null, { ...ctx, passed: true, momentum: 0 });
   check('Idea die fills the box and returns the question to show', typeof step.fill === 'string' && typeof step.note === 'string' && step.note.endsWith('?'));
+}
+
+{
+  console.log('\nPlay-session fixes, round 4');
+  const fd = await import(join(root, 'src/feed.js'));
+  const { ORACLE } = await import(join(root, 'data-oracle.js'));
+  const { HELP } = await import(join(root, 'data-help.js'));
+  const R = (f) => readFileSync(join(root, f), 'utf8');
+  const F = R('src/feed.js'), RT = R('src/ritual.js'), CB = R('src/combat.js'), SC = R('src/screens.js'), SP = R('src/spark.js');
+  check('Join them for me: a list or plural takes "are" ("Heretic preachers, the smugglers, pilgrims are here.")',
+    fd.openingDraft({ who: 'Heretic preachers, the smugglers, pilgrims' }, 'Duncan') === 'Heretic preachers, the smugglers, pilgrims are here.'
+    && fd.openingDraft({ who: 'Gurney' }) === 'Gurney is here.' && fd.openingDraft({ who: 'two guards' }) === 'two guards are here.'
+    && fd.openingDraft({ who: 'Bashira (the head of a House Minor’s security)' }) === 'Bashira (the head of a House Minor’s security) is here.');
+  check('Set the scene has a fourth box, What is in the way?, with a book Hazard die, and Join uses it',
+    /growBox\('What is in the way\?'/.test(F) && /withSpark\(hazard, 'hazard'/.test(F) && /hazard: hazard\.value/.test(F) && /hazard: \{ roll: \(r\) => hook\('hazard', r\)/.test(SP)
+    && fd.openingDraft({ where: 'Warehouse', hazard: 'The Smugglers' }, 'Duncan') === 'Duncan arrives at the Warehouse. In the way: the Smugglers.');
+  check('Solo: one Begin scene that rolls the check, and a quiet "Begin without a check"',
+    /'scene-begin-check', onclick: begin\(true\) \}, icon\('flag'/.test(F) && /'link-btn small', 'data-bot': 'scene-begin', onclick: begin\(false\) \}, S\.skipCheck/.test(F) && !/Check: as I expect\?/.test(F));
+  check('Altered: twist ideas from the scene (homebrew), no {…} left, and a box to write the change',
+    ORACLE.altered.ideas.length >= 8 && /homebrew/.test(ORACLE.altered.note)
+    && [...Array(30)].every(() => fd.alteredIdeas({ name: 'Duncan', where: 'pilgrim stop', who: 'Heretic preachers' }).every((t) => !/[{}]/.test(t) && /^[A-Z]/.test(t)))
+    && fd.alteredIdeas({}, 3).length === 3 && /it\.outcome === 'altered' \? alteredBox/.test(F) && /kind: 'check', outcome/.test(F));
+  check('Loop card after a check: Altered says write what is different; Interrupted says read the event',
+    /Altered/.test(fd.loopStep([{ kind: 'check', outcome: 'altered' }], 'Duncan').text) && /event/.test(fd.loopStep([{ kind: 'check', outcome: 'interrupted' }], 'Duncan').text)
+    && !/if you haven/.test(fd.loopStep([{ kind: 'check', outcome: 'expected' }], 'Duncan').text));
+  check('Drive step asks "Why is Duncan doing this?" and says the drive must fit the reason, not the biggest number',
+    /HELP\.scene\.driveQ/.test(RT) && /\{name\}/.test(HELP.scene.driveQ) && /not the biggest number/.test(HELP.scene.driveHint) && !/Pick the drive that fits your motive/.test(RT));
+  check('Roll steps join the plain verb and the book skill ("Figure out (Understand) 5") and say who picks the Difficulty',
+    /\$\{v\} \(\$\{name\}\)/.test(RT) && /HELP\.scene\.soloDifficulty : HELP\.scene\.gmDifficulty/.test(RT) && /You are the GM here/.test(HELP.scene.soloDifficulty));
+  check('End scene is one sheet (in control + threads + what the rules do) → summary; no extra confirm',
+    /function endSheetFor\(kind, rerender\)/.test(F) && /confirmed: true/.test(F) && /if \(!hooks\.confirmed && !await confirmModal/.test(CB) && !/askInControl/.test(F) && /LIFECYCLE_RULES\.scene/.test(F));
+  check('End adventure closes the open scene too, under one summary and one Undo',
+    /withScene: kind === 'adventure' && closesScene/.test(F) && /hooks\.withScene \? \[endScene\(\)\]/.test(CB) && /\[\.\.\.parts\]\.reverse\(\)\.forEach/.test(CB));
+  check('House nudge shows during the first scene only', /n\.id === 'house' && getStory\(\)\.scenes\.some\(\(sc\) => sc\.ended\)/.test(F));
+  check('Welcome "Playing solo?" switches solo on and stays to pick a hero; known names Yueh / Rabban / Fenring',
+    /soloOn\(\); draw\(\)/.test(SC) && !/#\/journal';\n\s*window\.dispatchEvent/.test(SC.slice(SC.indexOf('function welcome'), SC.indexOf('// ---------- Rules library')))
+    && /'Dr\. Wellington Yueh': 'Yueh'/.test(SC) && /'Glossu Rabban \(the Beast\)': 'Rabban'/.test(SC) && /'Count Hasimir Fenring': 'Fenring'/.test(SC));
+  check('Re-roll hint says 1 Determination re-rolls all the selected dice', /1 Determination re-rolls them all/.test(R('src/roller.js')) && !/1 Determination each/.test(R('src/roller.js')));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

@@ -189,30 +189,24 @@ function castSheet(scene, m, me, rerender) {
 // ----- End scene: did any thread move? -----
 /** Resolves to { marks: {threadId: 'moved'|'resolved'}, newTitle } or null (cancel). Skipped
  *  (resolves {}) when there are no open threads. */
-export function reviewThreads() {
+/** The thread review as a block for the End sheet: each open thread No change / Moved / Resolved,
+ *  plus an optional new thread. `value()` → { marks, newTitle }. */
+export function threadReviewBlock() {
   const open = getJournal().threads.filter((t) => t.status !== 'resolved');
-  if (!open.length) return Promise.resolve({ marks: {}, newTitle: '' });
-  return new Promise((resolve) => {
-    let done = false;
-    const marks = {};
-    const row = (t) => {
-      const opts = [['', 'No change'], ['moved', 'Moved'], ['resolved', 'Resolved']];
-      const btns = opts.map(([v, label]) => el('button', { class: 'chip' + (v === '' ? ' on' : ''), 'aria-pressed': v === '' ? 'true' : 'false', 'data-bot': 'thread-mark', 'data-bot-thread': t.id, 'data-bot-mark': v || 'none', onclick: () => {
-        if (v) marks[t.id] = v; else delete marks[t.id];
-        btns.forEach((b, i) => { const on = opts[i][0] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      } }, label));
-      return el('li', { class: 'thread-review' }, el('span', {}, t.title), el('div', { class: 'cta-row' }, ...btns));
-    };
-    const fresh = el('input', { type: 'text', placeholder: 'A new thread this scene raised (optional)', 'aria-label': 'New thread' });
-    const finish = (v) => () => { done = true; close(); resolve(v ? { marks, newTitle: fresh.value.trim() } : null); };
-    const close = modal([el('h2', {}, 'Did any thread move?'),
-      el('ul', { class: 'thread-review-list' }, ...open.map(row)),
-      withSpark(fresh, 'thread', {}, 'Roll a Story Hook plot'),
-      el('div', { class: 'modal-actions' },
-        el('button', { class: 'btn secondary', onclick: finish(false) }, 'Cancel'),
-        el('button', { class: 'btn', 'data-bot': 'review-go', onclick: finish(true) }, 'Continue'))],
-    { sheet: true, onClose: () => { if (!done) resolve(null); } });
-  });
+  const marks = {};
+  const row = (t) => {
+    const opts = [['', 'No change'], ['moved', 'Moved'], ['resolved', 'Resolved']];
+    const btns = opts.map(([v, label]) => el('button', { class: 'chip' + (v === '' ? ' on' : ''), 'aria-pressed': v === '' ? 'true' : 'false', 'data-bot': 'thread-mark', 'data-bot-thread': t.id, 'data-bot-mark': v || 'none', onclick: () => {
+      if (v) marks[t.id] = v; else delete marks[t.id];
+      btns.forEach((b, i) => { const on = opts[i][0] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    } }, label));
+    return el('li', { class: 'thread-review' }, el('span', {}, t.title), el('div', { class: 'cta-row' }, ...btns));
+  };
+  const fresh = el('input', { type: 'text', placeholder: 'New thread (optional)', 'aria-label': 'New thread', 'data-bot': 'thread-new' });
+  const node = el('div', { class: 'thread-review-block' },
+    open.length ? el('ul', { class: 'thread-review-list' }, ...open.map(row)) : null,
+    withSpark(fresh, 'thread', {}, 'Roll a Story Hook plot'));
+  return { node, value: () => ({ marks: { ...marks }, newTitle: fresh.value.trim() }) };
 }
 /** Apply a review: thread statuses + story lines. Returns an undo. */
 export function applyThreadReview(review) {

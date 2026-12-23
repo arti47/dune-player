@@ -629,7 +629,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
           el('span', {}, `Succeed at a cost: bare success for +${sac.addsComplications} complication`, cite('Skill test basics', close)), box);
       })() : null,
       anyReroll ? el('p', { class: 'small muted' }, canReRoll
-        ? `Tap dice to select, then re-roll (1 Determination each, ${detLeft} left${freeRerolls.length ? '; or a free talent re-roll' : ''}).`
+        ? `Tap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (${detLeft} left${freeRerolls.length ? '; or a free talent re-roll' : ''}).`
         : 'Tap one die to select, then use a free talent re-roll below.') : null,
       el('div', { class: 'modal-actions result-actions' },
         canReRoll ? el('button', { class: 'btn secondary', 'data-bot': 'roll-reroll', onclick: () => {

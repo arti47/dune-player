@@ -125,6 +125,11 @@ function showSummary(title, summary, undo, onChange) {
   ]);
 }
 
+/** What each end does, in one line (shown on the End sheet). */
+export const LIFECYCLE_RULES = {
+  scene: `The scene ends: Momentum −${DATA.momentumRules.sceneDecay}, temporary assets expire, and Resist Defeat resets for everyone.`,
+  adventure: 'The adventure ends: Determination resets to its start value, challenged statements recover, and each character may buy one advance.',
+};
 const LIFECYCLE_ACTIONS = {
   scene: ['End scene', () => endScene(),
     'End the scene? Momentum −1, temporary assets expire, and Resist Defeat resets for everyone.'],
@@ -136,8 +141,12 @@ const LIFECYCLE_ACTIONS = {
 // `hooks.before` runs once the rules have applied (the scene screen closes its scene there); `hooks.undo` runs with the Undo. Resolves true when the end was applied.
 export async function runLifecycle(kind, onChange, hooks = {}) {
   const [label, applyFn, confirmMsg] = LIFECYCLE_ACTIONS[kind];
-  if (!await confirmModal(confirmMsg, { okLabel: label })) return false;
-  const { summary, undo } = applyFn();
+  // `hooks.confirmed`: the caller already asked (the scene screen's End sheet). `hooks.withScene`: End
+  // adventure with a scene open closes the scene first, under the same summary and Undo.
+  if (!hooks.confirmed && !await confirmModal(confirmMsg, { okLabel: label })) return false;
+  const parts = [...(hooks.withScene ? [endScene()] : []), applyFn()];
+  const summary = parts.flatMap((p) => p.summary);
+  const undo = () => [...parts].reverse().forEach((p) => p.undo());
   // Story feed: the scene/adventure end posts a divider (inside the scene it closes); Undo takes it back out.
   if (hooks.first) hooks.first();   // lines that belong inside the closing scene (e.g. thread changes)
   const ev = appendFeed({ kind, text: label, summary });

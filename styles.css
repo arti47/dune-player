@@ -1777,3 +1777,13 @@ summary[data-bot=npc-entry] { min-height: 44px; display: flex; align-items: cent
 .rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #d62f2f; box-shadow: 0 0 0 3px rgba(214, 47, 47, .25); align-self: center; margin-right: var(--sp-1); flex: none; }
 .report-actions { flex-wrap: wrap; }
 #report-problem { width: 100%; }
+
+/* Scene check "Altered": twist ideas + a box (play session 2026-12-23). */
+.altered { margin-top: var(--sp-2); display: grid; gap: var(--sp-2); }
+.altered-ideas { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.altered-ideas .chip { white-space: normal; text-align: left; height: auto; min-height: 44px; }
+.scene-new .link-btn[data-bot=scene-begin] { min-height: 44px; }
+/* The End sheet: one sheet for a scene's or adventure's end. */
+.end-sheet h3 { margin: var(--sp-3) 0 var(--sp-1); }
+.end-sheet .end-rules { list-style: disc; padding-left: var(--sp-5); }
+.ritual-skill-line { margin: 0 0 var(--sp-2); }

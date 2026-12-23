@@ -43,7 +43,9 @@ export function renderHome(root, rerender = () => { root.replaceChildren(); rend
 let welcomeSlide = (() => { try { return Number(sessionStorage.getItem('imperium.welcomeSlide')) || 0; } catch { return 0; } })();
 function setWelcomeSlide(n) { welcomeSlide = n; try { sessionStorage.setItem('imperium.welcomeSlide', String(n)); } catch { /* private mode */ } }
 // A first name for the hero grid, skipping titles ("Duke Leto Atreides" → "Leto").
-const shortName = (n) => { const w = String(n).split(/\s+/); return w.find((x) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(x)) || w[0]; };
+// Some are known by their surname (play session: "Wellington", "Glossu", "Hasimir" were unfamiliar).
+const KNOWN_AS = { 'Dr. Wellington Yueh': 'Yueh', 'Glossu Rabban (the Beast)': 'Rabban', 'Count Hasimir Fenring': 'Fenring' };
+const shortName = (n) => { if (KNOWN_AS[n]) return KNOWN_AS[n]; const w = String(n).split(/\s+/); return w.find((x) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(x)) || w[0]; };
 // The 12-hero grid on the last welcome slide: one Tab stop, arrow keys move between heroes
 // (roving focus in a toolbar), Home/End jump to the ends. Tapping is unchanged.
 function heroGrid() {
@@ -71,10 +73,11 @@ function welcome() {
   const choice = (ico, title, text, onclick, primary) => el('button', { class: 'home-choice' + (primary ? ' primary' : ''), onclick },
     el('span', { class: 'home-choice-ico' }, icon(ico, { size: 30 })),
     el('span', { class: 'home-choice-text' }, el('strong', {}, title), el('span', { class: 'small' }, text)));
-  const links = [
+  const links = () => [
     ['Learn the dice', () => { location.hash = '#/tutorial'; }],
     ['How to play', () => { location.hash = '#/play'; }],
-    ['Playing solo?', enableSolo],
+    // Switch solo play on and stay here to pick a hero (it used to jump to the Journal mid-welcome).
+    [Settings.journal() ? 'Solo play is on ✓' : 'Playing solo?', () => { soloOn(); draw(); }],
     ['Create a House', startHouseWizard],
     ['Random character', startRandomCharacter],
   ];
@@ -101,21 +104,18 @@ function welcome() {
             'aria-label': `Slide ${k + 1}: ${slides[k].title}`, onclick: go(k) }))),
         last ? el('button', { class: 'chip', onclick: openPregenPicker }, 'All heroes')
           : el('button', { class: 'btn btn-sm', onclick: go(i + 1) }, i === 0 ? 'Start' : 'Next')),
-      last ? el('div', { class: 'home-links' }, ...links.map(([label, fn]) => el('button', { class: 'link-btn', onclick: fn }, label))) : null,
+      last ? el('div', { class: 'home-links' }, ...links().map(([label, fn]) => el('button', { class: 'link-btn', onclick: fn }, label))) : null,
     ].filter((n) => n != null));
   };
+  function soloOn() {
+    Settings.set('journal', true);
+    Settings.set('oracle', true);
+    showToast('Solo play is on: the scene check, Chaos and the yes/no oracle join your scenes. Now pick a hero.');
+  }
   draw();
   // Swipe between slides like the other sections.
   setSwipe({ prev: () => { if (welcomeSlide > 0) { setWelcomeSlide(welcomeSlide - 1); draw(); } }, next: () => { if (welcomeSlide < slides.length - 1) { setWelcomeSlide(welcomeSlide + 1); draw(); } } });
   return wrap;
-}
-
-function enableSolo() {
-  Settings.set('journal', true);
-  Settings.set('oracle', true);
-  showToast('Solo play enabled');
-  location.hash = '#/journal';
-  window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
 // ---------- Rules library (searchable; renders extracted 0a tables) ----------

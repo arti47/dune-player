@@ -52,6 +52,7 @@ export const SPARKS = {
   where: { roll: (r) => hook('location', r), more: (t, r) => `${t} — ${low(pick(words('descriptor'), r))}` },
   who: { roll: (r) => { const [n, ...role] = hook('character', r).split(', '); return role.length ? `${n} (${role.join(', ')})` : n; }, more: (t, r) => `${t} — ${low(pick(words('descriptor'), r))}` },
   stakes: { roll: (r) => plotGoal(r), more: (t, r) => `${t} — ${pick(words('lore'), r)}` },
+  hazard: { roll: (r) => hook('hazard', r), more: (t, r) => `${t} — ${low(pick(words('descriptor'), r))}` },
   action: { roll: (r) => `${low(pick(words('action'), r))} — ${low(pick(words('descriptor'), r))}` },
   story: { roll: (r) => `${pick(words('action'), r)}, ${low(pick(words('descriptor'), r))} — ${low(pick(words('event'), r))}` },
   outcome: { roll: (r, ctx = {}) => outcomeIdea(ctx, r) },   // tap again → another pair (no `more`)

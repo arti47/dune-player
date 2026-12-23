@@ -22,8 +22,8 @@ const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield'
 // Novice level: one plain line under each step's heading.
 const GUIDE = [
   'Pick the kind of thing you are attempting. The number is your skill.',
-  'Pick the reason it matters to you. Your target number is skill + drive: each die at or under it succeeds.',
-  'The GM says how many successes you need. A focus makes more dice count double.',
+  'Your target number is skill + drive: each die at or under it succeeds.',
+  'The Difficulty is how many successes you need. A focus makes more dice count double.',
 ];
 
 // `opts.skill` (the scene screen's verb buttons) starts on the drive step; `opts.verb` adds a
@@ -44,6 +44,10 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     el('h2', { id: 'ritual-title' }, title),
     Settings.level() === 'novice' ? el('p', { class: 'small muted ritual-guide' }, GUIDE[n]) : null);
   const back = () => el('button', { class: 'chip', onclick: () => { st.step--; draw(); } }, icon('undo', { size: 14 }), 'Back');
+  const first = (c.identity && c.identity.name ? c.identity.name : 'You').split(' ')[0];
+  const fill = (t) => t.replace(/\{name\}/g, first);
+  // The plain verb and the book's skill name together (play session: "Figure out" vs "Understand 5").
+  const skillLabel = (id) => { const name = DATA.skills.find((s) => s.id === id).name; const v = HELP.verbs[id]; return v && v !== name ? `${v} (${name})` : name; };
 
   function stepSkill() {
     return [head('What are you doing?', 0),
@@ -61,8 +65,10 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     const actionBox = opts.verb ? el('input', { type: 'text', class: 'ritual-action', 'data-bot': 'ritual-action', value: st.action,
       placeholder: `${opts.verb}… what exactly? (optional)`, 'aria-label': 'What do you try?' }) : null;
     if (actionBox) actionBox.addEventListener('input', () => { st.action = actionBox.value; });
-    return [head('Why does it matter?', 1),
+    return [head(fill(HELP.scene.driveQ), 1),
+      el('p', { class: 'ritual-skill-line small' }, el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
       actionBox ? withSpark(actionBox, 'action', {}, 'Roll homebrew words') : null,
+      el('p', { class: 'small muted', 'data-bot': 'drive-hint' }, fill(HELP.scene.driveHint)),
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {
         const s = c.driveStatements && c.driveStatements[id];
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
@@ -74,7 +80,6 @@ export function openRollRitual(c, onDone = null, opts = {}) {
             s && s.text ? el('span', { class: 'small' + (s.challenged ? ' struck' : '') }, `“${s.text}”`)
               : el('span', { class: 'small muted' }, tag)));
       })),
-      el('p', { class: 'small muted' }, 'Pick the drive that fits your motive.'),
       back()];
   }
 
@@ -92,6 +97,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         el('button', { class: 'ritual-pip' + (x.value === st.difficulty ? ' on' : ''), role: 'radio', 'data-bot': 'ritual-diff', 'data-bot-value': x.value,
           'aria-checked': x.value === st.difficulty ? 'true' : 'false', 'aria-label': `${x.value} ${x.name}`,
           onclick: () => { st.difficulty = x.value; draw(); } }, String(x.value)))),
+      el('p', { class: 'small muted', 'data-bot': 'diff-who' }, fill(Settings.journal() ? HELP.scene.soloDifficulty : HELP.scene.gmDifficulty)),
       el('p', { class: 'ritual-diff-name' }, el('strong', {}, d.name), el('span', { class: 'small muted' }, ` — ${d.example}`)),
       fs.length ? el('button', { class: 'ritual-focus' + (st.focus ? ' on' : ''), 'aria-pressed': st.focus ? 'true' : 'false', 'data-bot': 'ritual-focus', 'data-bot-on': st.focus ? 'yes' : 'no',
         onclick: () => { st.focus = !st.focus; draw(); } },
@@ -99,7 +105,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         el('span', {}, `Focus applies: ${fs.map((f) => f.name).join(' / ')}`),
         el('span', { class: 'small muted' }, `crits on ≤ ${sk}`)) : null,
       el('div', { class: 'ritual-sum' },
-        el('span', {}, `${DATA.skills.find((s) => s.id === st.skill).name} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
+        el('span', {}, `${skillLabel(st.skill)} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
         isNovice()
           ? el('strong', { class: 'num gloss' }, `Roll ${pool} dice — each ${tn} or under is a success · need ${st.difficulty}`)
           : el('strong', { class: 'num' }, `TN ${tn} · ${pool}d20 · need ${st.difficulty}`)),

@@ -338,6 +338,25 @@ export const ORACLE = {
     ],
   },
 
+  // "Altered" scene-check twists (homebrew, NOT from any rulebook — play session 2026-12-23: "Very
+  // obscure and I don't know how to continue"). One changed detail for the opening you wrote, built
+  // from the scene: {name} = first name, {where} = the place, {who} = the first person here.
+  altered: {
+    note: 'homebrew idea',
+    ideas: [
+      'It has already started: {name} arrives too late to stop the first part.',
+      'It happens sooner than {name} expected.',
+      'Someone unexpected is here as well.',
+      '{who} is not where {name} expected.',
+      'There are more of them than {name} expected.',
+      '{name} has been seen: someone already knows they are here.',
+      'Something has changed at {where} since {name} last heard of it.',
+      'What {name} came for has been moved.',
+      'An ally of {name} is here, but in trouble.',
+      'The weather turns: heat or a storm makes everything harder.',
+    ],
+  },
+
   // House-wizard sparks (homebrew, NOT from any rulebook). Original names only — no canon Houses or
   // worlds. Crest phrases use words banner.js draws as an emblem; colours use words it can paint.
   house: {

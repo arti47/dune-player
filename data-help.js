@@ -31,7 +31,9 @@ export const HELP = {
   loop: {
     steps: ['Decide', 'Roll or Write', 'Say what happened', 'Ask if unsure'],
     first: 'The scene is set. What does {name} do first? Risky → tap a skill below. Easy → tap Write.',
-    afterCheck: 'Write your opening if you haven’t, then decide what {name} does first. Risky → tap a skill. Easy → tap Write.',
+    afterCheck: 'The scene goes as your opening says. What does {name} do first? Risky → tap a skill. Easy → tap Write.',
+    altered: 'Altered: one detail of your opening is different. Tap an idea or write your own in the box above, then Add.',
+    interrupted: 'Interrupted: read the event above and write how it changes the scene (tap Write), then decide what {name} does.',
     sayWin: 'It worked. Say what happened: one sentence in the box under the roll, then Add.',
     sayLose: 'It didn’t work. Say how it went wrong: one sentence in the box under the roll, then Add.',
     complication: 'Then tap Name the complication.',
@@ -45,6 +47,14 @@ export const HELP = {
     join: 'Join them for me',
     checkNote: 'The check rolls a d10 against Chaos to see whether the scene goes as your opening expects — homebrew solo tool.',
     needOpening: 'Write your opening first — the check tests the scene you expect.',
+    soloBegin: 'Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool)',
+    skipCheck: 'Begin without a check',
+    altered: 'What is different? Tap an idea, or write your own.',
+    // Drive step of the roll (play session: "Why always Duty?") — the book: the drive must fit the reason.
+    driveQ: 'Why is {name} doing this?',
+    driveHint: 'Pick the reason that is true, not the biggest number. The drive’s statement should fit what {name} is doing.',
+    soloDifficulty: 'You are the GM here: pick how hard this is for {name}.',
+    gmDifficulty: 'Your GM sets this.',
   },
 
   // ---------- Home (overhaul 2026-10-01) — first-run copy ----------

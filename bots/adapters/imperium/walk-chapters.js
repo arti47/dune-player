@@ -367,16 +367,16 @@ async function scene(ctx, me) {
   await ctx.act(me, "frames a scene from a Story Hook", async () => {
     await become(ctx, me, "Corin Asheval");
     await F.toPlay(ctx, me);
-    await snap(ctx, "No scene yet", "With no scene open, Play sets the scene in three steps. First the keywords: **where are you, who is here, and what is at stake?** Type answers, roll the d20 beside a field for an idea, or start from the book's Story Hook table.");
+    await snap(ctx, "No scene yet", "With no scene open, Play sets the scene in three steps. First the keywords: **where are you, who is here, what is at stake, and what is in the way?** Type answers, roll the d20 beside a field for an idea, or start from the book's Story Hook table.");
     await ctx.screen.tap("scene-hook");
     await P(ctx).waitForTimeout(250);
-    await snap(ctx, "From a Story Hook", "**Start from a Story Hook** fills all three from the d20 table and shows the Hazard. Beginning the scene also records the hook's plot as an open thread and its character and place in your notes.");
+    await snap(ctx, "From a Story Hook", "**Start from a Story Hook** fills all four from the d20 table; the Hazard goes in *in the way*. Beginning the scene also records the hook's plot as an open thread and its character and place in your notes.");
     await ctx.screen.tap("scene-join");
     await P(ctx).waitForTimeout(200);
     await snap(ctx, "The opening", "Step 2: **Join them for me** writes the keywords into an opening (where you are → who is there → what you want → what is in the way). Edit it into your own words; it becomes the first line of the story.");
     await ctx.screen.tap("scene-begin-check");
     await P(ctx).waitForTimeout(300);
-    await snap(ctx, "The scene is open", "**Check: as I expect?** (a homebrew solo tool) rolls a d10 against the Chaos Factor: the scene may go as framed, be *altered*, or be *interrupted* by a random event. Above the story: the scene header, the threads at stake, and who is here.");
+    await snap(ctx, "The scene is open", "Solo, **Begin scene** first rolls the scene check (a homebrew solo tool): it rolls a d10 against the Chaos Factor: the scene may go as framed, be *altered*, or be *interrupted* by a random event. Above the story: the scene header, the threads at stake, and who is here.");
   });
   await ctx.act(me, "asks the oracle and writes", async () => {
     await ctx.screen.tap("choice", { where: { choice: "ask" } });
@@ -826,15 +826,11 @@ async function sceneEnd(ctx, me) {
     await snap(ctx, "End", "**End** offers: end the scene, end the adventure, or start a new session.");
     await ctx.screen.tap("end-option", { where: { option: "end-scene" } });
     await ctx.screen.waitFor("in-control", null, 1000);
-    await snap(ctx, "Were you in control?", "Solo (homebrew): were things going your way? In control lowers the Chaos Factor by 1, not in control raises it — more chaos, more surprises next scene.");
     await ctx.screen.tap("in-control", { where: { value: "no" } });
-    if (await ctx.screen.waitFor("thread-mark", null, 800)) {
-      const marks = await ctx.screen.all("thread-mark", { mark: "resolved" });
-      if (marks[0]) await ctx.screen.tap("thread-mark", { where: { thread: marks[0].thread, mark: "moved" } });
-      await snap(ctx, "Did any thread move?", "Each open thread gets a quick review — no change, moved, or resolved — and the answers go into the story.");
-      await ctx.screen.tap("review-go");
-    }
-    await click(ctx, bot(ctx, "confirm-ok"), "confirm End scene");
+    const marks = await ctx.screen.all("thread-mark", { mark: "resolved" });
+    if (marks[0]) await ctx.screen.tap("thread-mark", { where: { thread: marks[0].thread, mark: "moved" } });
+    await snap(ctx, "End the scene", "One sheet. Solo (homebrew): were you **in control**? In control lowers the Chaos Factor by 1, not in control raises it. Each open **thread** gets a quick review — no change, moved, or resolved — and the answers go into the story. Below, what the rules do at the end of a scene.");
+    await ctx.screen.tap("end-go");
     await ctx.screen.waitFor("lifecycle-summary", null, 1500);
     await snap(ctx, "What changed", "The summary lists everything the scene's end changed, with one **Undo**: Momentum −1, temporary assets gone, Resist Defeat available again, and the Chaos Factor moved.", { rules: ["momentum-scene-decay", "scene-temp-assets", "scene-resist-reset"] });
     await ctx.screen.tap("lifecycle-done");
@@ -858,7 +854,9 @@ async function adventureEnd(ctx, me) {
     if (!(await ctx.screen.has("scene"))) { await ctx.screen.tap("scene-hook"); await ctx.screen.tap("scene-begin"); await P(ctx).waitForTimeout(200); }
     await ctx.screen.tap("choice", { where: { choice: "end" } });
     await ctx.screen.tap("end-option", { where: { option: "end-adventure" } });
-    await click(ctx, bot(ctx, "confirm-ok"), "confirm End adventure");
+    await ctx.screen.waitFor("end-sheet", null, 1000);
+    if (await ctx.screen.has("in-control")) await ctx.screen.tap("in-control", { where: { value: "yes" } });
+    await ctx.screen.tap("end-go");
     await ctx.screen.waitFor("lifecycle-summary", null, 1500);
     await snap(ctx, "End adventure", "Determination goes back to **1** (more with certain talents), challenged statements recover, and the one-advance-per-adventure limit resets.", { rules: ["determination-start"] });
     await ctx.screen.tap("lifecycle-done");

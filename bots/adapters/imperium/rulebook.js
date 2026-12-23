@@ -150,8 +150,7 @@ module.exports = {
         await u.tap("choice", { where: { choice: "end" } });
         await u.tap("end-option", { where: { option: "end-scene" } });
         if (await u.waitFor("in-control", null, 1000)) await u.tap("in-control", { where: { value: "yes" } });
-        if (await u.waitFor("thread-mark", null, 500)) await u.tap("review-go");
-        await u.tap("confirm-ok");
+        await u.tap("end-go");
         await u.waitFor("lifecycle-summary", null, 2000);
         await u.tap("lifecycle-done");
         await toPlay(u);
