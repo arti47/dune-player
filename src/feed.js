@@ -402,8 +402,21 @@ function loopCard(lines, c) {
       el('li', { class: st.lit.includes(i + 1) ? 'on' : '', 'aria-current': st.lit.includes(i + 1) ? 'step' : null },
         el('span', { class: 'loop-n num' }, String(i + 1)), el('span', {}, t)))),
     el('p', { class: 'loop-text' }, st.text),
-    // How to pick a skill, only while you are deciding (kept out of the pinned panel so it stays short).
-    st.focus ? null : el('p', { class: 'small muted choice-hint' }, HELP.chooseSkill));
+    // How to pick a skill, only while you are deciding: folded away under "Which skill?", one row per skill.
+    st.focus ? null : skillGuide(c));
+}
+let skillGuideOpen = false;   // stays open across redraws while you play
+function skillGuide(c) {
+  const order = ['communicate', 'move', 'battle', 'discipline', 'understand'];
+  const d = el('details', { class: 'skill-guide', 'data-bot': 'skill-guide' },
+    el('summary', { class: 'small' }, 'Which skill?'),
+    el('p', { class: 'small muted' }, HELP.chooseSkill),
+    el('dl', { class: 'skill-guide-list small' }, ...order.flatMap((id) => [
+      el('dt', {}, HELP.skillActions[id]),
+      el('dd', {}, el('strong', {}, HELP.verbs[id]), ` ${c.skills[id]}`)])));
+  if (skillGuideOpen) d.open = true;
+  d.addEventListener('toggle', () => { skillGuideOpen = d.open; });
+  return d;
 }
 
 // ----- choices: what do you do? -----

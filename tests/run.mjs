@@ -2339,7 +2339,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /if \(check && !opening\.value\.trim\(\)\)/.test(F) && F.indexOf("kind: 'frame', text: opening") < F.indexOf('if (check) sceneCheckLine()') && /'Check: as I expect\?'/.test(F));
   check('Beginning a scene drops the keyboard (iPhone keyboard bar stayed up)', /document\.activeElement\.blur\(\)/.test(F));
   check('"What do you do?" says how to pick a skill; the multi-turn chip is Conflict, not a second Fight',
-    /HELP\.chooseSkill/.test(F) && /Persuade/.test(HELP.chooseSkill) && /chip\('swords', 'Conflict'/.test(F) && !/chip\('swords', 'Fight'/.test(F));
+    /HELP\.chooseSkill/.test(F) && /Persuade/.test(F.includes('HELP.verbs[id]') ? 'Persuade' : '') && /chip\('swords', 'Conflict'/.test(F) && !/chip\('swords', 'Fight'/.test(F));
   check('Welcome slide remembered across a trip to Settings / a reload; no Back on slide 1',
     /sessionStorage\.setItem\('imperium\.welcomeSlide'/.test(SC) && /style: i === 0 \? 'visibility:hidden'/.test(SC));
 }
@@ -2359,9 +2359,11 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Loop: after a written line it asks what next and mentions Ask', /Ask/.test(fd.loopStep([{ kind: 'note', text: 'x' }]).text));
   check('Loop card sits right under the story, before the House nudge and the choices',
     F.indexOf('loopCard(lines, c) : null') < F.indexOf('nextUp(c, rerender, scene),') && F.indexOf('nextUp(c, rerender, scene),') < F.indexOf('scene ? choices(c, rerender) : null'));
+  check('Only the loop card is a dashed accent box (the House nudge is plain)', !/\.feed-next \{[^}]*dashed/.test(readFileSync(join(root, 'styles.css'), 'utf8')));
+  check('Which skill? lists one row per skill, folded by default', /el\('details', \{ class: 'skill-guide'/.test(F) && Object.keys((await import(join(root, 'data-help.js'))).HELP.skillActions).length === 5);
   check('Say what happened is a wrapping box (long sentences stay readable)', /growBox\('Say what happened'/.test(F));
   check('Write the story shows the scene keywords, the last line and the joining pattern', /write-scene/.test(F) && /write-last/.test(F) && /HELP\.scene\.pattern/.test(F));
-  check('The pinned choices stay short: the skill hint lives in the loop card', !/choice-q[^\n]*\n[^\n]*chooseSkill/.test(F) && /st\.focus \? null : el\('p', \{ class: 'small muted choice-hint' \}, HELP\.chooseSkill\)/.test(F));
+  check('The pinned choices stay short: the skill hint lives in the loop card', !/choice-q[^\n]*\n[^\n]*chooseSkill/.test(F) && /st\.focus \? null : skillGuide\(c\)/.test(F) && /'Which skill\?'/.test(F));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

@@ -1530,7 +1530,7 @@ body:has(.feed-dock) .toast-region { bottom: calc(var(--nav-h) + 100px); }
 .feed-empty .scene-band { margin: 0 0 var(--sp-2); border-radius: 12px; border: 1px solid var(--border); }
 .feed-empty-title { font: 600 var(--fs-xl) var(--display); letter-spacing: .14em; text-transform: uppercase; margin: 0; }
 .feed-next { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-3);
-  border-radius: 12px; border: 1px dashed var(--accent); color: var(--text); }
+  border-radius: 12px; border: 1px solid var(--border); color: var(--text); }   /* solid and quiet: the dashed accent box is the loop card's */
 .feed-next > .icon { color: var(--accent); }
 .feed-next-text { flex: 1 1 160px; font-size: var(--fs-sm); }
 
@@ -1661,6 +1661,11 @@ body.simple .intro { display: none; }   /* text diet: explanatory lines step asi
 .loop-strip li.on { color: var(--text); font-weight: 600; }
 .loop-strip li.on .loop-n { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
 .loop-text { margin: 0; }
+.skill-guide { margin-top: var(--sp-2); }
+.skill-guide summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+.skill-guide-list { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 0; }
+.skill-guide-list dt { color: var(--muted); }
+.skill-guide-list dd { margin: 0; text-align: right; }
 .narrate .grow-box.suggest { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .write-scene { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-2); margin: 0 0 var(--sp-2); }
 .write-scene dt { color: var(--muted); }

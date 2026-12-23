@@ -23,7 +23,9 @@ export const HELP = {
   // Scene screen choice verbs (2026-10-13): one plain verb per skill (UI wording, not rules).
   verbs: { battle: 'Fight', communicate: 'Persuade', discipline: 'Endure', move: 'Move', understand: 'Figure out' },
   // Under "What do you do?" (play-session finding 2026-12-23: "How do I know which skill to use").
-  chooseSkill: 'Decide what you do first, then pick how you do it: talk → Persuade · sneak or climb → Move · strike → Fight · hold firm → Endure · search or work it out → Figure out. A higher number succeeds more often.',
+  chooseSkill: 'Decide what you do first, then pick the skill for how you do it. A higher number succeeds more often.',
+  // "Which skill?" list in the play loop card (owner: the one-line version was "very messy"), one row per skill.
+  skillActions: { communicate: 'talk, charm, bargain, threaten', move: 'sneak, climb, run, slip past', battle: 'strike, duel, outfight', discipline: 'hold firm, resist, keep going', understand: 'search, notice, work it out' },
   // The play loop (2026-12-23, owner: "I didn't know what was the next button to click"): a strip of the
   // four steps and one sentence saying what to do now. {name} = the character's first name.
   loop: {
