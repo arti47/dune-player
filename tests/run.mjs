@@ -2535,7 +2535,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   const RIT = r('src/ritual.js'), CB = r('src/combat.js'), SH = r('src/sheet.js'), HP = r('data-help.js');
   console.log('\nUnderstanding test, round 2 (2026-12-25)');
   check('Drive step: scene line, "Skill:" label, what the drive numbers mean, Back at the top, "no statement written"',
-    /data-bot': 'ritual-scene'/.test(RIT) && /'Skill: '/.test(RIT) && /driveNumbers/.test(RIT) && /driveNumbers: '.*or lower succeeds/.test(HP)
+    /data-bot': 'ritual-scene'/.test(RIT) && /'Skill: '/.test(RIT) && /driveNumbers/.test(RIT) && /driveNumbers: '.*or lower succeeds/.test(HP) && /\{dice\}/.test(HP)
     && /ritual-top' \}, back\(\)\), head\(fill\(HELP\.scene\.driveQ\)/.test(RIT) && /No statement written/.test(RIT));
   check('Pool chips show plain words in Simple mode, not only Novice', /const plain = isNovice\(\) \|\| Settings\.simple\(\);/.test(SH) && /plain && HELP\.plain\[d\.key\]/.test(SH));
   check('Defeat explains Quality, the knock-out points, lasting defeat, recovery and Clear defeat in words',
@@ -2562,7 +2562,8 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Zones line: moves from DATA, and attack reach left to the GM (no invented rule)', /zonesPerAction\} zone takes an action\. Whether an attack reaches another zone is the GM’s call/.test(CB));
   check('Drive step says how many drives there are, that a drive without a statement can still be picked, and what a focus does (from DATA)',
     /data-bot': 'drive-count'/.test(RIT) && /you can still pick it, but Determination can’t help this roll/.test(RIT) && /counts as \$\{DATA\.crit\.naturalOne\} successes/.test(RIT));
-  check('Comply/Challenge: playing alone you offer the Determination yourself; otherwise leave them alone', /playing alone, you offer it to yourself/.test(SH) && /leave these buttons alone/.test(SH));
+  check('"Drive" explained where it is used: the drive step and the beliefs section', /driveHint: 'Drives are the reasons \{name\} acts\./.test(r('data-help.js')) && /one belief for each top drive \(the reasons they act\)/.test(SH));
+  check('Comply/Challenge: playing alone you offer the Determination yourself; otherwise leave them alone', /or you, alone\) offers 1 Determination/.test(SH) && /Leave Comply and Challenge alone unless/.test(SH));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

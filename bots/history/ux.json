@@ -864,5 +864,61 @@
    "out-of-thumb": 6,
    "no-primary": 5
   }
+ },
+ {
+  "at": "2026-12-25T16:06:56.045Z",
+  "ease": 100,
+  "fails": 0,
+  "warns": 17,
+  "ease:newbie": 99,
+  "ease:impatient": 100,
+  "ease:rules-veteran": 100,
+  "ease:large-text": 100,
+  "taps:first-roll": 11,
+  "taps:write": 9,
+  "taps:end-scene": 12,
+  "taps:fight": 16,
+  "taps:look-up": 3,
+  "taps:learn-dice": 8,
+  "taps:own-character": 5,
+  "byPersona": {
+   "newbie": 99,
+   "impatient": 100,
+   "rules-veteran": 100,
+   "large-text": 100
+  },
+  "kinds": {
+   "reading-level": 6,
+   "out-of-thumb": 6,
+   "no-primary": 5
+  }
+ },
+ {
+  "at": "2026-12-25T16:16:01.073Z",
+  "ease": 100,
+  "fails": 0,
+  "warns": 17,
+  "ease:newbie": 99,
+  "ease:impatient": 100,
+  "ease:rules-veteran": 100,
+  "ease:large-text": 100,
+  "taps:first-roll": 11,
+  "taps:write": 9,
+  "taps:end-scene": 12,
+  "taps:fight": 16,
+  "taps:look-up": 3,
+  "taps:learn-dice": 8,
+  "taps:own-character": 5,
+  "byPersona": {
+   "newbie": 99,
+   "impatient": 100,
+   "rules-veteran": 100,
+   "large-text": 100
+  },
+  "kinds": {
+   "reading-level": 6,
+   "out-of-thumb": 6,
+   "no-primary": 5
+  }
  }
 ]

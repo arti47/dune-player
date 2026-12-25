@@ -77,7 +77,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
       el('p', { class: 'ritual-hint', 'data-bot': 'drive-hint' }, fill(HELP.scene.driveHint)),
       scLine,
       el('p', { class: 'ritual-skill-line small' }, 'Skill: ', el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
-      el('p', { class: 'small muted', 'data-bot': 'drive-numbers' }, fill(HELP.scene.driveNumbers)),
+      el('p', { class: 'small muted', 'data-bot': 'drive-numbers' }, fill(HELP.scene.driveNumbers).replace('{dice}', String(DATA.dicePool.base))),
       actionBox ? withSpark(actionBox, 'action', {}, 'Roll homebrew words') : null,
       el('p', { class: 'small muted', 'data-bot': 'drive-count' }, `${first}’s ${drives().length} drives — scroll to see them all.`),
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {

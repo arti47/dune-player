@@ -400,7 +400,7 @@ function statementsSection(c) {
   return el('div', {},
     el('h3', { class: 'sub' }, 'Drive statements', cite('Drive statements')),
     // One line on what these are (understanding test: drive statements and Comply/Challenge were unexplained).
-    el('p', { class: 'small muted' }, 'What your character believes. When your character does something that goes against one of these, the GM offers 1 Determination — playing alone, you offer it to yourself: tap Comply (take a complication, a problem such as Hurt) or Challenge (cross the belief out until you recover it). The rest of the time, leave these buttons alone.'),
+    el('p', { class: 'small muted' }, 'What your character believes: one belief for each top drive (the reasons they act). Leave Comply and Challenge alone unless your character acts against a belief — then the GM (or you, alone) offers 1 Determination: Comply = take a problem such as Hurt; Challenge = cross the belief out for now.'),
     el('ul', { class: 'stmt-list' }, ...entries.map(([drive, s]) =>
       el('li', { class: 'stmt-item' + (s.challenged ? ' challenged' : '') },
         el('div', { class: 'small' },

@@ -1,7 +1,7 @@
 // core.js — foundational constants, DOM/util helpers, raw d20 functions. No imports.
 
 export const APP_NAME = 'Imperium Player';
-export const APP_VERSION = '0.154.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
+export const APP_VERSION = '0.155.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
 
 // ---------- DOM helpers ----------
 export const qs = (sel, root = document) => root.querySelector(sel);
