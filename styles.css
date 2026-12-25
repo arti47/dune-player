@@ -1373,7 +1373,7 @@ html[data-theme="dark"] .die.blank.bought { --die-bg: color-mix(in srgb, var(--a
 .tcard-back { transform: rotateY(180deg); padding-right: var(--sp-6); }
 .tcard.flipped .tcard-front { transform: rotateY(-180deg); }
 .tcard.flipped .tcard-back { transform: rotateY(0); }
-.tcard-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); margin-top: var(--sp-3); }
+.tcard-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); margin-top: var(--sp-3); }
 .tcard-stat { display: flex; flex-direction: column; align-items: center; padding: var(--sp-1) 0; border-radius: 8px;
   background: var(--surface-2); border: 1px solid var(--border); }
 .tcard-stat strong { font-family: var(--display); font-size: var(--fs-lg); color: var(--accent); line-height: 1.1; }
@@ -1467,7 +1467,7 @@ body.simple .screen-lead { display: none; }
 .pa-determination { height: 26px; }
 
 /* Feed head: who · pools · live. */
-.feed-head { position: sticky; top: var(--header-h); z-index: 5; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4)) var(--sp-3);
+.feed-head { position: static; z-index: 5; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4)) var(--sp-3);
   padding: var(--sp-3) var(--sp-4) var(--sp-2); background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
 .feed-head .pool-chips { margin-bottom: var(--sp-2); }
@@ -1678,7 +1678,7 @@ body.simple .intro { display: none; }   /* text diet: explanatory lines step asi
 .story { list-style: none; margin: 0 0 var(--sp-3); padding: 0 var(--sp-1); display: flex; flex-direction: column; gap: var(--sp-3); }
 .story-line { margin: 0; scroll-margin-bottom: 190px; }
 /* The scene reads like a page: the head scrolls away with it, the choices stay pinned. */
-body:has(.choice-dock) .feed-head { position: static; }
+/* .feed-head is static everywhere since v0.153.0 (pinned, it covered the solo-or-GM choice at 200% text). */
 .story-empty { text-align: center; margin: var(--sp-4) 0; }
 .story-prose { margin: 0; font-size: var(--fs-base); line-height: 1.6; white-space: pre-wrap; position: relative; padding-right: var(--sp-6); }
 .story-prose.frame { font-style: italic; }
@@ -1813,3 +1813,15 @@ body.simple .screen-lead.start-here { display: block; }   /* kept in Simple mode
 .defeat-block > summary::after { order: 1; }
 .defeat-block > summary .defeat-sum { order: 2; flex-basis: 100%; margin: 0 0 var(--sp-2) calc(16px + var(--sp-2)); }
 .ritual-hint { font-weight: 600; }
+/* Retry round 2: Back at the top of the drive step; the scene it belongs to. */
+.ritual-top { display: flex; justify-content: flex-start; margin-bottom: var(--sp-1); }
+.ritual-scene { margin: 0 0 var(--sp-2); }
+.adv-earn-list { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.adv-earn-row { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; }
+.adv-earn-row > span { flex: 1 1 12em; min-width: 0; overflow-wrap: break-word; }
+.tcard-stat .tcard-stat-name { text-transform: none; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ritual-row-nums { margin-top: 2px; }
+.ritual-row-tag { font-weight: 400; font-size: var(--fs-sm); }
+.sheet-back { margin-bottom: var(--sp-2); }
+.chip.wrap-chip { white-space: normal; height: auto; text-align: left; max-width: 100%; }
+.tcard-stat { min-width: 0; }

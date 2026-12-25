@@ -281,9 +281,9 @@ async function sheetTour(ctx, me) {
     await tab("advance");
     await snap(ctx, "Advancement", "Advancement points and what they buy. We'll come back here at the end of the adventure.");
     await tab("notes");
-    await snap(ctx, "Notes & log", "Free notes, the roll log, and **Export sheet (.md)** — a readable Markdown copy of the character that can be imported again on another device.");
+    await snap(ctx, "Notes & log", "Free notes, the roll log, and **Save a copy of this sheet** — a readable text (Markdown) copy of the character that can be imported again on another device.");
     const dl = P(ctx).waitForEvent("download", { timeout: 4000 }).catch(() => null);
-    await tap(ctx, /Export sheet \(\.md\)/, "export the sheet");
+    await tap(ctx, /Save a copy of this sheet/, "export the sheet");
     const file = await dl;
     if (!file) await ctx.find("stall", "Walkthrough: Export sheet downloaded nothing", "");
     else me.mem.mdName = file.suggestedFilename();

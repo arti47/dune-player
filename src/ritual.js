@@ -15,6 +15,7 @@ import { DATA } from '../data.js';
 import { Settings } from './settings.js';
 import { withSpark } from './spark.js';
 import { HELP } from '../data-help.js';
+import { currentScene } from './store.js';
 
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
 
@@ -35,7 +36,8 @@ export function openRollRitual(c, onDone = null, opts = {}) {
   const st = { step: preSkill ? 1 : 0, skill: preSkill, drive: null, difficulty: 1, focus: false, action: opts.action || '' };
   const body = el('div', { class: 'ritual' });
   let close = () => {};
-  const drives = () => Object.keys(c.drives || {}).sort((a, b) => c.drives[b] - c.drives[a]);
+  // Book order, not by rating (round 2: the biggest number on top read as the answer).
+  const drives = () => Object.keys(c.drives || {});
   const focusesFor = (sid) => (c.focuses || []).filter((f) => f.skill === sid);
 
   const head = (title, n) => el('div', { class: 'ritual-head' },
@@ -66,23 +68,31 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     if (actionBox) actionBox.addEventListener('input', () => { st.action = actionBox.value; });
     // The "true, not biggest" rule sits right under the question in normal text (understanding test:
     // the hurried reader picked the biggest number; the hint was small grey text below the box).
-    return [head(fill(HELP.scene.driveQ), 1),
+    // Retry round 2 (understanding test): the reader could not see what the scene was about, did not
+    // know what the drive numbers meant, and found no way back (Back sat below a long list).
+    const sc = currentScene();
+    const scLine = sc && (sc.stakes || sc.where) ? el('p', { class: 'small ritual-scene', 'data-bot': 'ritual-scene' },
+      el('strong', {}, 'This scene: '), [sc.where, sc.stakes ? `at stake: ${sc.stakes}` : ''].filter(Boolean).join(' — ')) : null;
+    return [el('div', { class: 'ritual-top' }, back()), head(fill(HELP.scene.driveQ), 1),
       el('p', { class: 'ritual-hint', 'data-bot': 'drive-hint' }, fill(HELP.scene.driveHint)),
-      el('p', { class: 'ritual-skill-line small' }, el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
+      scLine,
+      el('p', { class: 'ritual-skill-line small' }, 'Skill: ', el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
+      el('p', { class: 'small muted', 'data-bot': 'drive-numbers' }, fill(HELP.scene.driveNumbers)),
       actionBox ? withSpark(actionBox, 'action', {}, 'Roll homebrew words') : null,
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {
         const s = c.driveStatements && c.driveStatements[id];
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
         return el('button', { class: 'ritual-row', 'data-bot': 'ritual-drive', 'data-bot-drive': id, 'data-bot-rating': c.drives[id], 'data-bot-tn': sk + c.drives[id],
           'data-bot-statement': s && s.text && !s.challenged ? 'yes' : 'no', onclick: () => { st.drive = id; st.step = 2; draw(); } },
-          // "Roll 14 or under", not a bare "14 TN" (TN was never explained on screen).
-          el('span', { class: 'ritual-row-tn gloss', 'aria-label': `Roll ${sk + c.drives[id]} or under` }, el('span', {}, 'Roll'), el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, 'or under')),
+          // Round 2 marker: the card reads as a reason first (name, meaning, belief); the numbers come
+          // last and small, so the biggest number no longer looks like the answer.
           el('span', { class: 'ritual-row-text' },
-            el('strong', {}, `${driveName(id)} ${c.drives[id]}`),
+            el('strong', {}, driveName(id), tag ? el('span', { class: 'muted ritual-row-tag' }, ` — ${tag.toLowerCase()}`) : null),
             s && s.text ? el('span', { class: 'small' + (s.challenged ? ' struck' : '') }, `“${s.text}”`)
-              : el('span', { class: 'small muted' }, tag)));
-      })),
-      back()];
+              : el('span', { class: 'small muted' }, 'No statement written'),
+            el('span', { class: 'small muted ritual-row-nums gloss', 'aria-label': `Cares ${c.drives[id]}, roll ${sk + c.drives[id]} or under` },
+              `Cares ${c.drives[id]} · roll ${sk + c.drives[id]} or under`)));
+      }))];
   }
 
   function stepDifficulty() {

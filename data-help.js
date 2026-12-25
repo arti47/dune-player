@@ -60,6 +60,7 @@ export const HELP = {
     altered: 'What is different? Tap an idea to put it in the box (or write your own), then press Add.',
     // Drive step of the roll (play session: "Why always Duty?") — the book: the drive must fit the reason.
     driveQ: 'Why is {name} doing this?',
+    driveNumbers: 'Skill + how much {name} cares = the roll number. Each die on it or lower succeeds.',
     driveHint: 'Pick the reason that is true, not the biggest number. The drive’s statement should fit what {name} is doing.',
     soloDifficulty: 'Playing alone, you decide how hard it is for {name}.',
     // Ask once, at the first scene (understanding test 2026-12-25: both players were alone but the
@@ -111,7 +112,7 @@ export const HELP = {
   // Plain words shown beside game terms at the Novice level (UX bots, 2026-12-13). UI copy, not rules.
   plain: {
     momentum: 'spare successes, shared',
-    threat: 'trouble the GM can spend',
+    threat: 'trouble that can be spent against you',
     determination: 're-rolls from your beliefs',
     tn: 'roll this or under on a die',
     difficulty: 'successes you need',

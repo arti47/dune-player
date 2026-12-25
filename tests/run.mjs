@@ -1794,7 +1794,7 @@ console.log('\n— UI round 2 · #1 Rules library index —');
 console.log('\n— UI round 2 · #2 Conflict tracker as fighter cards —');
 {
   const cb = readFileSync(join(root, 'src/combat.js'), 'utf8');
-  check('banner names the acting side', /class: 'conflict-acting' \}, `\$\{SIDE_NAME\[conflict\.currentSide\]\} to act`/.test(cb));
+  check('banner names the acting side', /class: 'conflict-acting' \}, `\$\{SIDE_NAME\[conflict\.currentSide\]\}\$\{.*' \(yours\)' : ''\} to act`/.test(cb));
   check('sides are cards; the acting side is marked', /`card side-card side-\$\{side\}` \+ \(side === conflict\.currentSide \? ' acting' : ''\)/.test(cb));
   check('fighter card: Attack + Take turn + Keep up front', /class: 'fighter-actions'/.test(cb) && /attackDialog\(c\)/.test(cb) && /takeTurnWithCost\(c, keepBox\.checked\)/.test(cb));
   check('secondary actions in a ⋯ sheet (hit, requirement, extra action, remove)', /const moreSheet = \(\) =>/.test(cb) && /\{ sheet: true \}/.test(cb) && /'Remove from conflict'/.test(cb) && /Extra action \(1 Determination\)/.test(cb));
@@ -2505,12 +2505,12 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && /18 and 19 are over 14, so they miss/.test(rl.resultWords({ dice: [{ value: 18 }, { value: 19 }], successes: 0, diff: 1, tn: 14 }))
     && /A 20 is a complication: it worked, but something goes wrong too/.test(rl.resultWords({ dice: [{ value: 20, complication: true }, { value: 4, success: true }], successes: 1, diff: 1, passed: true, tn: 14, complications: 1 }))
     && /Succeeded at a cost: counts as exactly 3 successes/.test(rl.resultWords({ successes: 3, diff: 3, passed: true, sacOn: true })));
-  check('Drive step: the "true, not biggest" rule under the question; rows say "Roll 14 or under"',
-    /class: 'ritual-hint'/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')) && /'Roll'\), el\('strong', \{ class: 'num' \}, String\(sk \+ c\.drives\[id\]\)\), el\('span', \{\}, 'or under'\)/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')));
+  check('Drive step: the "true, not biggest" rule under the question; rows read as reasons, numbers last ("Cares 8 · roll 14 or under")',
+    /class: 'ritual-hint'/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')) && /`Cares \$\{c\.drives\[id\]\} · roll \$\{sk \+ c\.drives\[id\]\} or under`/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')));
   check('Choices wrap (End never cut off) and the End menu has Cancel; "Ask if unsure" only with solo play',
     /\.choice-more \{[^}]*flex-wrap: wrap/.test(CSS) && /'data-bot': 'end-cancel'/.test(F) && /i === 3 && !Settings\.journal\(\) \? null/.test(F));
-  check('Roll button hidden in a fight and on Advancement',
-    /inFight = route\.id === 'conflict'/.test(HB) && /!inFight/.test(HB) && /classList\.toggle\('fab-off', sheetTab === 'advance'\)/.test(SH) && /body\.fab-off \.roll-fab \{ display: none/.test(CSS));
+  check('Roll button hidden in a fight and on Advancement and Notes',
+    /inFight = route\.id === 'conflict'/.test(HB) && /!inFight/.test(HB) && /classList\.toggle\('fab-off', sheetTab === 'advance' \|\| sheetTab === 'notes' \|\| sheetTab === 'overview'\)/.test(SH) && /body\.fab-off \.roll-fab \{ display: none/.test(CSS));
   check('Fight banner says whose turn it is and brings their Attack into view; tokens carry a name',
     /'data-bot': 'conflict-next-hint'/.test(CB) && /onclick: \(\) => attackDialog\(nx\)/.test(CB) && /class: 'token-name'/.test(CB));
   check('Defeat count off the heading line; defeated says "out of this scene, not dead"',
@@ -2527,6 +2527,30 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Small wording: "already empty", no "already available", task points, hero blurbs, ask explains, oracle says the needed number',
     /already empty, nothing lost/.test(CB) && !/Resist Defeat already available/.test(CB) && /points \(more with a useful asset\)/.test(CB) && !/\(§3\.1\); Momentum adds/.test(CB)
     && /hero-blurb/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')) && /The app rolls the answer for you/.test(F) && /Yes needed \$\{it\.chance\} or less/.test(F));
+}
+
+{
+  // Understanding test, round 2 (2026-12-25, owner: "Fix all"): the screens beginners still guessed at.
+  const r = (f) => readFileSync(join(root, f), 'utf8');
+  const RIT = r('src/ritual.js'), CB = r('src/combat.js'), SH = r('src/sheet.js'), HP = r('data-help.js');
+  console.log('\nUnderstanding test, round 2 (2026-12-25)');
+  check('Drive step: scene line, "Skill:" label, what the drive numbers mean, Back at the top, "no statement written"',
+    /data-bot': 'ritual-scene'/.test(RIT) && /'Skill: '/.test(RIT) && /driveNumbers/.test(RIT) && /driveNumbers: '.*or lower succeeds/.test(HP)
+    && /ritual-top' \}, back\(\)\), head\(fill\(HELP\.scene\.driveQ\)/.test(RIT) && /No statement written/.test(RIT));
+  check('Pool chips show plain words in Simple mode, not only Novice', /const plain = isNovice\(\) \|\| Settings\.simple\(\);/.test(SH) && /plain && HELP\.plain\[d\.key\]/.test(SH));
+  check('Defeat explains Quality, the knock-out points, lasting defeat, recovery and Clear defeat in words',
+    /Quality = the rating of the weapon that beat/.test(CB) && /'Points to knock out \(skill \+ armour Quality\)'/.test(CB) && /tick only if the attacker paid/.test(CB)
+    && /side brings \$\{who\} back/.test(CB) && /Clear defeat — \$\{who\} is back/.test(CB));
+  check('Resist Defeat short of Momentum offers Threat instead (DATA says Momentum/Threat), not a refusal',
+    /Momentum\/Threat/.test(r('data.js')) && /Give the GM \$\{cost\} Threat instead\?/.test(CB) && /threat: pools\.threat \+ cost/.test(CB));
+  check('Advancement says when to buy (after End adventure) and when each point is earned', /now or when it ends \(Play → End → End adventure\)/.test(SH) && /adv-earn-row/.test(SH) && /e\.desc\)\)\)\)/.test(SH));
+  check('Long chips in the defeat box and fight banner wrap (they scrolled the page sideways); task rows never read the defeat state',
+    (CB.match(/class: 'chip wrap-chip'/g) || []).length >= 2 && /\.chip\.wrap-chip \{ white-space: normal/.test(r('styles.css'))
+    && !/defeated \? null : el\('div', \{ class: 'task-foot' \},\n      el\('span', \{ class: 'small muted' \}, `\$\{task/.test(CB));
+  check('Card skill columns can shrink (full names overflowed the page at 200% text); Play header no longer pinned (it covered the solo-or-GM choice)',
+    /\.tcard-stats \{ display: grid; grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/.test(r('styles.css')) && /\.feed-head \{ position: static;/.test(r('styles.css')));
+  check('Sheet card shows full skill names; notes say where fight rolls go; export says what it does; fight marks your side',
+    /tcard-stat-name' \}, s\.name\)/.test(SH) && /Fight attacks are written in the story/.test(SH) && /Save a copy of this sheet/.test(SH) && /'yours'/.test(CB));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

@@ -25,6 +25,7 @@ import { startCharacterWizard, openPregenPicker, startRandomCharacter } from './
 import { renderDefeat } from './combat.js';
 import { modal, showToast, confirmModal, promptModal, undoToast, actionChip } from './ui.js';
 import { setSwipe, animateIn, neighbours } from './swipe.js';
+import { Settings } from './settings.js';
 import { DATA } from '../data.js';
 import { HELP } from '../data-help.js';
 
@@ -62,6 +63,9 @@ export function poolsHeader(current, onChange = refresh, { threatFirst = false }
       set: (v) => saveCharacter({ ...current, determination: clampDetermination(v) }) } : null,
   ].filter(Boolean);
   if (threatFirst) defs.unshift(defs.splice(1, 1)[0]);
+  // Plain words under each chip in Simple mode too, not just Novice (understanding test: beginners
+  // never knew what Momentum, Threat or Determination were; nobody finds the level setting first).
+  const plain = isNovice() || Settings.simple();
   const open = (d) => {
     let v = d.value;
     const val = el('span', { class: 'pool-sheet-val num' }, String(v));
@@ -79,12 +83,12 @@ export function poolsHeader(current, onChange = refresh, { threatFirst = false }
     ].filter(Boolean), { sheet: true, onClose: () => onChange() });
   };
   return el('div', { class: 'pool-chips' + (defs.length === 2 ? ' two' : ''), role: 'group', 'aria-label': 'Shared resources' },
-    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}` + (isNovice() ? ' gloss' : ''), 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''}${isNovice() && HELP.plain[d.key] ? `, ${HELP.plain[d.key]}` : ''} — adjust`,
+    ...defs.map((d) => el('button', { class: `pool-chip pool-${d.key}` + (plain ? ' gloss' : ''), 'aria-label': `${d.name} ${d.value}${d.max != null ? ` of ${d.max}` : ''}${plain && HELP.plain[d.key] ? `, ${HELP.plain[d.key]}` : ''} — adjust`,
       'data-bot': 'pool', 'data-bot-pool': d.key, 'data-bot-amount': d.value, 'data-bot-max': d.max ?? '', onclick: () => open(d) },
       el('span', { class: 'pool-chip-name' }, icon(d.ico, { size: 14 }), d.name),
       // Play redesign: each pool drawn as an object — hourglass, storm cloud, flames — beside its number.
       el('span', { class: 'pool-chip-body' }, poolArt(d.key, d.value, d.max), el('strong', { class: 'pool-chip-val num' }, String(d.value))),
-      isNovice() && HELP.plain[d.key] ? el('span', { class: 'pool-chip-plain' }, HELP.plain[d.key]) : null)));
+      plain && HELP.plain[d.key] ? el('span', { class: 'pool-chip-plain' }, HELP.plain[d.key]) : null)));
 }
 
 // Character screen (UI overhaul Stage 2): compact header → pools bar → sub-tabs. The open
@@ -121,7 +125,9 @@ export function renderSheet(root) {
 
   const body = sheetBody(current);
   setAppHelp(help('sheet', 'How to read this sheet'));
-  root.append(importer.input, charHeader(current, chars, importer), poolsHeader(current), sheetTabBar(), body);
+  // Round 2 marker: beginners read the floating Roll as "go back and play"; a plain way back instead.
+  const backToPlay = el('div', { class: 'sheet-back' }, el('button', { class: 'chip', 'data-bot': 'sheet-back', onclick: () => { location.hash = '#/home'; } }, icon('undo', { size: 14 }), 'Back to the story'));
+  root.append(importer.input, backToPlay, charHeader(current, chars, importer), poolsHeader(current), sheetTabBar(), body);
   // Swipe left/right walks the sub-tabs (round 2 #5); no wrap at the ends.
   const n = neighbours(SHEET_TABS.map(([tid]) => tid), sheetTab);
   const goTab = (tid) => tid && (() => { sheetTab = tid; refresh(); });
@@ -144,7 +150,7 @@ function charHeader(c, chars, importer) {
         el('h2', { class: 'char-name' }, id.name || 'Unnamed'),
         meta ? el('p', { class: 'small muted' }, meta) : null)),
     el('div', { class: 'tcard-stats' }, ...DATA.skills.map((s) => el('span', { class: 'tcard-stat' },
-      el('strong', { class: 'num' }, String(c.skills[s.id])), el('span', {}, s.name.slice(0, 3))))),
+      el('strong', { class: 'num' }, String(c.skills[s.id])), el('span', { class: 'tcard-stat-name' }, s.name)))),
     drives[0] ? el('p', { class: 'tcard-drive small' }, icon('flag', { size: 14 }), ` ${driveName(drives[0])} ${c.drives[drives[0]]}`,
       statements[0] === drives[0] ? el('span', { class: 'muted' }, ` — “${c.driveStatements[drives[0]].text}”`) : null) : null);
   const back = el('div', { class: 'tcard-face tcard-back', 'aria-hidden': 'true' },
@@ -165,7 +171,7 @@ function charHeader(c, chars, importer) {
     card,
     el('div', { class: 'tcard-actions' }, flip,
       el('button', { class: 'btn secondary btn-sm', 'aria-label': `Switch character (${chars.length})`, 'data-bot': 'roster',
-        onclick: () => charactersDialog(chars, c, importer) }, icon('group', { size: 18 }), ` ${chars.length}`)));
+        onclick: () => charactersDialog(chars, c, importer) }, icon('group', { size: 18 }), ` Characters (${chars.length})`)));
 }
 
 /** The roster + create/import/export actions, moved off the screen into one dialog. */
@@ -208,7 +214,7 @@ function sheetTabBar() {
 function sheetBody(c) {
   // The floating Roll button stays off the Advancement tab, where it covered Purchase an advance
   // (understanding test 2026-12-25).
-  document.body.classList.toggle('fab-off', sheetTab === 'advance');
+  document.body.classList.toggle('fab-off', sheetTab === 'advance' || sheetTab === 'notes' || sheetTab === 'overview');
   const id = c.identity;
   const statChip = (name, val) => el('div', { class: 'stat-chip' }, el('span', {}, name), el('strong', {}, String(val)),
     pips(Math.max(0, Math.min(5, val - 3)), 5, { label: `${name} ${val} of 8`, cls: 'pips-stat' }));
@@ -247,7 +253,7 @@ function sheetBody(c) {
     case 'notes':
       return panel(notesSection(c), rollLogSection(),
         el('div', { class: 'cta-row', style: 'margin-top:14px' },
-          el('button', { class: 'btn secondary', onclick: () => exportCharacterMarkdown(c) }, '⬇ Export sheet (.md)'),
+          el('button', { class: 'btn secondary', onclick: () => exportCharacterMarkdown(c) }, '⬇ Save a copy of this sheet (a text file)'),
           el('button', { class: 'btn secondary danger-btn',
             onclick: async () => {
               if (await confirmModal(`Delete ${id.name || 'this character'}? This cannot be undone.`,
@@ -382,7 +388,7 @@ function rollLogSection() {
               const before = getRollLog(); deleteRollAt(i); refresh();
               undoToast('Roll deleted', () => { restoreRollLog(before); refresh(); });
             } }, '×'))))
-      : el('p', { class: 'small muted' }, 'No rolls yet — tap Roll.'));
+      : el('p', { class: 'small muted' }, 'No rolls saved yet. A roll is saved here when you tap Apply result after rolling. Fight attacks are written in the story (Play), not here.'));
 }
 
 // ---------- Drive statements: challenge / recover (§3.8) ----------
@@ -394,7 +400,7 @@ function statementsSection(c) {
   return el('div', {},
     el('h3', { class: 'sub' }, 'Drive statements', cite('Drive statements')),
     // One line on what these are (understanding test: drive statements and Comply/Challenge were unexplained).
-    el('p', { class: 'small muted' }, 'What your character believes. When a roll goes against a belief, Comply (take a complication) or Challenge (cross it out) — either earns 1 Determination.'),
+    el('p', { class: 'small muted' }, 'What your character believes. Use Comply or Challenge only when an action goes against a belief and the GM (or you, playing alone) offers 1 Determination: Comply = take a complication (a problem such as Hurt); Challenge = cross the belief out until you recover it.'),
     el('ul', { class: 'stmt-list' }, ...entries.map(([drive, s]) =>
       el('li', { class: 'stmt-item' + (s.challenged ? ' challenged' : '') },
         el('div', { class: 'small' },
@@ -679,11 +685,13 @@ function advancementSection(c) {
   const adv = c.advancement;
   const gated = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;
 
-  const earnRow = el('div', { class: 'cta-row' }, ...DATA.advancement.earn.map((e) =>
+  // Each way to earn shows when it happens (retry: "Peril, Pain… when does each one happen?").
+  const earnRow = el('div', { class: 'adv-earn-list' }, ...DATA.advancement.earn.map((e) => el('div', { class: 'adv-earn-row' },
     el('button', { class: 'btn small secondary adv-earn', title: e.desc, 'data-bot': 'adv-earn', 'data-bot-trigger': e.trigger, 'data-bot-points': e.points, onclick: () => {
       saveCharacter({ ...c, advancement: { ...logAdvancement(c, `Earned +${e.points} (${e.trigger})`), points: adv.points + e.points } });
       showToast(`+${e.points} advancement`); refresh();
-    } }, `+${e.points} ${e.trigger}`)));
+    } }, `+${e.points} ${e.trigger}`),
+    el('span', { class: 'small muted' }, e.desc))));
 
   const buyBtn = el('button', { class: 'btn', 'data-bot': 'adv-open', onclick: () => openAdvanceDialog(c) }, 'Purchase an advance');
   if (gated) buyBtn.disabled = true;
@@ -698,8 +706,8 @@ function advancementSection(c) {
     el('h3', { class: 'sub' }, `Advancement · ${adv.points} point${adv.points === 1 ? '' : 's'}`, cite('Advancement')),
     help('advancement'),
     el('p', { class: 'small muted' }, gated
-      ? 'Advance already purchased this adventure — resets on End adventure.'
-      : 'Spend points between adventures (max 1 advance per adventure).'),
+      ? 'Advance already bought this adventure. You can buy the next one after End adventure (Play → End → End adventure).'
+      : 'An advance raises a skill or adds a focus, talent or asset. You can buy 1 each adventure, now or when it ends (Play → End → End adventure). Not bought yet this adventure.'),
     // Buy first (retry: the button sat below the fold, under the earn buttons).
     el('div', { class: 'cta-row' }, buyBtn),
     el('h3', { class: 'sub' }, 'Earn points'),

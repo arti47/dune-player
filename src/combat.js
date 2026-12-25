@@ -305,14 +305,20 @@ export function renderDefeat(character, onChange) {
 
   // §3.7 Resist Defeat: costs 1 Momentum + the attacking asset's Quality, and a complication.
   const resist = async () => {
-    const q = await promptModal('Resist Defeat — the attacking asset’s Quality (0–5)?', { value: '0' });
+    const q = await promptModal(QUALITY_ASK, { value: '0' });
     if (q == null) return;
     const cost = DATA.defeat.resistDefeat.momentumCost + Math.max(0, Math.min(5, Number(q) || 0));
     const pools = getPools();
-    if (pools.momentum < cost) { showToast(`Not enough Momentum to Resist (needs ${cost}: 1 + attacker Quality).`); return; }
-    const comp = await promptModal(`Resist Defeat (−${cost} Momentum) — describe the complication you suffer:`, { value: 'Wounded' });
+    // §3.7: the cost is Momentum OR Threat (DATA.defeat.resistDefeat.cost) — short of Momentum, the
+    // player may hand the GM that much Threat instead (it used to just refuse).
+    let useThreat = false;
+    if (pools.momentum < cost) {
+      useThreat = await confirmModal(`Not enough Momentum (you have ${pools.momentum}, it costs ${cost}). Give the GM ${cost} Threat instead?`, { okLabel: `Add ${cost} Threat` });
+      if (!useThreat) return;
+    }
+    const comp = await promptModal(`Resist Defeat (${useThreat ? `+${cost} Threat` : `−${cost} Momentum`}) — what problem does it leave? (a complication, e.g. Wounded)`, { value: 'Wounded' });
     if (comp == null) return;
-    savePools({ ...pools, momentum: clampMomentum(pools.momentum - cost) });
+    savePools(useThreat ? { ...pools, threat: pools.threat + cost } : { ...pools, momentum: clampMomentum(pools.momentum - cost) });
     saveCharacter({
       ...character,
       traits: [...(character.traits || []), { name: comp || 'Complication', negative: true, source: 'play' }],
@@ -323,7 +329,7 @@ export function renderDefeat(character, onChange) {
   };
 
   const startRecovery = async () => {
-    const q = await promptModal('Defeating asset Quality (for recovery requirement 4 + Quality)?', { value: '0' });
+    const q = await promptModal(`${QUALITY_ASK} An ally then needs ${DATA.defeat.recovery.normal.requirementBase} + that many points to bring them back.`, { value: '0' });
     if (q == null) return;
     const quality = Math.max(0, Math.min(5, Number(q) || 0));
     const req = DATA.defeat.recovery.normal.requirementBase + quality;
@@ -334,6 +340,7 @@ export function renderDefeat(character, onChange) {
   };
 
   const guided = [];
+  const who = callName(character.identity && character.identity.name);
   if (defeated && !st.painAwarded) {
     // Link defeat → advancement (§3.10): being defeated in a conflict earns 1 point ("Pain").
     const pain = DATA.advancement.earn.find((e) => e.trigger === 'Pain');
@@ -343,24 +350,25 @@ export function renderDefeat(character, onChange) {
         advancement: { ...adv, points: (adv.points || 0) + pain.points,
           log: [...(adv.log || []), `${new Date().toISOString().slice(0, 10)} · Earned +${pain.points} (${pain.trigger})`] } });
       showToast(`+${pain.points} advancement (${pain.trigger} — ${pain.desc.toLowerCase()})`); onChange && onChange();
-    } }, `+${pain.points} advancement (${pain.trigger})`));
+    } }, `+${pain.points} advancement point (${pain.trigger}) — points buy upgrades later`));
   }
   if (defeated) {
     if (!st.resistUsedThisScene && !st.lastingDefeat) {
-      guided.push(el('button', { class: 'btn secondary', 'data-bot': 'resist', onclick: resist }, 'Resist Defeat (1 Momentum + Quality, a complication)'));
+      guided.push(el('button', { class: 'btn secondary', 'data-bot': 'resist', onclick: resist }, `Resist Defeat — stay in (${DATA.defeat.resistDefeat.momentumCost} Momentum or Threat + weapon Quality, and take a complication such as Wounded)`));
+      guided.push(el('p', { class: 'small muted' }, `Quality = the rating of the weapon that beat ${who} (0 if none). You have ${getPools().momentum} Momentum; if that is not enough, it adds Threat instead.`));
     }
     const lastingBox = el('input', { type: 'checkbox', id: 'def-lasting', 'data-bot': 'lasting' });
     lastingBox.checked = !!st.lastingDefeat;
     lastingBox.addEventListener('change', () => save({ lastingDefeat: lastingBox.checked, stabilized: false }));
     guided.push(el('label', { class: 'toggle-row', for: 'def-lasting' },
-      el('span', {}, `Lasting defeat (attacker spent ${DATA.defeat.lastingDefeatMomentumCost} Momentum) — ${DATA.conflictTypes[0].lastingDefeat}…`), lastingBox));
+      el('span', {}, `Lasting defeat — tick only if the attacker paid ${DATA.defeat.lastingDefeatMomentumCost} Momentum or Threat for it (${DATA.conflictTypes[0].lastingDefeat.toLowerCase()}…)`), lastingBox));
     if (st.lastingDefeat && !st.stabilized) {
       guided.push(el('button', { class: 'btn secondary', 'data-bot': 'stabilize', onclick: () => { save({ stabilized: true }); showToast('Stabilized (ally Difficulty 2) — permanent effect prevented'); } },
         `Stabilize — ally Difficulty ${DATA.defeat.recovery.lasting.difficulty} test`));
     }
     if (st.stabilized) guided.push(el('p', { class: 'small muted' }, DATA.defeat.recovery.lasting.outcome));
-    guided.push(el('button', { class: 'btn secondary', 'data-bot': 'recovery', onclick: startRecovery }, 'Start recovery task (4 + Quality)'));
-    guided.push(el('button', { class: 'btn secondary', onclick: () => save({ defeated: false, lastingDefeat: false, stabilized: false, painAwarded: false, defeatTrack: { ...track, progress: 0 } }) }, 'Clear defeat'));
+    guided.push(el('button', { class: 'btn secondary', 'data-bot': 'recovery', onclick: startRecovery }, `Start recovery — someone on ${who}’s side brings ${who} back (${DATA.defeat.recovery.normal.requirementBase} + weapon Quality points)`));
+    guided.push(el('button', { class: 'chip wrap-chip', onclick: () => save({ defeated: false, lastingDefeat: false, stabilized: false, painAwarded: false, defeatTrack: { ...track, progress: 0 } }) }, `Clear defeat — ${who} is back (recovered, or a new scene)`));
   }
 
   // Audit 2: just the bar + actions; the formula lives in the "?" sheet. Folds to one line while
@@ -375,12 +383,13 @@ export function renderDefeat(character, onChange) {
       helpFrom(HELP.defeat, 'How to use', () => el('p', { class: 'small muted' },
         'Track = defender skill + defensive asset Quality; each hit scores 2 + attacker asset Quality (§3.7).'))),
     el('div', { class: 'task-bar defeat-bar' }, el('div', { class: 'task-fill' + (defeated ? ' danger' : ''), style: `width:${pct}%` })),
-    el('div', { class: 'task-foot' },
-      el('span', { class: 'small muted' }, 'Requirement'),
+    // Once defeated the hit controls are done with; hiding them shortens the box (round 2 readers).
+    defeated ? null : el('div', { class: 'task-foot' },
+      el('span', { class: 'small muted' }, 'Points to knock out (skill + armour Quality)'),
       stepper(track.req, (v) => save({ defeatTrack: { ...track, req: v } }), { min: 0, max: 40, label: 'requirement' }),
       el('button', { class: 'btn small secondary', onclick: recordHit }, 'Record a hit')),
     st.resistUsedThisScene ? el('p', { class: 'small muted' }, 'Resist Defeat used this scene (resets at End scene).') : null,
-    defeated ? el('p', { class: 'defeat-explain', 'data-bot': 'defeat-explain' }, `${callName(character.identity && character.identity.name)} is out of this scene, not dead. Take the +1 advancement (Pain), then choose: Resist Defeat to stay in, or start a recovery task.`) : null,
+    defeated ? el('p', { class: 'defeat-explain', 'data-bot': 'defeat-explain' }, `${who} is out of this scene, not dead. 1 · Take the point below. 2 · Stay in now with Resist Defeat, or let an ally bring ${who} back later with a recovery.`) : null,
     ...guided);
   d.open = live;
   return d;
@@ -390,6 +399,8 @@ export function renderDefeat(character, onChange) {
 // A single-device tracker for the 5 conflict types: zones, sides, round + initiative passing
 // (Keep-the-Initiative not-twice-in-a-row, last-actor-picks-opener), per-combatant defeat
 // tracks, and drop-in NPCs from the compendium. Two-way pending-contest sync is Phase 5.
+
+const QUALITY_ASK = 'Quality of the weapon or asset that beat you (0–5; 0 if none or not sure)?';
 
 export function opposingSide(s) { return s === 'a' ? 'b' : 'a'; }
 
@@ -522,7 +533,7 @@ export function renderConflict(onChange) {
       'data-bot-side': conflict.currentSide, 'data-bot-kept': conflict.keptInitiative ? 'yes' : 'no' },
     el('div', { class: 'conflict-turn' },
       el('span', { class: 'eyebrow' }, `${typeDef.name || conflict.type} · Round ${conflict.round}`),
-      el('strong', { class: 'conflict-acting' }, `${SIDE_NAME[conflict.currentSide]} to act`),
+      el('strong', { class: 'conflict-acting' }, `${SIDE_NAME[conflict.currentSide]}${conflict.combatants.some((m) => m.side === conflict.currentSide && !m.npc) ? ' (yours)' : ''} to act`),
       conflict.keptInitiative ? el('span', { class: 'pill danger-pill' }, 'kept — ally +1 Difficulty') : null),
     // Who should act now, as a button that brings their Attack into view (understanding test: beginners
     // pressed Roll or Next round instead of Attack).
@@ -534,13 +545,14 @@ export function renderConflict(onChange) {
       return el('div', { class: 'conflict-next' },
         el('p', { class: 'small' }, nx.npc ? `${nx.name}’s turn.` : `Your turn: ${nx.name} acts.`),
         el('button', { class: 'btn conflict-next-hint', 'data-bot': 'conflict-next-hint', onclick: () => attackDialog(nx) }, icon('swords', { size: 18 }), ` ${nx.name} attacks`),
-        el('p', { class: 'small muted' }, `Or do something else: Take turn on ${nx.name}’s card below.`));
+        // Round 2 marker: the other way to act was "on the card below", off screen.
+        el('button', { class: 'chip wrap-chip', 'data-bot': 'conflict-next-turn', onclick: () => takeTurnWithCost(nx, false) }, `${nx.name} does something else (Take turn)`));
     })(),
-    el('p', { class: 'small muted' }, `Attack skill: ${typeDef.attackSkill ? capOf(typeDef.attackSkill) : '—'} · lasting defeat: ${typeDef.lastingDefeat || '—'}`));
+    el('p', { class: 'small muted' }, `Attack skill: ${typeDef.attackSkill ? capOf(typeDef.attackSkill) : '—'} · a lasting defeat (only if the winner pays ${DATA.defeat.lastingDefeatMomentumCost} Momentum or Threat): ${(typeDef.lastingDefeat || '—').toLowerCase()}`));
 
   // Zones editor.
   const zonesUI = el('details', { class: 'disclose' },
-    el('summary', {}, `Zones (${conflict.zones.length}): ${conflict.zones.map((z) => z.name).join(' · ')}`),
+    el('summary', {}, `Zones (${conflict.zones.length}): ${conflict.zones.map((z) => z.name).join(' · ')} — places in the fight`),
     el('div', { class: 'zone-row' }, ...conflict.zones.map((z) => {
       const inp = el('input', { type: 'text', value: z.name, 'aria-label': 'Zone name' });
       inp.addEventListener('change', () => save({ ...conflict, zones: conflict.zones.map((x) => x.id === z.id ? { ...x, name: inp.value } : x) }));
@@ -558,7 +570,9 @@ export function renderConflict(onChange) {
     const members = conflict.combatants.filter((c) => c.side === side);
     return el('section', { class: `card side-card side-${side}` + (side === conflict.currentSide ? ' acting' : ''), 'aria-label': SIDE_NAME[side] },
       el('div', { class: 'section-head' },
-        el('h3', {}, SIDE_NAME[side], el('span', { class: 'tag' }, String(members.length)),
+        // Retry: "Side A — which side am I?" Mark the side your own characters are on.
+        el('h3', {}, SIDE_NAME[side], members.some((m) => !m.npc) ? el('span', { class: 'tag yours-tag' }, 'yours') : null,
+          el('span', { class: 'tag' }, String(members.length)),
           side === conflict.currentSide ? el('span', { class: 'tag acting-tag' }, 'to act') : null),
         actionChip('plus', 'Add', () => addCombatantDialog(side), { aria: `Add to ${SIDE_NAME[side]}` })),
       members.length
