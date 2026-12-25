@@ -88,6 +88,10 @@ module.exports = {
       await u.wait(400); await clickText(u, "Maybe later"); await clickText(u, "Start"); await clickText(u, "Next"); },
       truth: "Tap one of the heroes to start playing straight away with a ready-made character (or Build my own to make one). 'Playing solo?' switches on the tools for playing alone." },
     // ---- the scene ----
+    { name: "First scene — alone or with a GM?", async open(u) {
+      await u.eval(() => { const k = "imperium.settings"; const st = JSON.parse(localStorage.getItem(k) || "{}"); delete st.journal; delete st.soloAsked; localStorage.setItem(k, JSON.stringify(st)); });
+      await noScene(u); },
+      truth: "Say whether you play alone (the app adds a scene check, a yes/no oracle and story ideas) or with a GM (a person runs the game): tap Alone or With a GM. It is asked once and can be changed in Settings." },
     { name: "Set the scene", open: noScene,
       truth: "Fill in where you are, who is here and what is at stake (type, or tap a die beside a box for an idea; or Start from a Story Hook), write or join an opening, then press Begin scene. Playing solo, Begin scene also rolls a scene check." },
     { name: "Scene begins as expected", open: (u) => beginWithCheck(u, 9),
@@ -95,7 +99,7 @@ module.exports = {
     { name: "Scene check — Altered", open: (u) => beginWithCheck(u, 2),
       truth: "One detail of your opening is different: tap one of the suggested twists (or write your own) in the box under the check and press Add. Then decide what your character does." },
     { name: "Scene check — Interrupted", open: (u) => beginWithCheck(u, 3),
-      truth: "Something else happens instead: read the event line, tap Write and say in a sentence or two how it changes the scene, then decide what your character does." },
+      truth: "Something else happens first: tap one of the suggested sentences (or write your own) in the box under the check and press Add. Then decide what your character does." },
     // ---- a roll ----
     { name: "Roll — why", async open(u) { await toPlay(u); await u.tap("verb", { where: { skill: "understand" } }); await u.waitFor("ritual-drive", null, 2000); },
       truth: "Optionally type what you try in the top box, then tap the drive (reason) that truly fits why your character does it. The big number beside each is the number to roll under." },
@@ -135,7 +139,7 @@ module.exports = {
       truth: "Your character is defeated (out of this scene, not dead). Take the +1 advancement point (Pain), and choose: Resist Defeat to stay in (costs Momentum and a complication), or start a recovery task." },
     // ---- ending a scene ----
     { name: "End the scene", open: (u) => endSheet(u, "end-scene"),
-      truth: "Say whether you were in control at the end (lowers or raises Chaos), mark any thread that moved or was resolved, then press End scene." },
+      truth: "Answer whether things went your character's way (Yes, mostly / No, not really — homebrew, changes Chaos), mark any thread that moved or was resolved, then press End scene. Cancel goes back." },
     { name: "Scene ended — summary", async open(u) { await endSheet(u, "end-scene"); await u.tap("in-control", { where: { value: "yes" } }); await u.tap("end-go"); await u.waitFor("lifecycle-summary", null, 2500); },
       truth: "A list of what changed (Momentum −1 and so on). Press Done; Undo takes it all back if it was a mistake." },
     { name: "The next scene", async open(u) { await endSheet(u, "end-scene"); await u.tap("in-control", { where: { value: "yes" } }); await u.tap("end-go"); await u.waitFor("lifecycle-summary", null, 2500); await u.tap("lifecycle-done"); await u.wait(400); await toPlay(u); },
@@ -148,10 +152,14 @@ module.exports = {
       await u.eval(() => { const b = document.querySelector('[data-bot="begin-session"]'); if (b) b.scrollIntoView({ block: "center" }); }); await u.wait(300); },
       truth: "Welcome back: a recap of last time. Press Begin session (or Not now) and carry on from the story where you left it; Story so far reads it back." },
     { name: "Story so far", async open(u) { await applied(u, SUCCESS); await clickText(u, "Story so far"); },
-      truth: "The story as chapters, one per scene: tap a chapter to read it back. Close to return to play." },
+      truth: "The story as chapters, one per scene: tap a chapter to read it back. Close returns to play." },
     // ---- the ending ----
     { name: "End the adventure", open: (u) => endSheet(u, "end-adventure"),
       truth: "To finish the adventure: say whether you were in control, mark threads, then press End adventure. Determination resets and each character may buy one advance." },
+    { name: "After the adventure", async open(u) {
+      await endSheet(u, "end-adventure"); await u.tap("in-control", { where: { value: "yes" } }); await u.tap("end-go");
+      await u.waitFor("lifecycle-summary", null, 2500); await u.tap("lifecycle-done"); await u.wait(400); await toPlay(u); },
+      truth: "The adventure is over and the character is kept: Read your story to read it back, Spend advancement points if offered, or set the first scene of a new adventure below." },
     { name: "Spend advancement points", async open(u) {
       await u.eval(() => { const k = "imperium.characters"; const list = JSON.parse(localStorage.getItem(k) || "[]"); const c = Array.isArray(list) ? list[0] : Object.values(list)[0];
         if (c) { c.advancement = { ...(c.advancement || {}), points: 12 }; localStorage.setItem(k, JSON.stringify(Array.isArray(list) ? list : { ...list, [c.id]: c })); } });

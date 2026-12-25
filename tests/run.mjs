@@ -2260,7 +2260,8 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('UX: statement chips wrap; headings break long words (200% text)', /\.stmt-actions \{[^}]*flex-wrap: wrap/.test(css) && /h1, h2, h3, h4 \{[^}]*overflow-wrap: break-word/.test(css));
     check('UX: Side A tokens use the contrast text colour', /\.token\.side-a \{[^}]*color: var\(--accent-contrast\)/.test(css));
     check('UX: ⓘ links and carousel dots have a 44px tap area', /\.cite \{[^}]*min-width: 44px/.test(css) || /\.cite \{[^}]*min-height: 44px/.test(css));
-    check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/ritual.js', 'src/roller.js', 'src/combat.js', 'src/feed.js'].every((f) => /isNovice\(\)/.test(src(f))));
+    check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/roller.js', 'src/combat.js', 'src/feed.js'].every((f) => /isNovice\(\)/.test(src(f)))
+      && /Roll \$\{pool\} dice; each \$\{tn\} or under is a success/.test(src('src/ritual.js')));   // the ritual is plain for everyone since v0.152.0
     check('UX: welcome carousel nav wraps at 200% text (wide dots + All heroes)', /\.carousel-nav \{[^}]*flex-wrap: wrap/.test(css));
     check('UX: lesson Back/Next stay pinned above the nav', /lesson-nav/.test(src('src/tutorial.js')) && /\.lesson-nav \{[^}]*position: sticky/.test(css));
     check('UX: section headings keep order (h2 sections, h3 sub-headings — no h4 skip)', !/el\('h4'/.test(src('src/sheet.js')) && !/el\('h4'/.test(src('src/combat.js')) && /el\('h2', \{ class: 'sec' \}, 'Conflict'/.test(src('src/combat.js')));
@@ -2421,12 +2422,12 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && [...Array(30)].every(() => fd.alteredIdeas({ name: 'Duncan', where: 'pilgrim stop', who: 'Heretic preachers' }).every((t) => !/[{}]/.test(t) && /^[A-Z]/.test(t)))
     && fd.alteredIdeas({}, 3).length === 3 && /checkOutcome\(it\) === 'altered' \? alteredBox/.test(F) && /kind: 'check', outcome/.test(F));
   check('Loop card after a check: Altered says write what is different; Interrupted says read the event',
-    /Altered/.test(fd.loopStep([{ kind: 'check', outcome: 'altered' }], 'Duncan').text) && /event/.test(fd.loopStep([{ kind: 'check', outcome: 'interrupted' }], 'Duncan').text)
+    /Altered/.test(fd.loopStep([{ kind: 'check', outcome: 'altered' }], 'Duncan').text) && /something else happens/i.test(fd.loopStep([{ kind: 'check', outcome: 'interrupted' }], 'Duncan').text)
     && !/if you haven/.test(fd.loopStep([{ kind: 'check', outcome: 'expected' }], 'Duncan').text));
   check('Drive step asks "Why is Duncan doing this?" and says the drive must fit the reason, not the biggest number',
     /HELP\.scene\.driveQ/.test(RT) && /\{name\}/.test(HELP.scene.driveQ) && /not the biggest number/.test(HELP.scene.driveHint) && !/Pick the drive that fits your motive/.test(RT));
   check('Roll steps join the plain verb and the book skill ("Figure out (Understand) 5") and say who picks the Difficulty',
-    /\$\{v\} \(\$\{name\}\)/.test(RT) && /HELP\.scene\.soloDifficulty : HELP\.scene\.gmDifficulty/.test(RT) && /You are the GM here/.test(HELP.scene.soloDifficulty));
+    /\$\{v\} \(\$\{name\}\)/.test(RT) && /HELP\.scene\.soloDifficulty : HELP\.scene\.gmDifficulty/.test(RT) && /Playing alone, you decide/.test(HELP.scene.soloDifficulty));
   check('End scene is one sheet (in control + threads + what the rules do) → summary; no extra confirm',
     /function endSheetFor\(kind, rerender\)/.test(F) && /confirmed: true/.test(F) && /if \(!hooks\.confirmed && !await confirmModal/.test(CB) && !/askInControl/.test(F) && /LIFECYCLE_RULES\.scene/.test(F));
   check('End adventure closes the open scene too, under one summary and one Undo',
@@ -2434,7 +2435,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('House nudge shows during the first scene only', /n\.id === 'house' && getStory\(\)\.scenes\.some\(\(sc\) => sc\.ended\)/.test(F));
   check('Welcome "Playing solo?" switches solo on and stays to pick a hero; known names Yueh / Rabban / Fenring',
     /soloOn\(\); draw\(\)/.test(SC) && !/#\/journal';\n\s*window\.dispatchEvent/.test(SC.slice(SC.indexOf('function welcome'), SC.indexOf('// ---------- Rules library')))
-    && /'Dr\. Wellington Yueh': 'Yueh'/.test(SC) && /'Glossu Rabban \(the Beast\)': 'Rabban'/.test(SC) && /'Count Hasimir Fenring': 'Fenring'/.test(SC));
+    && /'Dr\. Wellington Yueh': 'Yueh'/.test(R('src/core.js')) && /'Glossu Rabban \(the Beast\)': 'Rabban'/.test(R('src/core.js')) && /'Count Hasimir Fenring': 'Fenring'/.test(R('src/core.js')) && /shortName = callName/.test(SC));
   check('Re-roll hint says 1 Determination re-rolls all the selected dice', /1 Determination re-rolls them all/.test(R('src/roller.js')) && !/1 Determination each/.test(R('src/roller.js')));
 }
 
@@ -2473,6 +2474,59 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && Object.values(HELP.loop.choices).every((c) => c.length === 2));
   check('Join them for me lowercases a leading "A"/"An" ("arrives at a hidden station")',
     fd.openingDraft({ where: 'A hidden research station' }, 'Liet') === 'Liet arrives at a hidden research station.');
+}
+
+
+{
+  console.log('\nUnderstanding-test fixes (2026-12-25)');
+  const fd = await import(join(root, 'src/feed.js'));
+  const core = await import(join(root, 'src/core.js'));
+  const rl = await import(join(root, 'src/roller.js'));
+  const ca = await import(join(root, 'src/cast.js'));
+  const { ORACLE } = await import(join(root, 'data-oracle.js'));
+  const { HELP } = await import(join(root, 'data-help.js'));
+  const F = readFileSync(join(root, 'src/feed.js'), 'utf8'), CB = readFileSync(join(root, 'src/combat.js'), 'utf8');
+  const SH = readFileSync(join(root, 'src/sheet.js'), 'utf8'), HB = readFileSync(join(root, 'src/hubs.js'), 'utf8'), CSS = readFileSync(join(root, 'styles.css'), 'utf8');
+  check('Solo or GM is asked once at the first scene until the Solo play switch is set either way',
+    !fd.playModeKnown({}) && fd.playModeKnown({ journal: false }) && fd.playModeKnown({ journal: true }) && fd.playModeKnown({ soloAsked: true })
+    && /function modeCard/.test(F) && /'data-bot': 'play-mode'/.test(F) && HELP.scene.modeQ && HELP.scene.modeAlone && HELP.scene.modeGM);
+  check('After End adventure: an "end" card with Read your story; Story so far also sits on Set the scene',
+    /function endCard\(c\)/.test(F) && /feed\[feed\.length - 1\]\.kind === 'adventure' \? endCard\(c\)/.test(F) && /'data-bot': 'story-so-far'/.test(F) && /'data-bot': 'story-close'/.test(F));
+  check('Interrupted: ready sentences from the event and the scene, a box and Add (homebrew); old lines parsed',
+    Object.keys(ORACLE.interrupted.ideas).length === ORACLE.eventFocus.length && ORACLE.eventFocus.every((e) => ORACLE.interrupted.ideas[e.label])
+    && [...Array(30)].every(() => fd.interruptedIdeas({ name: 'Liet', where: 'research station', who: 'Fremen guides' }, { focus: 'Thread advances', subject: 'Who betrayed Liet?' }).every((t) => !/[{}]/.test(t) && /^[A-Z“]/.test(t)))
+    && fd.eventOf({ event: 'Event — Thread advances (Find the traitor) · Mourn / Masked' }).subject === 'Find the traitor'
+    && /checkOutcome\(it\) === 'interrupted' \? interruptedBox/.test(F) && /eventFocus: ev \? ev\.focus\.label/.test(F));
+  check('Join them for me: no "at the in the…", and titles are skipped ("Duke Leto Atreides" → Leto)',
+    fd.openingDraft({ where: 'in the ornithopter' }, 'Leto') === 'Leto arrives in the ornithopter.' && fd.openingDraft({ where: 'Warehouse' }, 'Leto') === 'Leto arrives at the Warehouse.'
+    && core.callName('Duke Leto Atreides') === 'Leto' && core.callName('Lady Jessica') === 'Jessica' && core.callName('Dr. Wellington Yueh') === 'Yueh' && core.callName('') === 'You');
+  check('Roll result in words: successes vs need, misses over the number, doubles, a 20, succeed at a cost',
+    /you needed 1\. The 2 extra become Momentum/.test(rl.resultWords({ dice: [{ value: 3, success: true, crit: true }, { value: 12, success: true }], successes: 3, diff: 1, passed: true, tn: 14 }))
+    && /18 and 19 are over 14, so they miss/.test(rl.resultWords({ dice: [{ value: 18 }, { value: 19 }], successes: 0, diff: 1, tn: 14 }))
+    && /A 20 is a complication: it worked, but something goes wrong too/.test(rl.resultWords({ dice: [{ value: 20, complication: true }, { value: 4, success: true }], successes: 1, diff: 1, passed: true, tn: 14, complications: 1 }))
+    && /Succeeded at a cost: counts as exactly 3 successes/.test(rl.resultWords({ successes: 3, diff: 3, passed: true, sacOn: true })));
+  check('Drive step: the "true, not biggest" rule under the question; rows say "Roll 14 or under"',
+    /class: 'ritual-hint'/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')) && /'Roll'\), el\('strong', \{ class: 'num' \}, String\(sk \+ c\.drives\[id\]\)\), el\('span', \{\}, 'or under'\)/.test(readFileSync(join(root, 'src/ritual.js'), 'utf8')));
+  check('Choices wrap (End never cut off) and the End menu has Cancel; "Ask if unsure" only with solo play',
+    /\.choice-more \{[^}]*flex-wrap: wrap/.test(CSS) && /'data-bot': 'end-cancel'/.test(F) && /i === 3 && !Settings\.journal\(\) \? null/.test(F));
+  check('Roll button hidden in a fight and on Advancement',
+    /inFight = route\.id === 'conflict'/.test(HB) && /!inFight/.test(HB) && /classList\.toggle\('fab-off', sheetTab === 'advance'\)/.test(SH) && /body\.fab-off \.roll-fab \{ display: none/.test(CSS));
+  check('Fight banner says whose turn it is and brings their Attack into view; tokens carry a name',
+    /'data-bot': 'conflict-next-hint'/.test(CB) && /onclick: \(\) => attackDialog\(nx\)/.test(CB) && /class: 'token-name'/.test(CB));
+  check('Defeat count off the heading line; defeated says "out of this scene, not dead"',
+    !/'Defeat',\s*el\('span', \{ class: 'defeat-sum/.test(CB) && /is out of this scene, not dead/.test(CB));
+  check('A complication is tappable: no longer true · add Threat (from DATA) · an ally fixes it',
+    /function complicationSheet\(c, i\)/.test(SH) && /DATA\.complications\.buyOffThreat/.test(SH) && /DATA\.complications\.removal\[1\]/.test(SH) && /'data-bot': 'complication'/.test(SH));
+  const j = { threads: [{ id: 't1', title: 'Steal the Artifact', status: 'resolved', note: '' }] };
+  const t = ca.ensureThread(j, 'Steal the Artifact', { reopen: false });
+  check('A Story Hook never silently reopens a resolved thread: it asks, and "Start a new one" adds a new thread',
+    t.id !== 't1' && j.threads.length === 2 && j.threads[0].status === 'resolved' && /resolvedThreadFor\(/.test(F) && /okLabel: 'Reopen it', cancelLabel: 'Start a new one'/.test(F));
+  check('Double tap guard also covers a new dialog backdrop (a double tap on Roll no longer discards the result)',
+    /e\.target\.classList\.contains\('modal-overlay'\)/.test(readFileSync(join(root, 'src/ui.js'), 'utf8')));
+  check('Solo Begin with no opening joins the keywords instead of stopping', /if \(!draft\) \{ showToast\(S\.needOpening\)/.test(F) && /opening\.value = draft;/.test(F));
+  check('Small wording: "already empty", no "already available", task points, hero blurbs, ask explains, oracle says the needed number',
+    /already empty, nothing lost/.test(CB) && !/Resist Defeat already available/.test(CB) && /points \(more with a useful asset\)/.test(CB) && !/\(§3\.1\); Momentum adds/.test(CB)
+    && /hero-blurb/.test(readFileSync(join(root, 'src/screens.js'), 'utf8')) && /The app rolls the answer for you/.test(F) && /Yes needed \$\{it\.chance\} or less/.test(F));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

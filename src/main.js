@@ -75,7 +75,7 @@ function initServiceWorker() {
 function maybeOfferTutorial() {
   if (Settings.tutorial().seen || listCharacters().length) return;
   Settings.setTutorial({ seen: true });
-  confirmModal('New to Dune: Adventures in the Imperium? Take a quick, hands-on tutorial that teaches the dice system in a few minutes.',
+  confirmModal('New to this game? A short, hands-on lesson shows how the dice work. You can skip it and start playing.',
     { okLabel: 'Learn to play', cancelLabel: 'Maybe later' })
     .then((yes) => { if (yes) location.hash = '#/tutorial'; });
 }

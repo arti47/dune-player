@@ -218,7 +218,10 @@ export function initGhostTapGuard({ windowMs = 280, radius = 32 } = {}) {
   document.addEventListener('click', (e) => {
     if (e.detail === 0) return;                     // keyboard / programmatic
     const now = performance.now();
-    const ctl = e.target && e.target.closest ? e.target.closest(CONTROL) : null;
+    // A dialog's backdrop counts too: a quick double tap on Roll used to close the brand-new result
+    // before it was applied (UX bots 2026-12-25).
+    const ctl = !e.target || !e.target.closest ? null
+      : e.target.closest(CONTROL) || (e.target.classList && e.target.classList.contains('modal-overlay') ? e.target : null);
     if (last && ctl && now - last.t < windowMs && Math.hypot(e.clientX - last.x, e.clientY - last.y) < radius
         && bornAt(ctl) > last.t && labelOf(ctl) !== last.label) {
       e.preventDefault(); e.stopImmediatePropagation();

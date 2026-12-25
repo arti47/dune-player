@@ -8,25 +8,26 @@
 // roller.js, scene/adventure ends through combat.runLifecycle; Chaos/oracle/scene check are the
 // Journal's homebrew solo tools, shown only with solo play on.
 
-import { el, dN } from './core.js';
+import { el, dN, callName } from './core.js';
 import { icon, sceneBand } from './icons.js';
 import { medallion } from './crests.js';
-import { poolsHeader } from './sheet.js';
+import { poolsHeader, openSheetTab } from './sheet.js';
 import { openRollRitual } from './ritual.js';
 import { withSpark } from './spark.js';
-import { hookToScene, seedFromHook, threadChips, castChips, threadReviewBlock, applyThreadReview, addNpcToScene } from './cast.js';
+import { hookToScene, seedFromHook, resolvedThreadFor, addThreadPrompt, threadChips, castChips, threadReviewBlock, applyThreadReview, addNpcToScene } from './cast.js';
 import { runLifecycle, LIFECYCLE_RULES } from './combat.js';
 import { askOracle, answerText, yesChanceFor, sceneCheck, chaosAfterScene, rollEvent, eventLine, threadsCard, contactsCard } from './journal.js';
 import { hookCard, npcCard, rollStoryHook } from './gm.js';
 import { openOracle } from './oracle.js';
 import { HELP } from '../data-help.js';
-import { modal, showToast, undoToast, promptModal } from './ui.js';
+import { modal, showToast, undoToast, promptModal, confirmModal } from './ui.js';
 import { help, setAppHelp, isNovice } from './help.js';
 import { startHouseWizard } from './wizard.js';
 import { Settings } from './settings.js';
 import {
   getFeed, appendFeed, removeFeed, restoreFeed, getRollLog, getConflict, getTasks, getJournal, getHouse,
   getStory, currentScene, beginScene, updateScene, endCurrentScene, setChaos, getCharacter, saveCharacter,
+  listCharacters, currentCharacterId,
 } from './store.js';
 import { driveName } from './content.js';
 import { DATA } from '../data.js';
@@ -90,7 +91,7 @@ export function nextUpFor(c, { house, rolls, dismissed = [] } = {}) {
   const challenged = stmts.find(([, s]) => s && s.challenged);
   if (challenged) return { id: 'challenged', text: 'A drive statement is challenged — recover it when you get the chance.', action: 'Open sheet', go: 'sheet' };
   if (!rolls) return { id: 'firstRoll', text: 'Pick what you do below — the app rolls and writes the result into the story.', action: 'Roll', go: 'roll' };
-  if (!house && !dismissed.includes('house')) return { id: 'house', text: 'Your group has no House yet — it’s the shared home base for your characters.', action: 'Create a House', go: 'house', dismissible: true };
+  if (!house && !dismissed.includes('house')) return { id: 'house', text: 'Optional: a House is your character’s noble family. Playing alone, you can skip it.', action: 'Create a House', go: 'house', dismissible: true };
   return null;
 }
 
@@ -115,16 +116,19 @@ export function renderFeed(root, c, count, rerender) {
   root.append(...[
     head(c, count, { session: sessionInfo(feed).session, scene: scene ? scene.n : getStory().scenes.length + 1 }, rerender),
     table ? tableView(c, rerender) : null,
+    !scene && feed.length && feed[feed.length - 1].kind === 'adventure' ? endCard(c) : null,
     scene ? sceneHeader(scene, c, rerender) : newSceneCard(c, rerender),
     scene && !table ? (lines.length ? list : el('p', { class: 'story-empty small muted' }, 'Nothing has happened yet. What do you do?')) : null,
     isNewSitting(all) && !welcomedBack ? beginCard(all, rerender) : null,
-    scene && !table ? loopCard(lines, c) : null,   // right under the newest line, so the box to write in stays in view
+    scene && !table ? loopCard(lines, c, rerender) : null,   // right under the newest line, so the box to write in stays in view
     nextUp(c, rerender, scene),
     scene ? choices(c, rerender) : null,
   ].filter(Boolean));
   // The newest line sits just above the choices, like the page of a book you are writing.
   // …and the loop card (what to do next) sits just above the pinned choices, so it is always in view.
-  requestAnimationFrame(() => { const t = root.querySelector('.loop-card') || list.lastElementChild; if (t) t.scrollIntoView({ block: 'end' }); });
+  // No scene open (a new one to set, or an adventure just ended): start at the top, so the end card and
+  // the first question are in view (understanding retry: the page kept its old scroll position).
+  requestAnimationFrame(() => { const t = root.querySelector('.loop-card') || list.lastElementChild; if (t) t.scrollIntoView({ block: 'end' }); else if (!scene) window.scrollTo(0, 0); });
 }
 
 /** Which scene a line belongs to (legacy lines have none). */
@@ -135,9 +139,11 @@ function sceneOf(it) { return it.kind === 'roll' ? it.r.sceneId : it.kind === 'e
  *  Joins: where you are → who is there → what you want → what is in the way. */
 export function openingDraft({ where = '', who = '', stakes = '', hazard = '' } = {}, name = 'You') {
   const the = (t) => (/^(the|a|an)\s/i.test(t) ? t.replace(/^(The|A|An)\s/, (m) => m.toLowerCase()) : `the ${t}`);
+  // "in the ornithopter" / "at dawn…": no "at the" in front (understanding test: "arrives at the in the…").
+  const place = (t) => (/^(in|inside|at|on|onto|near|outside|by|under|beside|aboard|within|into)\s/i.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : `at ${the(t)}`);
   const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   const out = [];
-  if (where.trim()) out.push(`${name} arrives at ${the(where.trim())}.`);
+  if (where.trim()) out.push(`${name} arrives ${place(where.trim())}.`);
   if (who.trim()) out.push(`${who.trim()} ${isPlural(who) ? 'are' : 'is'} here.`);
   if (stakes.trim()) out.push(`${name} means to ${lower1(stakes.trim())}.`);
   if (hazard.trim()) out.push(`In the way: ${lower1(hazard.trim())}.`);
@@ -164,14 +170,42 @@ function growBox(label, ph, rows = 1) {
 // Set the scene, in three steps (play-session findings 2026-12-23): 1 the keywords (yours or a
 // Story Hook), 2 the opening you expect, written in your words (or joined for you, then edited),
 // 3 Begin — solo players can first check whether the scene goes as that opening expects.
+/** Solo or with a GM has been decided (the Solo play switch was set either way, or this question answered). */
+export function playModeKnown(settings = {}) { return settings.journal !== undefined || !!settings.soloAsked; }
+function modeCard(n, rerender) {
+  const S = HELP.scene;
+  const pick = (alone) => () => { Settings.set('soloAsked', true); Settings.set('journal', alone); if (alone && Settings.get('oracle') === undefined) Settings.set('oracle', true); rerender(); };
+  const opt = (alone, [title, sub]) => el('button', { class: 'intent-opt', 'data-bot': 'play-mode', 'data-bot-value': alone ? 'alone' : 'gm', onclick: pick(alone) },
+    el('span', { class: 'intent-ico' }, icon(alone ? 'oracle' : 'group', { size: 22 })),
+    el('span', { class: 'intent-text' }, el('strong', {}, title), el('span', { class: 'small muted' }, sub)));
+  return el('section', { class: 'card scene-new', 'data-bot': 'scene-mode' },
+    sceneBand('play'),
+    el('p', { class: 'eyebrow' }, `Scene ${n}`),
+    el('h2', { class: 'scene-title' }, S.modeQ),
+    el('div', { class: 'intent' }, opt(true, S.modeAlone), opt(false, S.modeGM)),
+    el('p', { class: 'small muted' }, S.modeNote));
+}
+/** Shown above Set the scene once an adventure has ended: the story stays readable (understanding test). */
+function endCard(c) {
+  const S = HELP.scene;
+  const pts = (c.advancement && c.advancement.points) || 0;
+  return el('section', { class: 'card end-card', 'data-bot': 'adventure-over' },
+    el('p', { class: 'eyebrow' }, 'Adventure over'),
+    el('h2', {}, S.endTitle),
+    el('p', {}, S.endText.replace('{name}', callName(c.identity.name))),
+    el('div', { class: 'cta-row' },
+      el('button', { class: 'btn', 'data-bot': 'read-story', onclick: () => chaptersSheet() }, icon('scroll', { size: 18 }), ` ${S.endRead}`),
+      pts ? el('button', { class: 'btn secondary', onclick: () => { openSheetTab('advance'); location.hash = '#/sheet'; } }, icon('up', { size: 18 }), ` ${S.endAdvance} (${pts})`) : null));
+}
 function newSceneCard(c, rerender) {
   const n = getStory().scenes.length + 1;
   const S = HELP.scene;
+  if (!playModeKnown({ journal: Settings.get('journal'), soloAsked: Settings.get('soloAsked') })) return modeCard(n, rerender);
   const lab = (text) => el('span', { class: 'scene-lab small muted' }, text);
-  const where = growBox('Where are you?', 'the Arrakeen palace, at night');
-  const who = growBox('Who is here?', 'Gurney, two guards');
-  const stakes = growBox('What is at stake?', 'the Duke’s message');
-  const hazard = growBox('What is in the way?', 'a storm, a rival, a locked door (optional)');
+  const where = growBox('Where are you?', 'e.g. the Arrakeen palace, at night');
+  const who = growBox('Who is here?', 'e.g. Gurney, two guards');
+  const stakes = growBox('What is at stake?', 'e.g. the Duke’s message');
+  const hazard = growBox('What is in the way?', 'e.g. a storm, a rival, a locked door (optional)');
   const opening = growBox(S.opening, 'e.g. Night. I reach the manor; its guard captain watches the gate…', 3);
   // Start from a Story Hook (Core book): fills the four fields (the Hazard goes in "in the way"), and
   // on Begin seeds a thread (Plot + Goal), the Character as an NPC and the Location as a place.
@@ -184,19 +218,29 @@ function newSceneCard(c, rerender) {
     [where, who, stakes, hazard].forEach(fire);
   };
   const join = () => {
-    const draft = openingDraft({ where: where.value, who: who.value, stakes: stakes.value, hazard: hazard.value }, (c.identity.name || 'You').split(' ')[0]);
+    const draft = openingDraft({ where: where.value, who: who.value, stakes: stakes.value, hazard: hazard.value }, callName(c.identity.name));
     if (!draft) { showToast('Fill in where, who or what is at stake first.'); return; }
     opening.value = draft; fire(opening); opening.focus();
   };
   [where, who, stakes].forEach((i, k) => i.setAttribute('data-bot', ['scene-where', 'scene-who', 'scene-stakes'][k]));
   opening.setAttribute('data-bot', 'scene-opening');
   hazard.setAttribute('data-bot', 'scene-hazard');
-  const begin = (check) => () => {
-    if (check && !opening.value.trim()) { showToast(S.needOpening); opening.focus(); return; }
+  const begin = (check) => async () => {
+    // No opening written: join the keywords into one rather than stopping (UX bots 2026-12-25: a
+    // newcomer who chose "Alone" was blocked by Begin scene). Nothing at all → ask for an opening.
+    if (check && !opening.value.trim()) {
+      const draft = openingDraft({ where: where.value, who: who.value, stakes: stakes.value, hazard: hazard.value }, callName(c.identity.name));
+      if (!draft) { showToast(S.needOpening); opening.focus(); return; }
+      opening.value = draft;
+    }
+    // A Story Hook whose goal matches a thread you resolved: ask before bringing it back.
+    let reopen = false;
+    const old = hook && stakes.value.trim() === hookToScene(hook).stakes ? resolvedThreadFor(hookToScene(hook).stakes) : null;
+    if (old) reopen = await confirmModal(`“${old.title}” was resolved earlier. Reopen that thread, or start a new one with the same words?`, { okLabel: 'Reopen it', cancelLabel: 'Start a new one' });
     // Drop the keyboard before the card goes away (an iPhone kept its keyboard bar up otherwise).
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const s = hook ? hookToScene(hook) : null;
-    const threadId = hook && stakes.value.trim() === s.stakes ? seedFromHook(hook) : null;
+    const threadId = hook && stakes.value.trim() === s.stakes ? seedFromHook(hook, { reopen }) : null;
     beginScene({ where: where.value.trim(), who: who.value.trim(), stakes: stakes.value.trim(), hazard: hazard.value.trim(), threadId });
     if (opening.value.trim()) appendFeed({ kind: 'frame', text: opening.value.trim() });
     if (check) sceneCheckLine();
@@ -205,7 +249,8 @@ function newSceneCard(c, rerender) {
   const step = (k, title) => el('p', { class: 'scene-step' }, el('span', { class: 'scene-step-n num' }, String(k)), title);
   return el('section', { class: 'card scene-new', 'data-bot': 'scene-new', 'data-bot-n': n, 'data-bot-chaos': Settings.journal() ? getJournal().chaos : '' },
     sceneBand('play'),
-    el('p', { class: 'eyebrow' }, `Scene ${n}`),
+    el('div', { class: 'scene-head-top' }, el('p', { class: 'eyebrow' }, `Scene ${n}`),
+      n > 1 ? el('button', { class: 'chip', 'data-bot': 'story-so-far', onclick: () => chaptersSheet() }, icon('scroll', { size: 14 }), 'Story so far') : null),
     el('h2', { class: 'scene-title' }, 'Set the scene'),
     step(1, 'The keywords'),
     el('div', { class: 'cta-row' }, el('button', { class: 'chip on', 'data-bot': 'scene-hook', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
@@ -234,7 +279,8 @@ function sceneCheckLine() {
   const outcome = sceneCheck(j.chaos, roll);
   const o = ORACLE.chaos.outcomes[outcome];
   const ev = outcome === 'interrupted' ? rollEvent(j) : null;
-  appendFeed({ kind: 'check', outcome, text: `Scene check: ${o.label} — ${o.desc}`, detail: `d10 ${roll} vs Chaos ${j.chaos}`, event: ev ? eventLine(ev) : null });
+  appendFeed({ kind: 'check', outcome, text: `Scene check: ${o.label} — ${o.desc}`, detail: `d10 ${roll} vs Chaos ${j.chaos}`, event: ev ? eventLine(ev) : null,
+    eventFocus: ev ? ev.focus.label : null, eventSubject: ev ? ev.subject : null, eventDesc: ev ? ev.focus.desc : null });
 }
 
 function sceneHeader(scene, c, rerender) {
@@ -298,18 +344,22 @@ function chaptersSheet() {
         : el('p', { class: 'small muted' }, 'Nothing was recorded in this scene.'),
       el('div', { class: 'modal-actions' }, el('button', { class: 'btn', onclick: () => close && close() }, 'Done'))], { sheet: true });
   };
+  let closeList = null;
   const row = (title, sub, items) => el('li', {}, el('button', { class: 'more-row', onclick: read(title, items) },
     el('span', { class: 'more-text' }, el('strong', {}, title), el('span', { class: 'small muted' }, sub)),
     el('span', { class: 'more-chev', 'aria-hidden': 'true' }, '›')));
-  modal([el('h2', {}, 'The story so far'),
+  closeList = modal([el('h2', {}, 'The story so far'),
     el('ul', { class: 'more-list chapters' }, ...[
       legacy.length ? row('Before chapters', `${legacy.length} earlier lines`, legacy) : null,
       ...scenes.map((sc) => {
         const items = all.filter((it) => sceneOf(it) === sc.id);
-        return row(`Chapter ${sc.n} · ${sc.where || 'An unnamed place'}`,
-          [sc.stakes ? `At stake: ${sc.stakes}` : null, sc.ended ? `${items.length} lines` : 'Now playing'].filter(Boolean).join(' · '), items);
+        return row(`Chapter ${sc.n} (scene ${sc.n}) · ${sc.where || 'An unnamed place'}`,
+          [sc.stakes ? `At stake: ${sc.stakes}` : null, sc.ended ? `${items.length} lines` : 'Still going'].filter(Boolean).join(' · '), items);
       }),
-    ].filter(Boolean))], { sheet: true });
+    ].filter(Boolean)),
+    el('p', { class: 'small muted' }, 'Tap a chapter to read it.'),
+    // A Close button (understanding test: no visible way out).
+    el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', 'data-bot': 'story-close', onclick: () => closeList && closeList() }, 'Close'))], { sheet: true });
 }
 
 // ----- story lines -----
@@ -327,13 +377,14 @@ function lineBody(it, rerender, narrateFor, compFor = null) {
   if (it.kind === 'oracle') {
     return [el('p', { class: 'story-sys' }, icon('oracle', { size: 14 }), ` ${it.question ? `“${it.question}” — ` : 'Oracle — '}`,
       el('strong', { class: it.yes ? 'yes' : 'no' }, it.answer)),
-    el('p', { class: 'small muted story-sub' }, `${it.tierLabel} ${it.chance}% · rolled ${it.roll} · homebrew oracle`)];
+    el('p', { class: 'small muted story-sub' }, `${it.tierLabel} ${it.chance}% · rolled ${it.roll} (Yes needed ${it.chance} or less) · homebrew oracle`)];
   }
   if (it.kind === 'check') {
     return [el('p', { class: 'story-sys' }, icon('chaos', { size: 14 }), ` ${it.text}`),
-      it.event ? el('p', { class: 'small story-sub' }, it.event) : null,
-      el('p', { class: 'small muted story-sub' }, `${it.detail} · homebrew solo tool`),
-      narrateFor && rerender && checkOutcome(it) === 'altered' ? alteredBox(narrateFor, rerender) : null];
+      it.event ? el('p', { class: 'small story-sub' }, eventSentence(it)) : null,
+      el('p', { class: 'small muted story-sub' }, `${it.detail}${it.event ? ` · ${it.event.replace(/^Event — /, '')}` : ''} · homebrew solo tool`),
+      narrateFor && rerender && checkOutcome(it) === 'altered' ? alteredBox(narrateFor, rerender) : null,
+      narrateFor && rerender && checkOutcome(it) === 'interrupted' ? interruptedBox(narrateFor, rerender, eventOf(it)) : null];
   }
   if (it.kind === 'combat' || it.kind === 'task') {
     return [el('p', { class: 'story-sys' }, icon(it.kind === 'combat' ? 'swords' : 'hourglass', { size: 14 }), ` ${it.text}`)];
@@ -361,10 +412,53 @@ export function alteredIdeas(ctx = {}, n = 3, rng = Math.random) {
   while (out.length < n && pool.length) out.push(fill(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
   return out.map((t) => t.charAt(0).toUpperCase() + t.slice(1));
 }
+/** The random event on an Interrupted check; lines from before v0.152.0 only carry the event text. */
+export function eventOf(it = {}) {
+  if (it.eventFocus) return { focus: it.eventFocus, subject: it.eventSubject || null, desc: it.eventDesc || '' };
+  const m = /^Event — (.+?)(?: \((.+)\))? · /.exec(it.event || '');
+  const f = m ? ORACLE.eventFocus.find((e) => e.label === m[1]) : null;
+  return m ? { focus: m[1], subject: m[2] || null, desc: f ? f.desc : '' } : null;
+}
+function eventSentence(it) {
+  const ev = eventOf(it);
+  return ev ? `Something else happens: ${ev.desc ? ev.desc.charAt(0).toLowerCase() + ev.desc.slice(1) : ev.focus.toLowerCase()}${ev.subject ? ` (${ev.subject})` : ''}` : it.event;
+}
+/** Ready sentences for an Interrupted check, from the event and the scene (homebrew). Pure. */
+export function interruptedIdeas(ctx = {}, ev = null, n = 3, rng = Math.random) {
+  const all = ORACLE.interrupted.ideas;
+  const pool = [...((ev && all[ev.focus]) || all['A stranger arrives'])];
+  const where = String(ctx.where || '').trim();
+  // A thread event needs a question, a person event a person (retry: "moves “Thufir Hawat” closer to an answer").
+  const threadish = ev && /^Thread/.test(ev.focus);
+  const subject = (ev && ev.subject) || (threadish ? (ctx.thread || ctx.stakes || 'what you came for') : (ctx.who || 'someone from your past'));
+  const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You').replace(/\{subject\}/g, subject)
+    .replace(/\{where\}/g, where ? (/^the\s/i.test(where) ? where.replace(/^The\s/, 'the ') : `the ${where}`) : 'this place')
+    .replace(/\{who\}/g, ctx.who || 'Someone here');
+  const out = [];
+  while (out.length < n && pool.length) out.push(fill(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
+  return out.map((t) => t.charAt(0).toUpperCase() + t.slice(1));
+}
+function interruptedBox(c, rerender, ev) {
+  const box = growBox('What happens instead?', 'e.g. A stranger walks in and asks for me by name…', 2);
+  box.setAttribute('data-bot', 'interrupted-text');
+  box.classList.add('suggest');
+  const sc = currentScene() || {};
+  const th = (getJournal().threads || []).find((t) => t.id === sc.threadId && t.status !== 'resolved');
+  const ideas = el('div', { class: 'altered-ideas' });
+  const deal = () => ideas.replaceChildren(...interruptedIdeas({ ...sceneCtx(c), thread: th ? th.title : '', stakes: sc.stakes || '' }, ev).map((t) =>
+    el('button', { class: 'chip', 'data-bot': 'interrupted-idea', onclick: () => { box.value = t; box.dispatchEvent(new Event('input')); box.focus(); } }, t)),
+  el('button', { class: 'chip', 'aria-label': 'Other ideas', onclick: deal }, icon('d20', { size: 14 }), 'Other ideas'));
+  deal();
+  const post = () => { if (!box.value.trim()) { showToast('Write what happens instead, or tap an idea.'); return; } appendFeed({ kind: 'note', text: box.value.trim(), characterName: c.identity.name || '' }); rerender(); };
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); post(); } });
+  return el('div', { class: 'altered', 'data-bot': 'interrupted' },
+    el('p', { class: 'small' }, HELP.scene.interrupted, el('span', { class: 'muted' }, ` · ${ORACLE.interrupted.note}`)),
+    ideas, el('div', { class: 'narrate' }, box, el('button', { class: 'btn btn-sm', 'data-bot': 'interrupted-add', onclick: post }, 'Add')));
+}
 function sceneCtx(c) {
   const sc = currentScene() || {};
   const who = String(sc.who || '').split(/\s*(?:,|;|\band\b)\s*/i)[0].replace(/\s*\(.*$/, '').trim();
-  return { name: (c.identity.name || 'You').split(' ')[0], where: sc.where || '', who };
+  return { name: callName(c.identity.name), where: sc.where || '', who };
 }
 function alteredBox(c, rerender) {
   const box = growBox('What is different?', 'e.g. The riot has already started…', 2);
@@ -412,15 +506,15 @@ function rollLine(r, rerender, narrateFor, compFor = null) {
       // Result-aware idea: success / extra successes / failure, with the scene's place and first person here.
       const sc = currentScene() || {};
       const who = String(sc.who || '').split(/\s*(?:,|;|\band\b)\s*/i)[0].replace(/\s*\(.*$/, '').trim();
-      return { passed, momentum: r.momentumDelta || 0, complications: r.complications || 0, name: (narrateFor.identity.name || 'You').split(' ')[0], where: sc.where || '', who };
+      return { passed, momentum: r.momentumDelta || 0, complications: r.complications || 0, name: callName(narrateFor.identity.name), where: sc.where || '', who };
     }, 'Stuck? Roll an idea for what happened'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
 
   }
   // Name the complication stays under the roll until it is named, even after you add a line (play
   // session: the button vanished once "Say what happened" was added, so the complication was lost).
   const ch0 = compFor || narrateFor;
-  if (ch0 && rerender && r.complications) out.push(el('button', { class: 'chip narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
-      const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true.', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
+  if (ch0 && rerender && r.complications) out.push(el('button', { class: 'chip on narrate-comp', 'data-bot': 'name-complication', onclick: async () => {
+      const name = await promptModal('Name the complication — it becomes a trait on your character until it stops being true (tap it on the sheet to see how it goes away).', { placeholder: 'e.g. Twisted ankle', okLabel: 'Add trait', wrap: (i) => withSpark(i, 'complication', { skill: r.skill }, 'Roll a complication from the book') });
       if (!name) return;
       const ch = getCharacter(ch0.id) || ch0;
       saveCharacter({ ...ch, traits: [...(ch.traits || []), { name, negative: true, source: 'complication' }] });
@@ -463,7 +557,7 @@ export function loopStep(lines = [], name = 'You') {
   if (last.kind === 'check') {
     const out = checkOutcome(last);
     if (out === 'altered') return { lit: [1, 2], text: fill(L.altered), choices: [], focus: 'altered' };
-    if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), choices: [], focus: null };
+    if (out === 'interrupted') return { lit: [1, 2], text: fill(L.interrupted), choices: [], focus: 'interrupted' };
     return decide(fill(L.afterCheck));
   }
   // After a line you wrote (not a thread change or a complication note), also offer + Thread.
@@ -471,16 +565,20 @@ export function loopStep(lines = [], name = 'You') {
   return decide(fill(L.next), ['roll', 'write', 'ask', ...(own ? ['thread'] : [])]);
 }
 
-function loopCard(lines, c) {
-  const st = loopStep(lines, (c.identity.name || 'You').split(' ')[0]);
+function loopCard(lines, c, rerender) {
+  const st = loopStep(lines, callName(c.identity.name));
   return el('section', { class: 'loop-card', 'aria-label': 'What to do next', 'data-bot': 'loop', 'data-bot-step': st.lit.join(',') },
-    el('ol', { class: 'loop-strip' }, ...HELP.loop.steps.map((t, i) =>
+    // "Ask if unsure" only when Ask is there (solo play); with a GM you ask the GM.
+    el('ol', { class: 'loop-strip' }, ...HELP.loop.steps.map((t, i) => (i === 3 && !Settings.journal() ? null :
       el('li', { class: st.lit.includes(i + 1) ? 'on' : '', 'aria-current': st.lit.includes(i + 1) ? 'step' : null },
-        el('span', { class: 'loop-n num' }, String(i + 1)), el('span', {}, t)))),
+        el('span', { class: 'loop-n num' }, String(i + 1)), el('span', {}, t)))).filter(Boolean)),
     el('p', { class: 'loop-text' }, st.text),
     // One row per choice instead of a run-on line of arrows (Ask only with solo play on).
     st.choices.length ? el('dl', { class: 'loop-choices small' }, ...st.choices.filter((id) => id !== 'ask' || Settings.journal())
-      .flatMap((id) => [el('dt', {}, HELP.loop.choices[id][0]), el('dd', {}, HELP.loop.choices[id][1])])) : null,
+      // + Thread is a button right here (understanding test: the chip under the scene header was out of view).
+      .flatMap((id) => [el('dt', {}, HELP.loop.choices[id][0]), el('dd', {}, id === 'thread' && rerender
+        ? el('button', { class: 'chip', 'data-bot': 'loop-thread', onclick: () => addThreadPrompt(rerender) }, icon('plus', { size: 14 }), 'Thread')
+        : HELP.loop.choices[id][1])])) : null,
     // How to pick a skill, only while you are deciding: folded away under "Which skill?", one row per skill.
     st.focus ? null : skillGuide(c));
 }
@@ -535,6 +633,7 @@ function beginCard(items, rerender) {
     el('p', { class: 'eyebrow' }, 'Welcome back'),
     el('h3', {}, 'Last time'),
     recapList(sessionRecap(items)),
+    el('p', { class: 'small' }, HELP.scene.welcomeNext),
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn', 'data-bot': 'begin-session', onclick: () => { appendFeed({ kind: 'session' }); rerender(); } }, icon('star', { size: 18 }), ' Begin session'),
       el('button', { class: 'chip', onclick: () => { welcomedBack = true; rerender(); } }, 'Not now')));
@@ -548,9 +647,11 @@ function endSheetFor(kind, rerender) {
   const scene = currentScene();
   const closesScene = !!scene;
   const askControl = solo && closesScene;
+  const ch = getCharacter(currentCharacterId()) || listCharacters()[0];
+  const who = callName(ch && ch.identity && ch.identity.name);
   let inControl = null;
   const ctl = askControl ? el('div', { class: 'cta-row' }) : null;
-  const drawCtl = () => ctl && ctl.replaceChildren(...[[true, 'In control (−1)'], [false, 'Not in control (+1)']].map(([v, label]) =>
+  const drawCtl = () => ctl && ctl.replaceChildren(...[[true, 'Yes, mostly'], [false, 'No, not really']].map(([v, label]) =>
     el('button', { class: 'chip' + (inControl === v ? ' on' : ''), 'aria-pressed': inControl === v ? 'true' : 'false', 'data-bot': 'in-control', 'data-bot-value': v ? 'yes' : 'no',
       onclick: () => { inControl = v; drawCtl(); } }, label)));
   drawCtl();
@@ -558,7 +659,7 @@ function endSheetFor(kind, rerender) {
   const rules = [closesScene ? LIFECYCLE_RULES.scene : null, kind === 'adventure' ? LIFECYCLE_RULES.adventure : null].filter(Boolean);
   const label = kind === 'adventure' ? 'End adventure' : 'End scene';
   const go = async () => {
-    if (askControl && inControl == null) { showToast('Were you in control? Tap one.'); return; }
+    if (askControl && inControl == null) { showToast(`Did things go ${who}’s way? Tap Yes or No.`); return; }
     close();
     const before = getJournal().chaos;
     const review = threads ? threads.value() : null;
@@ -572,8 +673,9 @@ function endSheetFor(kind, rerender) {
   };
   const close = modal([el('div', { class: 'end-sheet', 'data-bot': 'end-sheet', 'data-bot-kind': kind },
     el('h2', {}, kind === 'adventure' ? 'End the adventure' : 'End the scene'),
-    askControl ? el('h3', { class: 'sub' }, 'Were you in control?') : null,
-    askControl ? el('p', { class: 'small muted' }, `In control lowers Chaos, out of control raises it (homebrew). Chaos ${getJournal().chaos}.`) : null,
+    kind === 'adventure' ? el('p', {}, `${who} is kept. Afterwards you can buy one improvement and start a new adventure.`) : null,
+    askControl ? el('h3', { class: 'sub' }, `Did things go ${who}’s way?`) : null,
+    askControl ? el('p', { class: 'small muted' }, `Yes makes the next scenes calmer (Chaos −1); no makes them wilder (+1). Homebrew solo tool. Chaos now ${getJournal().chaos}.`) : null,
     ctl,
     threads ? el('h3', { class: 'sub' }, 'Did any thread move?') : null,
     threads ? threads.node : null,
@@ -682,7 +784,8 @@ function askSheet(rerender) {
     close(); rerender();
   };
   const close = modal([el('h2', {}, 'Ask the oracle'), q,
-    el('p', { class: 'small muted' }, `How likely? (Chaos ${j.chaos}) · homebrew, not official rules`),
+    el('p', { class: 'small' }, 'The app rolls the answer for you. Pick how likely a yes is, given the story so far.'),
+    el('p', { class: 'small muted' }, `Chaos ${j.chaos} · a solo extra (homebrew), fine to use`),
     el('div', { class: 'ask-tiers' }, ...ORACLE.yesNo.tiers.map((t) =>
       el('button', { class: 'btn secondary', 'data-bot': 'ask-tier', 'data-bot-tier': t.id, 'data-bot-chance': yesChanceFor(t.yes, j.chaos), onclick: ask(t) }, `${t.label} · ${yesChanceFor(t.yes, j.chaos)}%`)))], { sheet: true });
   setTimeout(() => q.focus(), 50);
@@ -696,6 +799,7 @@ function endSheet(rerender) {
     el('div', { class: 'intent' },
       row('hourglass', 'End scene', `Close this chapter. Momentum −${DATA.momentumRules.sceneDecay}, temporary assets expire.`, () => endSheetFor('scene', rerender)),
       row('flag', 'End adventure', `Closes the scene too. Determination resets, challenged statements recover, one advance can be bought.`, () => endSheetFor('adventure', rerender)),
-      row('star', 'New session', 'See a recap, then start a fresh page. No rules change.', () => newSession(rerender)))],
+      row('star', 'New session', 'See a recap, then start a fresh page. No rules change.', () => newSession(rerender))),
+    el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', 'data-bot': 'end-cancel', onclick: () => close() }, 'Cancel'))],
   { sheet: true });
 }

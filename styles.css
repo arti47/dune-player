@@ -1186,7 +1186,7 @@ html[data-theme="dark"] .die.miss { --die-bg: color-mix(in srgb, var(--text) 20%
 .defeat-block > summary::-webkit-details-marker { display: none; }
 .defeat-block > summary h3.sub { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-height: 44px; }
 .defeat-block > summary h3.sub .icon { color: var(--accent); }
-.defeat-sum { margin-left: auto; font: 600 var(--fs-sm) var(--display); color: var(--text); letter-spacing: .02em; text-transform: none; }
+.defeat-sum { display: block; margin: 2px 0 0 calc(16px + var(--sp-1)); font: 600 var(--fs-sm) var(--display); color: var(--text); letter-spacing: .02em; text-transform: none; }
 .defeat-block.is-defeated { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, transparent); }
 .defeat-block .task-foot { flex-wrap: wrap; }
 .defeat-block .stepper { gap: var(--sp-1); }
@@ -1710,7 +1710,7 @@ body:has(.choice-dock) .feed-head { position: static; }
 .verb .icon { color: var(--accent); }
 .verb-name { font: 600 var(--fs-2xs) var(--display); letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .verb-num { font-size: var(--fs-2xs); color: var(--muted); }
-.choice-more { display: flex; gap: var(--sp-1); margin-top: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+.choice-more { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-2); }   /* wraps: every choice in view (End was cut off at the edge) */
 .choice-more::-webkit-scrollbar { display: none; }
 .choice-more .chip { flex: none; white-space: nowrap; }
 body:has(.choice-dock) .toast-region { bottom: auto; top: calc(var(--header-h) + var(--sp-2)); }
@@ -1792,3 +1792,24 @@ summary[data-bot=npc-entry] { min-height: 44px; display: flex; align-items: cent
 .loop-choices { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 0; }
 .loop-choices dt { color: var(--muted); }
 .loop-choices dd { margin: 0; font-weight: 600; }
+
+/* After End adventure: the story stays reachable (understanding test 2026-12-25). */
+.end-card { border-color: var(--accent); }
+.end-card h2 { margin: var(--sp-1) 0; }
+
+/* Roll ritual: the drive rule in normal text under the question (understanding test 2026-12-25). */
+.ritual-hint { font-size: var(--fs-base); margin: 0 0 var(--sp-2); }
+.roll-explain { margin: var(--sp-2) 0; font-size: var(--fs-md); }
+body.fab-off .roll-fab { display: none; }
+.token-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; max-width: 64px; }
+.token-name { font-size: var(--fs-2xs); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.conflict-next-hint { margin-top: var(--sp-2); white-space: normal; text-align: left; }
+.defeat-explain { margin: var(--sp-2) 0; }
+.hero-blurb { font-size: var(--fs-2xs); color: var(--muted); line-height: 1.15; text-align: center; }
+body.simple .screen-lead.start-here { display: block; }   /* kept in Simple mode: it says what the page is for */
+.trait-open { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 0; }
+/* Defeat count on its own line under the heading (retry: it was drawn over "? How to use"). */
+.defeat-block > summary { flex-wrap: wrap; }
+.defeat-block > summary::after { order: 1; }
+.defeat-block > summary .defeat-sum { order: 2; flex-basis: 100%; margin: 0 0 var(--sp-2) calc(16px + var(--sp-2)); }
+.ritual-hint { font-weight: 600; }

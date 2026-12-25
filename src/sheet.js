@@ -206,6 +206,9 @@ function sheetTabBar() {
 }
 
 function sheetBody(c) {
+  // The floating Roll button stays off the Advancement tab, where it covered Purchase an advance
+  // (understanding test 2026-12-25).
+  document.body.classList.toggle('fab-off', sheetTab === 'advance');
   const id = c.identity;
   const statChip = (name, val) => el('div', { class: 'stat-chip' }, el('span', {}, name), el('strong', {}, String(val)),
     pips(Math.max(0, Math.min(5, val - 3)), 5, { label: `${name} ${val} of 8`, cls: 'pips-stat' }));
@@ -218,6 +221,7 @@ function sheetBody(c) {
         el('div', { class: 'radar-pair' },
           radar(DATA.skills.map((s) => ({ label: s.name, value: c.skills[s.id] })), { cls: 'radar-skills', size: 130 }),
           radar(Object.keys(c.drives).map((d) => ({ label: driveName(d), value: c.drives[d] })), { cls: 'radar-drives', size: 130 })),
+        el('p', { class: 'small muted' }, 'Skills are how you act, drives are why. Each is 4–8; higher is better. Skill + drive = the number to roll under.'),
         el('h3', { class: 'sub' }, 'Skills'),
         el('div', { class: 'stat-grid' }, ...DATA.skills.map((s) => statChip(s.name, c.skills[s.id]))),
         el('h3', { class: 'sub' }, 'Drives'),
@@ -378,7 +382,7 @@ function rollLogSection() {
               const before = getRollLog(); deleteRollAt(i); refresh();
               undoToast('Roll deleted', () => { restoreRollLog(before); refresh(); });
             } }, '×'))))
-      : el('p', { class: 'small muted' }, 'No rolls yet — tap the d20 button.'));
+      : el('p', { class: 'small muted' }, 'No rolls yet — tap Roll.'));
 }
 
 // ---------- Drive statements: challenge / recover (§3.8) ----------
@@ -389,6 +393,8 @@ function statementsSection(c) {
   const challengeLocked = c.creationInPlay.active && !c.creationInPlay.complete;
   return el('div', {},
     el('h3', { class: 'sub' }, 'Drive statements', cite('Drive statements')),
+    // One line on what these are (understanding test: drive statements and Comply/Challenge were unexplained).
+    el('p', { class: 'small muted' }, 'What your character believes. When a roll goes against a belief, Comply (take a complication) or Challenge (cross it out) — either earns 1 Determination.'),
     el('ul', { class: 'stmt-list' }, ...entries.map(([drive, s]) =>
       el('li', { class: 'stmt-item' + (s.challenged ? ' challenged' : '') },
         el('div', { class: 'small' },
@@ -495,16 +501,38 @@ function traitsSection(c) {
       el('div', {},
         actionChip('determination', 'Declaration', () => declarationDialog(c)),
         actionChip('plus', 'Add', () => addTraitDialog(c), { aria: 'Add trait' }))),
+    el('p', { class: 'small muted' }, 'Words that describe your character and can make rolls easier or harder. Declaration: spend 1 Determination to state a new true fact as a trait.'),
     (c.traits || []).length
       ? el('div', { class: 'trait-list' }, ...c.traits.map((t, i) =>
-          el('span', { class: 'pill' + (t.negative ? ' neg' : '') }, t.name,
+          el('span', { class: 'pill' + (t.negative ? ' neg' : '') },
+            // A complication is tappable: how it goes away (understanding test — both players looked for "rest").
+            t.negative ? el('button', { class: 'trait-open', 'data-bot': 'complication', 'aria-label': `${t.name}: how it goes away`, onclick: () => complicationSheet(c, i) }, t.name) : t.name,
             t.source ? el('span', { class: 'trait-src' }, ` ${sourceLabel(t.source)}`) : null,
             el('button', { class: 'pill-x', 'aria-label': `Remove ${t.name}`,
               onclick: () => {
                 saveCharacter({ ...c, traits: c.traits.filter((_, j) => j !== i) }); refresh();
                 undoToast(`Removed ${t.name}`, () => { saveCharacter(c); refresh(); });
               } }, '×'))))
-      : el('p', { class: 'small muted' }, 'No traits.'));
+      : el('p', { class: 'small muted' }, 'No traits.'),
+    (c.traits || []).some((t) => t.negative) ? el('p', { class: 'small muted' }, 'Tap a complication to see how it goes away.') : null);
+}
+
+/** How a complication goes away (§3.6): it stops being true · add Threat to remove it now · an ally
+ *  fixes it with a test (numbers from DATA.complications). The game has no rest rule; this is the book's way. */
+function complicationSheet(c, i) {
+  const t = c.traits[i];
+  const remove = (msg) => { const cur = getCharacter(c.id) || c; saveCharacter({ ...cur, traits: cur.traits.filter((x, j) => !(j === i && x.name === t.name)) }); showToast(msg); refresh(); };
+  const opt = (ico, title, sub, fn, bot) => el('button', { class: 'intent-opt', 'data-bot': bot, onclick: () => { close(); fn(); } },
+    el('span', { class: 'intent-ico' }, icon(ico, { size: 22 })),
+    el('span', { class: 'intent-text' }, el('strong', {}, title), el('span', { class: 'small muted' }, sub)));
+  const cost = DATA.complications.buyOffThreat;
+  const close = modal([el('h2', {}, t.name),
+    el('p', {}, 'A complication lasts until it stops being true. There is no rest rule; it goes away one of these ways:'),
+    el('div', { class: 'intent' },
+      opt('check', 'It is no longer true', 'The story fixed it (time passed, it was treated, you got away). Remove it.', () => remove(`${t.name} removed`), 'comp-gone'),
+      opt('threat', `Add ${cost} Threat to remove it now`, 'The GM gets the Threat to use later.', () => { const p = getPools(); savePools({ ...p, threat: (p.threat || 0) + cost }); remove(`${t.name} removed · Threat +${cost}`); }, 'comp-threat'),
+      opt('group', 'An ally fixes it', `${DATA.complications.removal[1]}. Remove it here if they succeed.`, () => showToast('Roll the ally’s test, then tap the complication again and choose “It is no longer true”.'), 'comp-ally')),
+    el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', onclick: () => close() }, 'Keep it'))], { sheet: true });
 }
 
 function addTraitDialog(c) {
@@ -575,6 +603,7 @@ function assetsSection(c) {
   return el('div', {},
     el('div', { class: 'section-head' },
       el('h3', { class: 'sub' }, `Assets · ${permCount}/${cap} permanent`, cite('Assets & wealth')),
+      el('p', { class: 'small muted' }, 'Gear, allies and resources your character can use. A useful asset can make a roll possible or count for more.'),
       actionChip('plus', 'Add', () => addAssetDialog(c), { aria: 'Add asset' })),
     (c.assets || []).length
       ? el('ul', { class: 'asset-list' }, ...c.assets.map((a, i) => assetRow(c, a, i, cap, permCount)))
@@ -670,12 +699,15 @@ function advancementSection(c) {
     help('advancement'),
     el('p', { class: 'small muted' }, gated
       ? 'Advance already purchased this adventure — resets on End adventure.'
-      : 'Earn points from play; spend between adventures (max 1 advance per adventure).'),
+      : 'Spend points between adventures (max 1 advance per adventure).'),
+    // Buy first (retry: the button sat below the fold, under the earn buttons).
+    el('div', { class: 'cta-row' }, buyBtn),
+    el('h3', { class: 'sub' }, 'Earn points'),
+    el('p', { class: 'small muted' }, 'Tap one when it happens in play (or when your GM awards it) — not as free points.'),
     earnRow,
     el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Adjust points'),
       stepper(adv.points, (v) => { saveCharacter({ ...c, advancement: { ...adv, points: Math.max(0, v) } }); refresh(); },
         { min: 0, max: 999, label: 'points' })),
-    el('div', { class: 'cta-row' }, buyBtn),
     (adv.log && adv.log.length)
       ? el('details', { class: 'tips' }, el('summary', {}, `Advancement log (${adv.log.length})`),
           el('ul', {}, ...adv.log.slice(-8).reverse().map((l) => el('li', { class: 'small' }, l))))

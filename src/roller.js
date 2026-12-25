@@ -52,6 +52,23 @@ function buyCost(n) {
  *  complication threshold (default 20 = Normal range; lower when the GM raises the range) = a
  *  complication. */
 /** Ring showing successes against the Difficulty (full when met; Difficulty 0 counts as met). */
+/** The result in plain words: how many successes against what was needed, why a die counts double,
+ *  what a complication die means, and what Succeed at a cost did. Pure (exported for tests). */
+export function resultWords({ dice = [], successes = 0, diff = 0, passed = false, sacOn = false, tn = 0, comp = 20, complications = 0 } = {}) {
+  const n = (k, w) => `${k} ${w}${k === 1 ? '' : (w.endsWith('s') ? 'es' : 's')}`;
+  const out = [];
+  if (sacOn) out.push(`Succeeded at a cost: counts as exactly ${n(diff, 'success')} (what you needed), plus one complication.`);
+  else if (passed) out.push(`${n(successes, 'success')} — you needed ${diff}.${successes > diff ? ` The ${successes - diff} extra become${successes - diff === 1 ? 's' : ''} Momentum.` : ''}`);
+  else {
+    const over = dice.filter((d) => !d.success).map((d) => d.value);
+    out.push(`${n(successes, 'success')} — you needed ${diff}.${over.length ? ` ${over.join(' and ')} ${over.length === 1 ? 'is' : 'are'} over ${tn}, so ${over.length === 1 ? 'it misses' : 'they miss'}.` : ''}`);
+  }
+  const crits = dice.filter((d) => d.crit).map((d) => d.value);
+  if (crits.length && !sacOn) out.push(`${crits.join(' and ')} count${crits.length === 1 ? 's' : ''} double (a 1, or a die at or under your skill with a focus).`);
+  if (complications && !sacOn) out.push(`${comp >= 20 ? 'A 20' : `A ${comp} or more`} is a complication: ${passed ? 'it worked, but something goes wrong too' : 'something goes wrong as well'}. You’ll name it next.`);
+  return out.join(' ');
+}
+
 function successRing(successes, diff, passed) {
   const r = 20, c = 2 * Math.PI * r;
   const frac = diff > 0 ? Math.min(1, successes / diff) : 1;
@@ -598,6 +615,9 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       verdict,
       el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `${SKILLS.find((s) => s.id === cfg.skill).name} + ${driveName(cfg.drive)} · TN ${tn()}${isNovice() ? ` (${HELP.plain.tn})` : ''} · Difficulty ${diff}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}${cfg.architect ? ' · Architect' : ''}${cfg.voice ? ` · +${cfg.voice} Voice` : ''}${cfg.otherMemory && om ? ` · +${om.auto.count} ${om.name}` : ''}`),
       el('div', { class: 'dice-row' }, ...dice.map(dieChip)),
+      // What the dice mean, in words (understanding test 2026-12-25: "2 of 1", "Short by 1" and the red
+      // 20 were read only half right).
+      el('p', { class: 'roll-explain', 'data-bot': 'roll-explain' }, resultWords({ dice, successes, diff, passed, sacOn, tn: tn(), comp: compThreshold(), complications })),
       assistDice.length ? el('div', {},
         el('p', { class: 'small muted' }, leaderOwn >= 1 ? 'Assist dice' : 'Assist dice (void — you scored 0 successes)'),
         el('div', { class: 'dice-row' }, ...assistDice.map((a) => el('span', {

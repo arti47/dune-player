@@ -1,6 +1,6 @@
 // screens.js — top-level screens: home, rules library, settings/about.
 
-import { el, esc, capitalize } from './core.js';
+import { el, esc, capitalize, callName } from './core.js';
 import { Settings, TOGGLE_DEFS } from './settings.js';
 import { showToast } from './ui.js';
 import { listCharacters, currentCharacterId, exportAll, importAll, wipeData, WIPE_CATEGORIES } from './store.js';
@@ -44,14 +44,15 @@ let welcomeSlide = (() => { try { return Number(sessionStorage.getItem('imperium
 function setWelcomeSlide(n) { welcomeSlide = n; try { sessionStorage.setItem('imperium.welcomeSlide', String(n)); } catch { /* private mode */ } }
 // A first name for the hero grid, skipping titles ("Duke Leto Atreides" → "Leto").
 // Some are known by their surname (play session: "Wellington", "Glossu", "Hasimir" were unfamiliar).
-const KNOWN_AS = { 'Dr. Wellington Yueh': 'Yueh', 'Glossu Rabban (the Beast)': 'Rabban', 'Count Hasimir Fenring': 'Fenring' };
-const shortName = (n) => { if (KNOWN_AS[n]) return KNOWN_AS[n]; const w = String(n).split(/\s+/); return w.find((x) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(x)) || w[0]; };
+const shortName = callName;
 // The 12-hero grid on the last welcome slide: one Tab stop, arrow keys move between heroes
 // (roving focus in a toolbar), Home/End jump to the ends. Tapping is unchanged.
 function heroGrid() {
   const btns = PREGENS.map((pg, k) => el('button', {
     class: 'hero-pick-btn', tabindex: k === 0 ? '0' : '-1', onclick: () => instantiatePregen(pg, 'home'), 'aria-label': `Play ${pg.identity.name}` },
-    medallion(pg.identity, 52), el('span', { class: 'small' }, shortName(pg.identity.name))));
+    medallion(pg.identity, 52), el('span', { class: 'small' }, shortName(pg.identity.name)),
+    // One line about who they are (understanding test: twelve bare names meant nothing to a beginner).
+    pg.traits && pg.traits[0] ? el('span', { class: 'hero-blurb' }, pg.traits[0].name) : null));
   const grid = el('div', { class: 'hero-pick', role: 'toolbar', 'aria-label': 'Pick a hero' }, ...btns);
   grid.addEventListener('keydown', (e) => {
     const i = btns.indexOf(document.activeElement);
@@ -586,6 +587,7 @@ export function renderRules(root, { probe = false } = {}) {
   }
   root.append(
     sceneBand('library'),
+    el('p', { class: 'screen-lead start-here' }, 'A reference — nothing to do here. Start with “Start here” below, or search for a word.'),
     el('div', { class: 'rules-searchbar' }, search, empty), ...groupEls);
 
   // T38 citation: if a rules link brought us here, scroll its card into view + highlight it.
@@ -911,6 +913,7 @@ export function renderSettings(root) {
   // Grouped (UI overhaul Stage 5): the everyday groups open, the rest folded to one line each.
   setAppHelp(help('settings'));
   root.append(
+    el('p', { class: 'screen-lead start-here' }, 'Change only what you want — nothing here is required.'),
     foldCard('appearance', 'Appearance', true,
       el('div', { class: 'toggle-row' },
         el('label', {}, el('div', {}, 'Theme'), el('div', { class: 'small muted' }, 'System follows your device.')),

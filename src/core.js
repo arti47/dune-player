@@ -1,7 +1,7 @@
 // core.js — foundational constants, DOM/util helpers, raw d20 functions. No imports.
 
 export const APP_NAME = 'Imperium Player';
-export const APP_VERSION = '0.151.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
+export const APP_VERSION = '0.152.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
 
 // ---------- DOM helpers ----------
 export const qs = (sel, root = document) => root.querySelector(sel);
@@ -41,6 +41,17 @@ export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/** The name to use in a sentence: titles skipped, known short forms kept ("Duke Leto Atreides" →
+ *  "Leto", "Dr. Wellington Yueh" → "Yueh"). Used by the story, the roll steps and the hero picker. */
+const KNOWN_AS = { 'Dr. Wellington Yueh': 'Yueh', 'Glossu Rabban (the Beast)': 'Rabban', 'Count Hasimir Fenring': 'Fenring' };
+export function callName(n) {
+  const name = String(n || '').trim();
+  if (!name) return 'You';
+  if (KNOWN_AS[name]) return KNOWN_AS[name];
+  const w = name.split(/\s+/);
+  return w.find((x) => !/^(Duke|Lady|Lord|Dr\.?|Count|Countess|Baron|Baroness|Sir|Reverend|Mother|Prince|Princess)$/i.test(x)) || w[0];
 }
 
 export function capitalize(s) {

@@ -93,6 +93,8 @@ function build(root, render) {
 function renderPicker(root, render) {
   root.append(el('section', { class: 'card' },
     el('h2', {}, 'Learn to play'),
+    // The instruction first, so it is in view (understanding test: the heading scrolled off).
+    el('p', {}, 'Pick a hero for the lessons. Your own game and characters stay as they are.'),
     helpFrom({
       steps: [
         'Each lesson is a few minutes long and teaches one idea by doing it.',
@@ -104,7 +106,6 @@ function renderPicker(root, render) {
     }, 'How the tutorial works'),
     el('p', { class: 'small muted' },
       'A short tour of the game. You roll real dice rules, but the dice are set so each example works. Nothing here changes your saved characters.'),
-    el('p', { class: 'small' }, 'First, pick a character to learn with:'),
     el('ul', { class: 'char-list' }, ...PREGENS.map((p) => el('li', {},
       el('button', { class: 'btn secondary', style: 'width:100%;text-align:left',
         onclick: () => { sandbox = makeSandbox(p); Settings.setTutorial({ pregenId: p.pregenId }); render(); } },
@@ -438,7 +439,7 @@ function createBeats(sandbox) {
   return [
     { title: 'From demo to keeper', render: (b) => {
       b.append(
-        el('p', { class: 'small' }, `Everything so far ran on ${c.identity.name} in a sandbox — nothing you did was saved. This lesson is different: it opens the app’s real 8-step wizard and builds a character you keep.`),
+        el('p', { class: 'small' }, `Everything so far ran on ${c.identity.name} in a sandbox — nothing you did was saved. This lesson is different: it opens the app’s real character wizard (eight steps, then a Review) and builds a character you keep.`),
         el('p', { class: 'small muted' }, 'You can lean on what you learned here, or try something completely new.'));
     } },
     { title: 'The eight steps', render: (b) => {

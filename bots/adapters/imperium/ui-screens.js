@@ -52,6 +52,8 @@ module.exports = {
     await u.wait(300);
     await u.closeDialogs();
     await u.tap("nav", { where: { route: "table" } });
+    await u.wait(300);
+    if (await u.has("play-mode")) await u.tap("play-mode", { where: { value: "gm" } });   // asked once at the first scene (v0.152.0)
     await u.waitFor("scene-new", null, 2000);
     await u.type("scene-where", "The Arrakeen palace, at night");
     await u.type("scene-who", "Thufir Hawat");

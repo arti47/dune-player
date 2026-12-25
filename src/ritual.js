@@ -6,7 +6,7 @@
 // Determination re-rolls, talents, succeed at a cost) runs through the one engine in roller.js.
 // "More options" opens the same dialog unrolled, with the choices filled in.
 
-import { el } from './core.js';
+import { el, callName } from './core.js';
 import { icon } from './icons.js';
 import { modal } from './ui.js';
 import { openRollDialog } from './roller.js';
@@ -14,7 +14,6 @@ import { driveName } from './content.js';
 import { DATA } from '../data.js';
 import { Settings } from './settings.js';
 import { withSpark } from './spark.js';
-import { isNovice } from './help.js';
 import { HELP } from '../data-help.js';
 
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
@@ -44,7 +43,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     el('h2', { id: 'ritual-title' }, title),
     Settings.level() === 'novice' ? el('p', { class: 'small muted ritual-guide' }, GUIDE[n]) : null);
   const back = () => el('button', { class: 'chip', onclick: () => { st.step--; draw(); } }, icon('undo', { size: 14 }), 'Back');
-  const first = (c.identity && c.identity.name ? c.identity.name : 'You').split(' ')[0];
+  const first = callName(c.identity && c.identity.name);
   const fill = (t) => t.replace(/\{name\}/g, first);
   // The plain verb and the book's skill name together (play session: "Figure out" vs "Understand 5").
   const skillLabel = (id) => { const name = DATA.skills.find((s) => s.id === id).name; const v = HELP.verbs[id]; return v && v !== name ? `${v} (${name})` : name; };
@@ -65,16 +64,19 @@ export function openRollRitual(c, onDone = null, opts = {}) {
     const actionBox = opts.verb ? el('input', { type: 'text', class: 'ritual-action', 'data-bot': 'ritual-action', value: st.action,
       placeholder: `${opts.verb}… what exactly? (optional)`, 'aria-label': 'What do you try?' }) : null;
     if (actionBox) actionBox.addEventListener('input', () => { st.action = actionBox.value; });
+    // The "true, not biggest" rule sits right under the question in normal text (understanding test:
+    // the hurried reader picked the biggest number; the hint was small grey text below the box).
     return [head(fill(HELP.scene.driveQ), 1),
+      el('p', { class: 'ritual-hint', 'data-bot': 'drive-hint' }, fill(HELP.scene.driveHint)),
       el('p', { class: 'ritual-skill-line small' }, el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
       actionBox ? withSpark(actionBox, 'action', {}, 'Roll homebrew words') : null,
-      el('p', { class: 'small muted', 'data-bot': 'drive-hint' }, fill(HELP.scene.driveHint)),
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {
         const s = c.driveStatements && c.driveStatements[id];
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
         return el('button', { class: 'ritual-row', 'data-bot': 'ritual-drive', 'data-bot-drive': id, 'data-bot-rating': c.drives[id], 'data-bot-tn': sk + c.drives[id],
           'data-bot-statement': s && s.text && !s.challenged ? 'yes' : 'no', onclick: () => { st.drive = id; st.step = 2; draw(); } },
-          el('span', { class: 'ritual-row-tn' + (isNovice() ? ' gloss' : '') }, el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, isNovice() ? 'or under' : 'TN')),
+          // "Roll 14 or under", not a bare "14 TN" (TN was never explained on screen).
+          el('span', { class: 'ritual-row-tn gloss', 'aria-label': `Roll ${sk + c.drives[id]} or under` }, el('span', {}, 'Roll'), el('strong', { class: 'num' }, String(sk + c.drives[id])), el('span', {}, 'or under')),
           el('span', { class: 'ritual-row-text' },
             el('strong', {}, `${driveName(id)} ${c.drives[id]}`),
             s && s.text ? el('span', { class: 'small' + (s.challenged ? ' struck' : '') }, `“${s.text}”`)
@@ -106,9 +108,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         el('span', { class: 'small muted' }, `crits on ≤ ${sk}`)) : null,
       el('div', { class: 'ritual-sum' },
         el('span', {}, `${skillLabel(st.skill)} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
-        isNovice()
-          ? el('strong', { class: 'num gloss' }, `Roll ${pool} dice — each ${tn} or under is a success · need ${st.difficulty}`)
-          : el('strong', { class: 'num' }, `TN ${tn} · ${pool}d20 · need ${st.difficulty}`)),
+        el('strong', { class: 'num gloss', 'data-bot': 'ritual-sum' }, `Roll ${pool} dice; each ${tn} or under is a success; you need ${st.difficulty}`)),
       el('button', { class: 'btn ritual-go', 'data-bot': 'ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
       el('div', { class: 'ritual-foot' }, back(),
         el('button', { class: 'chip', 'data-bot': 'ritual-more', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];

@@ -33,12 +33,12 @@ export const HELP = {
     first: 'The scene is set. What does {name} do first?',
     afterCheck: 'The scene goes as your opening says. What does {name} do first?',
     altered: 'Altered: one detail of your opening is different. Tap an idea or write your own in the box above, then Add.',
-    interrupted: 'Interrupted: read the event above and write how it changes the scene (tap Write), then decide what {name} does.',
+    interrupted: 'Interrupted: something else happens first. Tap an idea or write your own in the box above, then Add.',
     sayWin: 'It worked. Say what happened: one sentence in the box under the roll, then Add.',
     sayLose: 'It didn’t work. Say how it went wrong: one sentence in the box under the roll, then Add.',
     complication: 'There was a complication too: say what went wrong as well, then tap Name the complication under the roll.',
     nameComplication: 'One more thing: tap Name the complication under the roll. It becomes a trait on {name} until it stops being true.',
-    oracle: 'The answer is {answer}. Work it into the story: what does {name} do next?',
+    oracle: 'The answer is {answer}. Treat it as true in the story. What does {name} do next?',
     next: 'What does {name} do next?',
     // The choices under the question, one per row (owner: the run-on line of arrows was "messy").
     choices: {
@@ -57,11 +57,24 @@ export const HELP = {
     needOpening: 'Write your opening first — the check tests the scene you expect.',
     soloBegin: 'Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool)',
     skipCheck: 'Begin without a check',
-    altered: 'What is different? Tap an idea, or write your own.',
+    altered: 'What is different? Tap an idea to put it in the box (or write your own), then press Add.',
     // Drive step of the roll (play session: "Why always Duty?") — the book: the drive must fit the reason.
     driveQ: 'Why is {name} doing this?',
     driveHint: 'Pick the reason that is true, not the biggest number. The drive’s statement should fit what {name} is doing.',
-    soloDifficulty: 'You are the GM here: pick how hard this is for {name}.',
+    soloDifficulty: 'Playing alone, you decide how hard it is for {name}.',
+    // Ask once, at the first scene (understanding test 2026-12-25: both players were alone but the
+    // app assumed a GM, because "Playing solo?" on the welcome was skipped).
+    modeQ: 'Before you start: are you playing alone, or with a GM?',
+    modeAlone: ['Alone', 'The app helps you: a scene check, a yes/no oracle and story ideas (homebrew solo tools).'],
+    modeGM: ['With a GM', 'A person runs the game and sets how hard each roll is.'],
+    modeNote: 'You can change this later in Settings → Play features → Solo play.',
+    interrupted: 'What happens instead? Tap an idea to put it in the box (or write your own), then press Add.',
+    // After End adventure (understanding test: both players could not find their story).
+    endTitle: 'The end of this adventure',
+    endText: '{name} is kept. Read your story, spend advancement points, or set the first scene of a new adventure below.',
+    endRead: 'Read your story',
+    endAdvance: 'Spend advancement points',
+    welcomeNext: 'Then carry on where you left off.',
     gmDifficulty: 'Your GM sets this.',
   },
 
@@ -74,7 +87,7 @@ export const HELP = {
     slides: [
       { ico: 'd20', title: 'Tell a story together', text: 'You play one character in the Imperium. Say what they do; roll when it is risky.' },
       { ico: 'target', title: 'Roll under your number', text: 'Add a skill to a drive to get your target number. Roll the dice; each die at or under it is a success.' },
-      { ico: 'star', title: 'Pick a hero', text: 'Start with an iconic character — you can build your own any time.' },
+      { ico: 'star', title: 'Pick a hero', text: 'Tap a hero to start playing as them — you can build your own any time.' },
     ],
   },
 
@@ -85,7 +98,7 @@ export const HELP = {
       intro: 'A scene is one place, one moment, one cast. Play it as a conversation; the app keeps the score.',
       steps: [
         'Say what your character does and why.',
-        'If it is risky, tap the d20 and roll a test.',
+        'If it is risky, tap Roll (or a skill on the Play screen) and roll a test.',
         'Extra successes become Momentum — the party’s shared pool, shown above.',
         'When the moment is over, tap End scene: Momentum shrinks a little and temporary assets expire.',
       ],
@@ -274,7 +287,7 @@ export const HELP = {
             text: 'The wizard walks the eight steps and stops you building something illegal. In a hurry? Play one of the iconic characters instead.',
             action: 'character' },
           { id: 'hooks', title: 'Give yourself something to want',
-            text: 'Write your ambition and a statement for each of your top three drives. These are what earn you Determination and advancement later — a character without them just stands there.',
+            text: 'Write your ambition and a statement for each of your top three drives. These are what earn you Determination and advancement later — a character without them just stands there. An ambition is a long-term goal. Iconic heroes already have statements; you can keep them.',
             action: 'sheet' },
           { id: 'firstScene', title: 'Open the first scene',
             text: 'Somewhere specific, with someone who wants something. Solo: frame it in the Journal and run the scene check. With a GM: they describe it and ask what you do.',

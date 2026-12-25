@@ -366,6 +366,27 @@ export const ORACLE = {
     ],
   },
 
+  // "Interrupted" scene-check ideas (homebrew, NOT from any rulebook — understanding test 2026-12-25:
+  // "Thread advances · Mourn / Masked" gave a beginner nothing to write). One ready sentence per idea,
+  // keyed by the random event's focus. {name} = first name, {where} = the place, {who} = the first
+  // person here, {subject} = the thread or person the event drew (or a stand-in).
+  interrupted: {
+    note: 'homebrew idea',
+    ideas: {
+      'Distant upheaval': ['News arrives: something far away has changed everything for {name}.', 'A messenger bursts in with word of trouble on another world.', 'Every screen at {where} shows the same alarming news.'],
+      'A known face acts': ['{subject} turns up at {where} with their own plan.', '{subject} has already acted before {name} could.', 'A message from {subject} changes what {name} must do.'],
+      'A stranger arrives': ['A stranger walks into {where} and asks for {name} by name.', 'Someone new arrives, clearly hunting for something.', 'An unknown traveller warns {name} to leave at once.'],
+      'Thread advances': ['A clue for “{subject}” falls into {name}’s hands.', '{name} overhears something that moves “{subject}” closer to an answer.', 'Someone at {where} knows more about “{subject}” than they should.'],
+      'Thread frustrated': ['The trail on “{subject}” goes cold: someone got there first.', 'What {name} hoped would answer “{subject}” is destroyed.', 'A witness to “{subject}” vanishes.'],
+      'Thread resolves': ['“{subject}” is answered here, all at once.', 'The truth about “{subject}” is laid bare at {where}.', '{name} learns the answer to “{subject}” — but it costs something.'],
+      'Turned against you': ['Guards arrive at {where} and they are not friendly.', 'An ally of {name} turns against them.', 'Something {name} relied on fails at the worst moment.'],
+      'Turned in your favor': ['An unexpected helper offers {name} a way in.', 'The opposition at {where} is distracted by something else.', '{name} finds exactly what they need, by luck.'],
+      'Ambiguous omen': ['A strange sign appears at {where}: no one agrees what it means.', '{name} sees something that should not be here.', 'An old prophecy is quoted to {name} by a stranger.'],
+      'Setback for another': ['{subject} is in trouble and sends for {name}.', 'Bad news: {subject} has been taken or hurt.', '{subject} loses something important, right in front of {name}.'],
+      'Fortune for another': ['{subject} gains power or favour, and it changes the balance here.', '{subject} arrives in triumph, with news.', '{subject} is suddenly the one everyone at {where} listens to.'],
+    },
+  },
+
   // House-wizard sparks (homebrew, NOT from any rulebook). Original names only — no canon Houses or
   // worlds. Crest phrases use words banner.js draws as an emblem; colours use words it can paint.
   house: {

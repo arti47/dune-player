@@ -8,7 +8,7 @@
 //                   statements recover; the advance-purchase gate resets; temp assets expire.
 // Both apply immediately with a summary + one-step Undo (snapshot/restore).
 
-import { el, uid, d20 } from './core.js';
+import { el, uid, d20, callName } from './core.js';
 import { modal, showToast, showActionToast, confirmModal, promptModal, undoToast, actionChip } from './ui.js';
 import { HELP } from '../data-help.js';
 import {
@@ -75,9 +75,10 @@ export function endScene() {
   }
 
   const summary = [
-    `Momentum ${pools.momentum} → ${newMomentum}`,
+    // "0 → 0" read as an error (understanding test): say it plainly when nothing changed.
+    pools.momentum === newMomentum ? `Momentum ${newMomentum} (already empty, nothing lost)` : `Momentum ${pools.momentum} → ${newMomentum}`,
     tempExpired ? `${tempExpired} temporary asset${tempExpired === 1 ? '' : 's'} expired` : 'No temporary assets to expire',
-    resistReset ? `Resist Defeat reset for ${resistReset} character${resistReset === 1 ? '' : 's'}` : 'Resist Defeat already available',
+    resistReset ? `Resist Defeat reset for ${resistReset} character${resistReset === 1 ? '' : 's'}` : null,
     challengedRemaining ? `Reminder: ${challengedRemaining} challenged statement${challengedRemaining === 1 ? '' : 's'} may recover on reflection (§3.8)` : null,
   ].filter(Boolean);
   return { summary, undo: () => restore(snap) };
@@ -259,7 +260,7 @@ export function renderTasks(onChange) {
   return el('section', { class: 'card' },
     el('h2', { class: 'sec' }, 'Extended tasks', cite('Extended tasks')),
     help('tasks'),
-    el('p', { class: 'small muted' }, 'Shared progress tracks — recovery, sandworm riding, projects. Each success scores 2 + an applicable asset’s Quality (§3.1); Momentum adds points, a complication subtracts.'),
+    el('p', { class: 'small muted' }, `For something that takes several rolls — riding a sandworm, a recovery, a project. Each passed roll adds ${DATA.defeat.pointsPerHitBase} points (more with a useful asset); fill the bar to finish.`),
     el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: () => newTaskDialog(onChange) }, '+ New task')),
     tasks.length ? el('ul', { class: 'task-list' }, ...tasks.map((t) => taskRow(t, onChange))) : taskStarters(onChange));
 }
@@ -276,11 +277,11 @@ function taskStarters(onChange) {
     el('p', { class: 'starter-label' }, 'Ride a sandworm', cite('Sandworm riding')),
     el('div', { class: 'starter-chips' }, ...DATA.sandwormRiding.map((w) =>
       el('button', { class: 'keep-chip', 'data-bot': 'task-starter', 'data-bot-req': w.requirement, onclick: () => add(`Ride a sandworm — ${w.size}`, w.requirement) },
-        `${w.size} · ${w.requirement}`))),
+        `${w.size}: ${w.requirement} points`))),
     el('p', { class: 'starter-label' }, 'Other starters'),
     el('div', { class: 'starter-chips' },
       el('button', { class: 'keep-chip', onclick: () => newTaskDialog(onChange, { name: 'Recover a defeated ally', requirement: DATA.defeat.recovery.normal.requirementBase }) },
-        `Recover an ally · ${DATA.defeat.recovery.normal.requirementBase} + Quality`),
+        `Recover an ally: ${DATA.defeat.recovery.normal.requirementBase}+ points`),
       el('button', { class: 'keep-chip', onclick: () => newTaskDialog(onChange) }, 'Custom task')));
 }
 
@@ -368,9 +369,9 @@ export function renderDefeat(character, onChange) {
   const pct = Math.min(100, Math.round((track.progress / Math.max(1, track.req)) * 100));
   const d = el('details', { class: 'defeat-block' + (defeated ? ' is-defeated' : '') },
     el('summary', {},
-      el('h3', { class: 'sub' }, icon('shield', { size: 16 }), 'Defeat',
-        el('span', { class: 'defeat-sum num' + (defeated ? ' danger-text' : '') }, `${track.progress} / ${track.req || '—'}${defeated ? ' · DEFEATED' : ''}`),
-        cite('Defeat & recovery')),
+      el('h3', { class: 'sub' }, icon('shield', { size: 16 }), 'Defeat', cite('Defeat & recovery')),
+      // The count sits on its own line (it overlapped the ⓘ and ? in the heading — understanding test).
+      el('span', { class: 'defeat-sum num' + (defeated ? ' danger-text' : '') }, `${track.progress} / ${track.req || '—'}${defeated ? ' · Defeated' : ''}`),
       helpFrom(HELP.defeat, 'How to use', () => el('p', { class: 'small muted' },
         'Track = defender skill + defensive asset Quality; each hit scores 2 + attacker asset Quality (§3.7).'))),
     el('div', { class: 'task-bar defeat-bar' }, el('div', { class: 'task-fill' + (defeated ? ' danger' : ''), style: `width:${pct}%` })),
@@ -379,6 +380,7 @@ export function renderDefeat(character, onChange) {
       stepper(track.req, (v) => save({ defeatTrack: { ...track, req: v } }), { min: 0, max: 40, label: 'requirement' }),
       el('button', { class: 'btn small secondary', onclick: recordHit }, 'Record a hit')),
     st.resistUsedThisScene ? el('p', { class: 'small muted' }, 'Resist Defeat used this scene (resets at End scene).') : null,
+    defeated ? el('p', { class: 'defeat-explain', 'data-bot': 'defeat-explain' }, `${callName(character.identity && character.identity.name)} is out of this scene, not dead. Take the +1 advancement (Pain), then choose: Resist Defeat to stay in, or start a recovery task.`) : null,
     ...guided);
   d.open = live;
   return d;
@@ -522,6 +524,18 @@ export function renderConflict(onChange) {
       el('span', { class: 'eyebrow' }, `${typeDef.name || conflict.type} · Round ${conflict.round}`),
       el('strong', { class: 'conflict-acting' }, `${SIDE_NAME[conflict.currentSide]} to act`),
       conflict.keptInitiative ? el('span', { class: 'pill danger-pill' }, 'kept — ally +1 Difficulty') : null),
+    // Who should act now, as a button that brings their Attack into view (understanding test: beginners
+    // pressed Roll or Next round instead of Attack).
+    (() => {
+      const nx = conflict.combatants.find((x) => x.side === conflict.currentSide && !x.actedThisRound && !x.defeated);
+      if (!nx) return el('p', { class: 'small' }, 'Everyone on this side has acted: tap Next round.');
+      // Opens the attack straight away (retry: "tap Attack on Paul" read as attacking Paul, and the
+      // Attack button was below the fold).
+      return el('div', { class: 'conflict-next' },
+        el('p', { class: 'small' }, nx.npc ? `${nx.name}’s turn.` : `Your turn: ${nx.name} acts.`),
+        el('button', { class: 'btn conflict-next-hint', 'data-bot': 'conflict-next-hint', onclick: () => attackDialog(nx) }, icon('swords', { size: 18 }), ` ${nx.name} attacks`),
+        el('p', { class: 'small muted' }, `Or do something else: Take turn on ${nx.name}’s card below.`));
+    })(),
     el('p', { class: 'small muted' }, `Attack skill: ${typeDef.attackSkill ? capOf(typeDef.attackSkill) : '—'} · lasting defeat: ${typeDef.lastingDefeat || '—'}`));
 
   // Zones editor.
@@ -884,7 +898,8 @@ export function renderConflict(onChange) {
         boardPick
           ? el('button', { class: 'zone-cell-name zone-target', onclick: () => moveTo(boardPick, z.id) }, icon('flag', { size: 12 }), ` ${z.name}`)
           : el('span', { class: 'zone-cell-name' }, z.name),
-        el('div', { class: 'zone-tokens' }, ...here.map(token)));
+        // Each token carries a short name under it (understanding test: "S" alone was not readable).
+        el('div', { class: 'zone-tokens' }, ...here.map((x) => el('span', { class: 'token-wrap' }, token(x), el('span', { class: 'token-name', 'aria-hidden': 'true' }, String(x.name || '?').split(/\s+/).find((w) => !/^(Duke|Lady|Dr\.?|Count|Baron|Lord)$/i.test(w)) || x.name)))));
     }));
   const headMore = () => {
     const close = modal([

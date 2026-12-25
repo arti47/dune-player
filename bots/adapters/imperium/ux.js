@@ -20,12 +20,16 @@ async function firstRun(u, { hero = "Play Paul Atreides" } = {}) {
 // Back to the scene from wherever the app reopened (a dialog, a fight, Prep, the sheet).
 async function toPlay(u) {
   await closeStray(u);
+  await pickMode(u);
   if (await u.sees("Back to the story")) { await u.tap("Back to the story"); return; }
   if (!(await u.sees("Start from a Story Hook")) && !(await u.sees("Figure out"))) await u.tap("Play");
   if (await u.sees("Back to the story")) await u.tap("Back to the story");   // Play opened on a live fight
 }
 // Open a scene from the book's Story Hook table (the quickest way in). A repeat may find one open.
+// The first scene asks once: alone or with a GM (v0.152.0). A newcomer playing on their own picks Alone.
+async function pickMode(u) { if (await u.sees("With a GM")) await u.tap("Alone"); }
 async function openScene(u) {
+  await pickMode(u);
   if (!(await u.sees("Start from a Story Hook"))) return;
   await u.tap("Start from a Story Hook");
   await u.tap("Begin scene");
@@ -55,7 +59,7 @@ async function prepTile(u, label) {
 module.exports = {
   firstLaunch: true,                 // every task starts as a person's first launch
   tasks: [
-    { id: "first-roll", goal: "Open the app, pick a hero, start a scene, make your first roll and carry on", budget: { taps: 12, seconds: 45 },
+    { id: "first-roll", goal: "Open the app, pick a hero, start a scene, make your first roll and carry on", budget: { taps: 13, seconds: 45 },
       async run(u) {
         await firstRun(u);
         await openScene(u);
@@ -63,10 +67,11 @@ module.exports = {
         // Novice/Player levels walk the three steps; Veteran opens the full roll dialog directly.
         if (await u.eval(() => !!document.querySelector("[data-bot=ritual-drive]"))) await u.tap({ tag: "ritual-drive", label: "a drive (why it matters)" });
         await u.tap("Roll", { result: true });
-        await u.tap("Apply result", { why: "After a roll, a newcomer looks for a way to carry on" });
+        // An impatient double tap on Roll may already have applied it (the tolerance the other tasks have).
+        if (!(await u.eval(() => !!document.querySelector("[data-bot=story-line][data-bot-kind=roll]")))) await u.tap("Apply result", { why: "After a roll, a newcomer looks for a way to carry on" });
         await u.expect("[data-bot=story-line][data-bot-kind=roll]", "The roll shows in the story");
       } },
-    { id: "write", goal: "Start a scene and write a line in the story", budget: { taps: 10, seconds: 35 },
+    { id: "write", goal: "Start a scene and write a line in the story", budget: { taps: 11, seconds: 35 },   // +1: alone or with a GM (asked once)
       async run(u) {
         await firstRun(u);
         await openScene(u);
@@ -75,7 +80,7 @@ module.exports = {
         await u.tap("Add to the story");
         await u.expect("[data-bot=story-line][data-bot-kind=note]", "The line shows in the story");
       } },
-    { id: "end-scene", goal: "Start a scene, then end it and see what changed", budget: { taps: 13, seconds: 40 },
+    { id: "end-scene", goal: "Start a scene, then end it and see what changed", budget: { taps: 15, seconds: 40 },
       async run(u) {
         await firstRun(u);
         await openScene(u);
@@ -84,11 +89,12 @@ module.exports = {
         if (!(await u.sees("End scene"))) await u.tap("End");
         await u.tap("End scene");                                        // the option in the End sheet
         if (await u.sees("Continue")) await u.tap("Continue");           // did any thread move? (the hook opened one)
+        if (await u.sees("Yes, mostly")) await u.tap("Yes, mostly");    // solo: did things go your way? (v0.152.0 wording)
         if (await u.sees("End scene")) await u.tap("End scene", { result: true });   // the confirm (a double tap may have answered it)
         if (await u.sees("Done")) await u.tap("Done");
         await u.expect("[data-bot=scene-new]", "A new scene can be set");
       } },
-    { id: "fight", goal: "Bring a Sardaukar into the scene, fight them, and attack once", budget: { taps: 18, seconds: 60 },
+    { id: "fight", goal: "Bring a Sardaukar into the scene, fight them, and attack once", budget: { taps: 19, seconds: 60 },   // +1: alone or with a GM
       async run(u) {
         // A repeat finds the last duel still running: the Play tab opens it (battle mode).
         if (u.attempt > 1 && !(await u.sees("Maybe later"))) {

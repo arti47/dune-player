@@ -59,35 +59,46 @@ export function ensureContact(j, { name, type = 'npc', npcKey = null, note = '' 
   if (note && !c.note) c.note = note;
   return c;
 }
-/** Find-or-add an open thread by title. */
-export function ensureThread(j, title) {
-  let t = j.threads.find((x) => x.title.toLowerCase() === title.toLowerCase());
+/** Find-or-add an open thread by title. A resolved thread with the same title is reopened only when
+ *  `reopen` is true; otherwise a new thread starts (understanding test: a Story Hook silently brought a
+ *  resolved thread back). */
+export function ensureThread(j, title, { reopen = true } = {}) {
+  const same = j.threads.filter((x) => x.title.toLowerCase() === title.toLowerCase());
+  let t = same.find((x) => x.status !== 'resolved') || (reopen ? same[0] : null);
   if (!t) { t = { id: uid(), title, status: 'open', note: '' }; j.threads.push(t); }
   else t.status = 'open';
   return t;
 }
+/** A resolved thread with this title and no open one, if any (so the app can ask before reopening). */
+export function resolvedThreadFor(title) {
+  const same = getJournal().threads.filter((x) => x.title.toLowerCase() === String(title || '').toLowerCase());
+  return same.length && same.every((x) => x.status === 'resolved') ? same[0] : null;
+}
 /** A Story Hook's seeds go into the journal: thread (Plot + Goal), NPC (Character), place (Location). */
-export function seedFromHook(h) {
+export function seedFromHook(h, { reopen = false } = {}) {
   const j = getJournal();
   const s = hookToScene(h);
   const ch = splitCharacter(h.character);
-  const thread = ensureThread(j, s.stakes);
+  const thread = ensureThread(j, s.stakes, { reopen });
   ensureContact(j, { name: ch.name, type: 'npc', note: ch.role });
   ensureContact(j, { name: h.location, type: 'place' });
   saveJournal(j);
   return thread.id;
 }
 
+/** Ask for a new thread and add it (the + Thread chip, and the button on the guide card). */
+export async function addThreadPrompt(rerender) {
+  const title = await promptModal('New thread — an open question or goal to chase', { placeholder: 'e.g. Who poisoned the Duke?', okLabel: 'Add',
+    wrap: (i) => withSpark(i, 'thread', {}, 'Roll a Story Hook plot') });
+  if (!title) return;
+  const j = getJournal(); ensureThread(j, title.trim()); saveJournal(j); rerender();
+}
+
 // ----- the scene's link rows -----
 /** Open threads as chips under the scene header; tap one → this scene's stakes. */
 export function threadChips(scene, rerender) {
   const open = getJournal().threads.filter((t) => t.status !== 'resolved');
-  const add = el('button', { class: 'chip', onclick: async () => {
-    const title = await promptModal('New thread — an open question or goal to chase', { placeholder: 'e.g. Who poisoned the Duke?', okLabel: 'Add',
-      wrap: (i) => withSpark(i, 'thread', {}, 'Roll a Story Hook plot') });
-    if (!title) return;
-    const j = getJournal(); ensureThread(j, title.trim()); saveJournal(j); rerender();
-  } }, icon('plus', { size: 14 }), 'Thread');
+  const add = el('button', { class: 'chip', onclick: () => addThreadPrompt(rerender) }, icon('plus', { size: 14 }), 'Thread');
   return el('div', { class: 'scene-links' },
     el('span', { class: 'scene-links-label' }, 'Threads'),
     help('threads', 'When to add a thread'),
@@ -204,9 +215,10 @@ export function threadReviewBlock() {
     } }, label));
     return el('li', { class: 'thread-review' }, el('span', {}, t.title), el('div', { class: 'cta-row' }, ...btns));
   };
-  const fresh = el('input', { type: 'text', placeholder: 'New thread (optional)', 'aria-label': 'New thread', 'data-bot': 'thread-new' });
+  const fresh = el('input', { type: 'text', placeholder: 'e.g. Who sent the assassin?', 'aria-label': 'Add a new thread (optional)', 'data-bot': 'thread-new' });
   const node = el('div', { class: 'thread-review-block' },
     open.length ? el('ul', { class: 'thread-review-list' }, ...open.map(row)) : null,
+    el('p', { class: 'small muted' }, 'Add a new thread (optional)'),
     withSpark(fresh, 'thread', {}, 'Roll a Story Hook plot'));
   return { node, value: () => ({ marks: { ...marks }, newTitle: fresh.value.trim() }) };
 }

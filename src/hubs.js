@@ -95,7 +95,7 @@ export function renderPrep(root, rerender) {
     el('div', { class: 'prep-grid' }, ...[
       tile('plus', 'New character', 'Step-by-step wizard', startCharacterWizard),
       tile('star', 'Play an iconic', 'Ready-made characters', openPregenPicker),
-      tile('d20', 'Random', 'Roll a legal build', startRandomCharacter),
+      tile('d20', 'Random', 'A ready-to-play character, picked at random', startRandomCharacter),
       house
         ? tile(houseBanner(house, 26), house.name || 'House', Settings.greatGame() ? 'Run the yearly session' : 'Edit your House', Settings.greatGame() ? go('house') : startHouseWizard)
         : tile('house', 'Create a House', 'Your group’s home base', startHouseWizard),
@@ -129,7 +129,11 @@ export function syncRollFab(route, rerender) {
   const c = activeCharacter();
   // Shown on the character sheet and the Play segments — except Now, whose hero already has a
   // big Roll button and the skill tiles.
-  rollFab.hidden = !(c && (route.id === 'sheet' || (route.hub === 'table' && route.id !== 'home')));
+  // Not in a fight: you roll with Attack there, and the button covered it (understanding test 2026-12-25).
+  const conflict = getConflict();
+  const inFight = route.id === 'conflict' || (route.hub === 'table' && conflict && conflict.active);
+  if (route.id !== 'sheet') document.body.classList.remove('fab-off');
+  rollFab.hidden = !(c && !inFight && (route.id === 'sheet' || (route.hub === 'table' && route.id !== 'home')));
   rollFab.classList.remove('mini');
   rollFab.onclick = () => { const cur = activeCharacter(); if (cur) openRollRitual(cur, rerender); };
 }
