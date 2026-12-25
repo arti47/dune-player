@@ -65,6 +65,7 @@ module.exports = {
   rulebook: require("./rulebook"),   // rules checks (npx play-bots rules): dice odds, rulebook examples, edge values, random states, planted numbers
   ui: require("./ui-screens"),   // UI checks (npx play-bots ui): approved pictures, odd screens, longer text, consistency
   ux: require("./ux"),
+  understand: require("./understand"),   // understanding checks (npx play-bots understand): does a beginner know what to do?
   // Free exploration (npx play-bots explore). Battle needs a fight set up first (the UX "fight" task
   // and the scripted modes reach it), so a random walk isn't expected to land there.
   explore: { screens: ["Play", "Prep", "Character", "Rules library", "Learn to play"] },
