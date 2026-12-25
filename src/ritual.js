@@ -79,6 +79,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
       el('p', { class: 'ritual-skill-line small' }, 'Skill: ', el('strong', {}, `${skillLabel(st.skill)} ${sk}`)),
       el('p', { class: 'small muted', 'data-bot': 'drive-numbers' }, fill(HELP.scene.driveNumbers)),
       actionBox ? withSpark(actionBox, 'action', {}, 'Roll homebrew words') : null,
+      el('p', { class: 'small muted', 'data-bot': 'drive-count' }, `${first}’s ${drives().length} drives — scroll to see them all.`),
       el('div', { class: 'ritual-list' }, ...drives().map((id) => {
         const s = c.driveStatements && c.driveStatements[id];
         const tag = (DATA.drives.find((d) => d.id === id) || {}).tag || '';
@@ -89,7 +90,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
           el('span', { class: 'ritual-row-text' },
             el('strong', {}, driveName(id), tag ? el('span', { class: 'muted ritual-row-tag' }, ` — ${tag.toLowerCase()}`) : null),
             s && s.text ? el('span', { class: 'small' + (s.challenged ? ' struck' : '') }, `“${s.text}”`)
-              : el('span', { class: 'small muted' }, 'No statement written'),
+              : el('span', { class: 'small muted' }, 'No statement written — you can still pick it, but Determination can’t help this roll'),
             el('span', { class: 'small muted ritual-row-nums gloss', 'aria-label': `Cares ${c.drives[id]}, roll ${sk + c.drives[id]} or under` },
               `Cares ${c.drives[id]} · roll ${sk + c.drives[id]} or under`)));
       }))];
@@ -115,13 +116,22 @@ export function openRollRitual(c, onDone = null, opts = {}) {
         onclick: () => { st.focus = !st.focus; draw(); } },
         icon(st.focus ? 'check' : 'target', { size: 16 }),
         el('span', {}, `Focus applies: ${fs.map((f) => f.name).join(' / ')}`),
-        el('span', { class: 'small muted' }, `crits on ≤ ${sk}`)) : null,
+        el('span', { class: 'small muted' }, `tap if it fits: each die of ${sk} or under counts as ${DATA.crit.naturalOne} successes`)) : null,
+      // Round 3: say back the reason picked, so a hurried tap on the first card gets a second look.
+      whyLine(),
       el('div', { class: 'ritual-sum' },
         el('span', {}, `${skillLabel(st.skill)} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
         el('strong', { class: 'num gloss', 'data-bot': 'ritual-sum' }, `Roll ${pool} dice; each ${tn} or under is a success; you need ${st.difficulty}`)),
       el('button', { class: 'btn ritual-go', 'data-bot': 'ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
       el('div', { class: 'ritual-foot' }, back(),
         el('button', { class: 'chip', 'data-bot': 'ritual-more', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];
+  }
+
+  function whyLine() {
+    const s = c.driveStatements && c.driveStatements[st.drive];
+    return el('p', { class: 'small ritual-why', 'data-bot': 'ritual-why' },
+      el('strong', {}, `Why: ${driveName(st.drive)}`), s && s.text ? ` — “${s.text}”` : ' (no statement written)',
+      el('button', { class: 'link-btn', 'data-bot': 'ritual-why-change', onclick: () => { st.step = 1; draw(); } }, 'Not the reason? Change it'));
   }
 
   function draw() {

@@ -2553,5 +2553,17 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /tcard-stat-name' \}, s\.name\)/.test(SH) && /Fight attacks are written in the story/.test(SH) && /Save a copy of this sheet/.test(SH) && /'yours'/.test(CB));
 }
 
+{
+  // Understanding test, round 3 (2026-12-25, owner: "Can you fix all these").
+  const r = (f) => readFileSync(join(root, f), 'utf8');
+  const RIT = r('src/ritual.js'), CB = r('src/combat.js'), SH = r('src/sheet.js');
+  console.log('\nUnderstanding test, round 3 (2026-12-25)');
+  check('Difficulty step says back the drive picked, with a way to change it', /data-bot': 'ritual-why'/.test(RIT) && /whyLine\(\),/.test(RIT) && /Not the reason\? Change it/.test(RIT));
+  check('Zones line: moves from DATA, and attack reach left to the GM (no invented rule)', /zonesPerAction\} zone takes an action\. Whether an attack reaches another zone is the GM’s call/.test(CB));
+  check('Drive step says how many drives there are, that a drive without a statement can still be picked, and what a focus does (from DATA)',
+    /data-bot': 'drive-count'/.test(RIT) && /you can still pick it, but Determination can’t help this roll/.test(RIT) && /counts as \$\{DATA\.crit\.naturalOne\} successes/.test(RIT));
+  check('Comply/Challenge: playing alone you offer the Determination yourself; otherwise leave them alone', /playing alone, you offer it to yourself/.test(SH) && /leave these buttons alone/.test(SH));
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

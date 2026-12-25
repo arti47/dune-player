@@ -552,7 +552,7 @@ export function renderConflict(onChange) {
 
   // Zones editor.
   const zonesUI = el('details', { class: 'disclose' },
-    el('summary', {}, `Zones (${conflict.zones.length}): ${conflict.zones.map((z) => z.name).join(' · ')} — places in the fight`),
+    el('summary', {}, `Zones (${conflict.zones.length}): ${conflict.zones.map((z) => z.name).join(' · ')} — places in the fight; moving ${DATA.movement.zonesPerAction} zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)`),
     el('div', { class: 'zone-row' }, ...conflict.zones.map((z) => {
       const inp = el('input', { type: 'text', value: z.name, 'aria-label': 'Zone name' });
       inp.addEventListener('change', () => save({ ...conflict, zones: conflict.zones.map((x) => x.id === z.id ? { ...x, name: inp.value } : x) }));

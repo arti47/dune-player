@@ -1825,3 +1825,5 @@ body.simple .screen-lead.start-here { display: block; }   /* kept in Simple mode
 .sheet-back { margin-bottom: var(--sp-2); }
 .chip.wrap-chip { white-space: normal; height: auto; text-align: left; max-width: 100%; }
 .tcard-stat { min-width: 0; }
+.ritual-why { margin: var(--sp-2) 0; }
+.ritual-why .link-btn { display: block; min-height: 44px; text-align: left; }
