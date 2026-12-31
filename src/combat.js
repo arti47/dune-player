@@ -12,7 +12,7 @@ import { el, uid, d20, callName } from './core.js';
 import { modal, showToast, showActionToast, confirmModal, promptModal, undoToast, actionChip } from './ui.js';
 import { HELP } from '../data-help.js';
 import {
-  getPools, savePools, listCharacters, currentCharacterId, setCurrentCharacterId, getCharacter, saveCharacter, getTasks, saveTasks, getConflict, saveConflict, appendFeed, removeFeed,
+  getPools, savePools, listCharacters, currentCharacterId, setCurrentCharacterId, getCharacter, saveCharacter, getTasks, saveTasks, getConflict, saveConflict, appendFeed, removeFeed, getRollLog,
 } from './store.js';
 import { clampMomentum, clampDetermination, hasSupportingStatement } from './derived.js';
 import { cite } from './cite.js';
@@ -20,8 +20,10 @@ import { help, helpFrom, isNovice } from './help.js';
 import { icon, emptyState } from './icons.js';
 import { expansionNpcs, driveName } from './content.js';
 import { evaluateDice } from './roller.js';
+import { openRollRitual } from './ritual.js';
 import { DATA } from '../data.js';
 import { NPCS } from '../data-npcs.js';
+import { Settings } from './settings.js';
 
 /** A compact −/value/+ stepper (local copy; combat.js has no sheet import). */
 function stepper(value, onChange, { min = 0, max = 99, label = '', bot = null } = {}) {
@@ -100,14 +102,16 @@ export function endAdventure() {
       ...c, driveStatements: stmts, assets: kept,
       determination: (detLines.push(`${c.identity.name || 'Unnamed'}: Determination ${c.determination} → ${startAdventureDetermination(c)}`), startAdventureDetermination(c)),
       state: { ...c.state, resistUsedThisScene: false },
-      advancement: { ...c.advancement, advancesPurchasedThisAdventure: 0 },
+      // Advances are bought between adventures (DATA.advancement.betweenAdventuresOnly, Q5): the
+      // window opens here and closes when the next scene begins (store.beginScene).
+      advancement: { ...c.advancement, advancesPurchasedThisAdventure: 0, betweenAdventures: true },
     });
   }
   const summary = [
     // Each character's new value, not just "reset" (test 2026-12-31 R16).
     ...(detLines.length ? detLines : [`Determination reset to start (cap ${DATA.determination.cap})`]),
     recovered ? `${recovered} challenged statement${recovered === 1 ? '' : 's'} recovered` : 'No challenged statements to recover',
-    'Advance-purchase gate reset',
+    'Each character may now buy 1 advance (Character → Advancement), until the next scene begins',
     tempExpired ? `${tempExpired} temporary asset${tempExpired === 1 ? '' : 's'} expired` : null,
   ].filter(Boolean);
   return { summary, undo: () => restore(snap) };
@@ -289,6 +293,39 @@ function taskStarters(onChange) {
       el('button', { class: 'keep-chip', onclick: () => newTaskDialog(onChange) }, 'Custom task')));
 }
 
+/** §3.7 Resist Defeat (once per scene): costs 1 Momentum + the attacking asset's Quality (or that
+ *  much Threat when short — DATA.defeat.resistDefeat.cost), and a complication. Writes a story
+ *  line (test 2026-12-31-b Q6). Shared by the sheet's defeat box and the fight's lost banner (Q2). */
+export async function resistDefeat(character, onChange) {
+  const st = character.state || {};
+  const track = st.defeatTrack || { req: 0, progress: 0 };
+  const q = await promptModal(QUALITY_ASK, { value: '0' });
+  if (q == null) return false;
+  const cost = DATA.defeat.resistDefeat.momentumCost + Math.max(0, Math.min(5, Number(q) || 0));
+  const pools = getPools();
+  let useThreat = false;
+  if (pools.momentum < cost) {
+    useThreat = await confirmModal(`Not enough Momentum (you have ${pools.momentum}, it costs ${cost}). Give the GM ${cost} Threat instead?`, { okLabel: `Add ${cost} Threat` });
+    if (!useThreat) return false;
+  }
+  const comp = await promptModal(`Resist Defeat (${useThreat ? `+${cost} Threat` : `−${cost} Momentum`}) — what problem does it leave? (a complication, e.g. Wounded)`, { value: 'Wounded' });
+  if (comp == null) return false;
+  const fresh = getCharacter(character.id) || character;
+  savePools(useThreat ? { ...pools, threat: pools.threat + cost } : { ...pools, momentum: clampMomentum(pools.momentum - cost) });
+  saveCharacter({
+    ...fresh,
+    traits: [...(fresh.traits || []), { name: comp || 'Complication', negative: true, source: 'play' }],
+    state: { ...(fresh.state || st), defeated: false, resistUsedThisScene: true, painAwarded: false, defeatTrack: { ...track, progress: 0 } },
+  });
+  // A PC in the live conflict comes back in too (one defeat track, §3.7).
+  const cf = getConflict();
+  if (cf && cf.active) saveConflict({ ...cf, combatants: cf.combatants.map((x) => x.charId === character.id ? { ...x, defeated: false, defeatTrack: { ...(x.defeatTrack || track), progress: 0 } } : x) });
+  appendFeed({ kind: 'combat', text: `${character.identity.name || 'They'} resisted defeat and stays in — ${comp || 'a complication'} (${useThreat ? `+${cost} Threat` : `−${cost} Momentum`}).` });
+  showToast('Resisted defeat — stayed in the scene');
+  onChange && onChange();
+  return true;
+}
+
 // ---------- Guided defeat procedure + recovery (§3.7/§3.8) ----------
 export function renderDefeat(character, onChange) {
   const st = character.state || {};
@@ -307,30 +344,7 @@ export function renderDefeat(character, onChange) {
     showToast(nowDefeated ? `Hit for ${gain} — defeated!` : `Hit for ${gain}`);
   };
 
-  // §3.7 Resist Defeat: costs 1 Momentum + the attacking asset's Quality, and a complication.
-  const resist = async () => {
-    const q = await promptModal(QUALITY_ASK, { value: '0' });
-    if (q == null) return;
-    const cost = DATA.defeat.resistDefeat.momentumCost + Math.max(0, Math.min(5, Number(q) || 0));
-    const pools = getPools();
-    // §3.7: the cost is Momentum OR Threat (DATA.defeat.resistDefeat.cost) — short of Momentum, the
-    // player may hand the GM that much Threat instead (it used to just refuse).
-    let useThreat = false;
-    if (pools.momentum < cost) {
-      useThreat = await confirmModal(`Not enough Momentum (you have ${pools.momentum}, it costs ${cost}). Give the GM ${cost} Threat instead?`, { okLabel: `Add ${cost} Threat` });
-      if (!useThreat) return;
-    }
-    const comp = await promptModal(`Resist Defeat (${useThreat ? `+${cost} Threat` : `−${cost} Momentum`}) — what problem does it leave? (a complication, e.g. Wounded)`, { value: 'Wounded' });
-    if (comp == null) return;
-    savePools(useThreat ? { ...pools, threat: pools.threat + cost } : { ...pools, momentum: clampMomentum(pools.momentum - cost) });
-    saveCharacter({
-      ...character,
-      traits: [...(character.traits || []), { name: comp || 'Complication', negative: true, source: 'play' }],
-      state: { ...st, defeated: false, resistUsedThisScene: true, painAwarded: false, defeatTrack: { ...track, progress: 0 } },
-    });
-    showToast('Resisted defeat — stayed in the scene');
-    onChange && onChange();
-  };
+  const resist = () => resistDefeat(character, onChange);
 
   const startRecovery = async () => {
     const q = await promptModal(`${QUALITY_ASK} An ally then needs ${DATA.defeat.recovery.normal.requirementBase} + that many points to bring them back.`, { value: '0' });
@@ -420,8 +434,9 @@ export function defeatRequirementFor(character, conflictTypeId) {
 }
 
 /** A compendium NPC as a combatant (its pool is stored so the attack flow can roll it). */
-export function npcCombatant(n, side, zoneId) {
-  return { id: uid(), name: n.name, side, zoneId, npc: true, tier: n.tier,
+export function npcCombatant(n, side, zoneId, name = null) {
+  // A person from the scene keeps their own name in the fight (Q10); the stat block is just their numbers.
+  return { id: uid(), name: name || n.name, statBlock: name && name !== n.name ? n.name : undefined, side, zoneId, npc: true, tier: n.tier,
     skills: { ...n.skills }, drives: { ...n.drives }, focuses: (n.focuses || []).map((f) => ({ ...f })),
     actedThisRound: false, defeated: false, defeatTrack: { req: npcDefaultReq(n.tier), progress: 0 } };
 }
@@ -437,13 +452,13 @@ export function minorNpc(name, side, zoneId, conflictTypeId) {
 }
 /** Fight an NPC from the scene: join the live conflict on Side B, or start one of `typeId` with
  *  `me` on Side A. Returns the conflict to save. */
-export function fightNpc(conflict, n, typeId, me) {
-  if (conflict && conflict.active) return { ...conflict, combatants: [...conflict.combatants, npcCombatant(n, 'b', conflict.zones[conflict.zones.length - 1].id)] };
+export function fightNpc(conflict, n, typeId, me, name = null) {
+  if (conflict && conflict.active) return { ...conflict, combatants: [...conflict.combatants, npcCombatant(n, 'b', conflict.zones[conflict.zones.length - 1].id, name)] };
   const c = startConflict(typeId);
   if (me) c.combatants.push({ id: uid(), charId: me.id, name: me.identity.name || 'Unnamed', side: 'a', zoneId: c.zones[0].id, npc: false,
     actedThisRound: false, defeated: !!(me.state && me.state.defeated),
     defeatTrack: { req: defeatRequirementFor(me, typeId), progress: (me.state && me.state.defeatTrack && me.state.defeatTrack.progress) || 0 } });
-  c.combatants.push(npcCombatant(n, 'b', c.zones[1].id));
+  c.combatants.push(npcCombatant(n, 'b', c.zones[1].id, name));
   return c;
 }
 
@@ -510,6 +525,76 @@ export function pushPcTracks(conflict) {
   }
 }
 
+/** §6 Keep-the-Initiative / round-opener cost: a PC spends 2 Momentum (or adds 2 Threat when
+ *  short); an enemy NPC spends 2 Threat. Returns false (and toasts) if an NPC can't afford it. */
+function spendKeepCost(isNpc, label) {
+  const cost = DATA.initiative.keepInitiativeCost;   // 2
+  const pools = getPools();
+  if (isNpc) {
+    if (pools.threat < cost) { showToast(`Not enough Threat for ${label} (needs ${cost}).`); return false; }
+    savePools({ ...pools, threat: pools.threat - cost }); showToast(`${label} (−${cost} Threat)`); return true;
+  }
+  if (pools.momentum >= cost) { savePools({ ...pools, momentum: pools.momentum - cost }); showToast(`${label} (−${cost} Momentum)`); return true; }
+  savePools({ ...pools, threat: pools.threat + cost }); showToast(`${label} (+${cost} Threat)`); return true;
+}
+
+// ---------- A rolled attack is never thrown away (test 2026-12-31-b Q1) ----------
+// The attack dialog keeps its state in storage: a defender roll survives a close or reload (no
+// free re-roll of the defender), and once the attack is rolled the result is a plan that is
+// written on Apply, on any other close, or on the next start (main.js → applyPendingAttack).
+const K_ATTACK = 'imperium.pendingAttack';
+function readAttack() { try { return JSON.parse(localStorage.getItem(K_ATTACK) || 'null'); } catch { return null; } }
+function writeAttack(v) { try { v ? localStorage.setItem(K_ATTACK, JSON.stringify(v)) : localStorage.removeItem(K_ATTACK); } catch { /* storage full */ } }
+
+/** Write an attack plan to the conflict, the pools and the story. Pure data in, so it can run on boot.
+ *  Plan: { attackerId, targetId, attackerName, targetName, attackerNpc, targetNpc, attackerCharId,
+ *  hit, score, extra, shortfall, keep, buyCost, buyWith, detSpent, complications }. */
+export function applyAttackPlan(p) {
+  writeAttack(null);
+  const conflict = hydratePcTracks(getConflict());
+  if (!conflict || !conflict.active || !p) return null;
+  const target = conflict.combatants.find((x) => x.id === p.targetId);
+  const pools0 = getPools();
+  let { momentum, threat } = pools0;
+  // Bought dice: a PC spends Momentum or gives Threat; an NPC's dice are bought with the GM's Threat.
+  if (p.buyCost) {
+    if (p.attackerNpc) threat = Math.max(0, threat - p.buyCost);
+    else if (p.buyWith === 'threat') threat += p.buyCost; else momentum -= p.buyCost;
+  }
+  // Momentum to a side: PCs bank it in the group pool; NPCs have none, so theirs is Threat (T06).
+  if (p.hit && p.extra) { if (p.attackerNpc) threat += p.extra; else momentum += p.extra; }
+  if (!p.hit && p.shortfall) { if (p.targetNpc) threat += p.shortfall; else momentum += p.shortfall; }
+  savePools({ momentum: clampMomentum(Math.max(0, momentum)), threat: Math.max(0, threat) });
+  if (p.detSpent && p.attackerCharId) {
+    const ch = getCharacter(p.attackerCharId);
+    if (ch) saveCharacter({ ...ch, determination: clampDetermination(ch.determination - p.detSpent) });
+  }
+  let keep = !!p.keep && !conflict.keptInitiative;
+  if (keep && !spendKeepCost(p.attackerNpc, 'Keep the Initiative')) keep = false;
+  let next = conflict, defeated = false, progress = 0, req = 0;
+  if (p.hit && target) {
+    const track = target.defeatTrack || { req: 0, progress: 0 };
+    progress = track.progress + p.score; req = track.req;
+    defeated = track.req >= 1 && progress >= track.req;
+    next = { ...conflict, combatants: conflict.combatants.map((x) => x.id === target.id ? { ...x, defeatTrack: { ...track, progress }, defeated } : x) };
+  }
+  // The attack was this fighter's action: the turn passes (§3.12 one action per turn).
+  next = takeTurn(next, p.attackerId, keep);
+  pushPcTracks(next); saveConflict(next);
+  const comp = p.complications ? ` (${p.complications} complication${p.complications === 1 ? '' : 's'} for ${p.attackerName})` : '';
+  const text = p.hit
+    ? `${p.attackerName} hit ${p.targetName} for ${p.score}${defeated ? ' — defeated' : ` (${progress}/${req})`}.${comp}`
+    : `${p.attackerName} attacked ${p.targetName} and missed — ${p.targetNpc ? 'the GM gains' : `${p.targetName}'s side banks`} ${p.shortfall} ${p.targetNpc ? 'Threat' : 'Momentum'}.${comp}`;
+  appendFeed({ kind: 'combat', text });
+  return text;
+}
+/** On boot: an attack rolled but not applied when the page closed is written now. Returns its line. */
+export function applyPendingAttack() {
+  const a = readAttack();
+  if (!a || !a.plan) return null;
+  return applyAttackPlan(a.plan);
+}
+
 export function renderConflict(onChange) {
   const conflict = hydratePcTracks(getConflict());
   const save = (c) => { if (c) pushPcTracks(c); saveConflict(c); onChange && onChange(); };
@@ -543,12 +628,17 @@ export function renderConflict(onChange) {
   const zoneName = (id) => (conflict.zones.find((z) => z.id === id) || {}).name || '—';
 
   const beatenSide = ['a', 'b'].find((sd) => { const m = conflict.combatants.filter((x) => x.side === sd); return m.length && m.every((x) => x.defeated); });
+  const yoursBeaten = !!beatenSide && conflict.combatants.some((x) => x.side === beatenSide && !x.npc);
+  // Bring the won/lost block into view once, when the fight turns (Q7: the page sat on the zones).
+  const wonKey = beatenSide ? `${conflict.round}|${beatenSide}` : null;
+  if (wonKey && wonKey !== lastWonKey) queueMicrotask(() => document.querySelector('.conflict-won')?.scrollIntoView({ block: 'center' }));
+  lastWonKey = wonKey;
   // Header: type · round · whose initiative.
   const header = el('div', { class: 'conflict-banner', 'data-bot': 'conflict', 'data-bot-type': conflict.type, 'data-bot-round': conflict.round,
       'data-bot-side': conflict.currentSide, 'data-bot-kept': conflict.keptInitiative ? 'yes' : 'no' },
     el('div', { class: 'conflict-turn' },
       el('span', { class: 'eyebrow' }, `${typeDef.name || conflict.type} · Round ${conflict.round}`),
-      el('strong', { class: 'conflict-acting' }, beatenSide ? 'The fight is won'
+      el('strong', { class: 'conflict-acting' }, beatenSide ? (yoursBeaten ? 'Your side is down' : 'The fight is won')
         : `${SIDE_NAME[conflict.currentSide]}${conflict.combatants.some((m) => m.side === conflict.currentSide && !m.npc) ? ' (yours)' : ''} to act`),
       conflict.keptInitiative ? el('span', { class: 'pill danger-pill' }, 'kept — ally +1 Difficulty') : null),
     // Who should act now, as a button that brings their Attack into view (understanding test: beginners
@@ -561,16 +651,23 @@ export function renderConflict(onChange) {
         const winnerNpc = winners.length && winners.every((x) => x.npc);
         const cost = DATA.defeat.lastingDefeatMomentumCost;
         const pay = winnerNpc ? 'Threat' : 'Momentum';
+        // Your own side is down: Resist Defeat comes first, before the fight can be closed (Q2, §3.7).
+        const resisters = conflict.combatants.filter((x) => x.side === beaten && !x.npc && x.charId).map((x) => getCharacter(x.charId))
+          .filter((ch) => ch && !(ch.state && (ch.state.resistUsedThisScene || ch.state.lastingDefeat)));
+        const resistBtns = resisters.map((ch) => el('button', { class: 'btn', 'data-bot': 'conflict-resist', 'data-bot-char': ch.id, onclick: () => resistDefeat(ch, onChange) },
+          `${callName(ch.identity.name) || 'Resist'}: Resist Defeat — stay in (${DATA.defeat.resistDefeat.momentumCost} Momentum or Threat + the Quality of the weapon that beat them, and a complication)`));
         return el('div', { class: 'conflict-next conflict-won', 'data-bot': 'conflict-won', 'data-bot-beaten': beaten },
           el('p', {}, el('strong', {}, `${SIDE_NAME[beaten]} is defeated.`), ` They are out of the fight, not dead. To make it lasting (${(typeDef.lastingDefeat || 'death or ruin').toLowerCase()}), the winners pay ${cost} ${pay}.`),
+          resistBtns.length ? el('p', { class: 'small' }, 'Once each scene, a defeated character may resist and stay in:') : null,
+          ...resistBtns,
           conflict.lastingDone ? el('p', { class: 'small' }, 'Lasting defeat paid.') : el('button', { class: 'chip wrap-chip', 'data-bot': 'conflict-lasting', onclick: () => {
             const pools = getPools();
             if (winnerNpc) { if (pools.threat < cost) { showToast(`Not enough Threat (needs ${cost}).`); return; } savePools({ ...pools, threat: pools.threat - cost }); }
             else { if (pools.momentum < cost) { showToast(`Not enough Momentum (needs ${cost}).`); return; } savePools({ ...pools, momentum: pools.momentum - cost }); }
             appendFeed({ kind: 'combat', text: `The defeat of ${SIDE_NAME[beaten]} is lasting: ${(typeDef.lastingDefeat || 'death or ruin').toLowerCase()}.` });
             save({ ...conflict, lastingDone: true });
-          } }, `Make it lasting (${cost} ${pay})`),
-          el('button', { class: 'btn', 'data-bot': 'conflict-finish', onclick: () => {
+          } }, `${yoursBeaten ? 'The winners make it lasting' : 'Make it lasting'} (${cost} ${pay})`),
+          el('button', { class: 'btn' + (resistBtns.length ? ' secondary' : ''), 'data-bot': 'conflict-finish', onclick: () => {
             appendFeed({ kind: 'combat', text: 'The fight is over.' });
             save(null);
           } }, 'End the fight'));
@@ -580,10 +677,10 @@ export function renderConflict(onChange) {
       // Opens the attack straight away (retry: "tap Attack on Paul" read as attacking Paul, and the
       // Attack button was below the fold).
       return el('div', { class: 'conflict-next' },
-        el('p', { class: 'small' }, nx.npc ? `${nx.name}’s turn.` : `Your turn: ${nx.name} acts.`),
+        el('p', { class: 'small' }, nx.npc ? `${nx.name}’s turn${Settings.journal() ? ' — playing alone, you roll for them too' : ' — the GM decides what they do'}.` : `Your turn: ${nx.name} acts.`),
         el('button', { class: 'btn conflict-next-hint', 'data-bot': 'conflict-next-hint', onclick: () => attackDialog(nx) }, icon('swords', { size: 18 }), ` ${nx.name} attacks`),
         // Round 2 marker: the other way to act was "on the card below", off screen.
-        el('button', { class: 'chip wrap-chip', 'data-bot': 'conflict-next-turn', onclick: () => takeTurnWithCost(nx, false) }, `${nx.name} does something else (Take turn)`));
+        el('button', { class: 'chip wrap-chip', 'data-bot': 'conflict-next-turn', onclick: () => otherAction(nx) }, `${nx.name} does something else (Take turn)`));
     })(),
     el('p', { class: 'small muted' }, `Attack skill: ${typeDef.attackSkill ? capOf(typeDef.attackSkill) : '—'} · a lasting defeat (only if the winner pays ${DATA.defeat.lastingDefeatMomentumCost} Momentum or Threat): ${(typeDef.lastingDefeat || '—').toLowerCase()}`));
 
@@ -605,34 +702,52 @@ export function renderConflict(onChange) {
   // Combatants grouped by side.
   const sideBlock = (side) => {
     const members = conflict.combatants.filter((c) => c.side === side);
-    return el('section', { class: `card side-card side-${side}` + (side === conflict.currentSide ? ' acting' : ''), 'aria-label': SIDE_NAME[side] },
+    return el('section', { class: `card side-card side-${side}` + (side === conflict.currentSide && !beatenSide ? ' acting' : ''), 'aria-label': SIDE_NAME[side] },
       el('div', { class: 'section-head' },
         // Retry: "Side A — which side am I?" Mark the side your own characters are on.
         el('h3', {}, SIDE_NAME[side], members.some((m) => !m.npc) ? el('span', { class: 'tag yours-tag' }, 'yours') : null,
           el('span', { class: 'tag' }, String(members.length)),
-          side === conflict.currentSide ? el('span', { class: 'tag acting-tag' }, 'to act') : null),
+          side === conflict.currentSide && !beatenSide ? el('span', { class: 'tag acting-tag' }, 'to act') : null),
         actionChip('plus', 'Add', () => addCombatantDialog(side), { aria: `Add to ${SIDE_NAME[side]}` })),
       members.length
         ? el('ul', { class: 'combatant-list' }, ...members.map((c) => combatantRow(c)))
         : el('p', { class: 'small muted' }, 'Nobody here yet — add a PC or an NPC.'));
   };
 
-  /** §6 Keep-the-Initiative / round-opener cost: a PC spends 2 Momentum (or adds 2 Threat when
-   *  short); an enemy NPC spends 2 Threat. Returns false (and toasts) if an NPC can't afford it. */
-  function spendKeepCost(isNpc, label) {
-    const cost = DATA.initiative.keepInitiativeCost;   // 2
-    const pools = getPools();
-    if (isNpc) {
-      if (pools.threat < cost) { showToast(`Not enough Threat for ${label} (needs ${cost}).`); return false; }
-      savePools({ ...pools, threat: pools.threat - cost }); showToast(`${label} (−${cost} Threat)`); return true;
-    }
-    if (pools.momentum >= cost) { savePools({ ...pools, momentum: pools.momentum - cost }); showToast(`${label} (−${cost} Momentum)`); return true; }
-    savePools({ ...pools, threat: pools.threat + cost }); showToast(`${label} (+${cost} Threat)`); return true;
-  }
   /** Take a turn, charging the Keep-the-Initiative cost first (abort if an NPC can't pay). */
   function takeTurnWithCost(c, keep) {
     if (keep && !conflict.keptInitiative && !spendKeepCost(c.npc, 'Keep the Initiative')) return;
     save(takeTurn(conflict, c.id, keep));
+  }
+
+  /** Q11: a turn may be any action (§3.12: move, attack, create a trait…). A PC may roll a test for it —
+   *  the turn passes once the roll is written — or just pass the turn (moved, hid, spoke). */
+  function otherAction(c) {
+    const ch = (!c.npc && c.charId) ? getCharacter(c.charId) : null;
+    if (!ch) { takeTurnWithCost(c, false); return; }
+    if (ch.state && ch.state.defeated) { showToast(`${c.name} is defeated and can’t act.`); return; }
+    const close = modal([
+      el('h2', {}, `${c.name}’s turn`),
+      el('p', { class: 'small muted' }, `An action other than an attack: run, hide, talk, or move ${DATA.movement.zonesPerAction} zone. Risky? Roll a test for it.`),
+      el('div', { class: 'sheet-actions' },
+        // Moving is one action (DATA.movement.zonesPerAction): move, then the turn passes (retry: "how do I drag while this is open?").
+        ...conflict.zones.filter((z) => z.id !== c.zoneId).map((z) => el('button', { class: 'btn secondary', 'data-bot': 'fight-other-move', 'data-bot-zone': z.id, onclick: () => {
+          close();
+          const moved = { ...conflict, combatants: conflict.combatants.map((x) => x.id === c.id ? { ...x, zoneId: z.id } : x) };
+          appendFeed({ kind: 'combat', text: `${c.name} moves to ${z.name}.` });
+          save(takeTurn(moved, c.id, false));
+        } }, `Move to ${z.name} (then the turn passes)`)),
+        el('button', { class: 'btn', 'data-bot': 'fight-other-roll', onclick: () => {
+          close();
+          const before = getRollLog().length;
+          openRollRitual(ch, () => {
+            if (getRollLog().length > before) { const cf = getConflict(); if (cf && cf.active) save(takeTurn(hydratePcTracks(cf), c.id, false)); showToast('Turn passes to the other side'); }
+            else onChange && onChange();
+          });
+        } }, 'Roll a test (then the turn passes)'),
+        el('button', { class: 'btn secondary', 'data-bot': 'fight-other-pass', onclick: () => { close(); takeTurnWithCost(c, false); } }, 'No roll needed — pass the turn')),
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel')),
+    ], { sheet: true });
   }
 
   function combatantRow(c) {
@@ -644,7 +759,7 @@ export function renderConflict(onChange) {
     const isTurn = c.side === conflict.currentSide && !c.defeated;
     // One clear next step (UX bots): only the next fighter to act gets a filled Attack button.
     const nextActor = conflict.combatants.find((x) => x.side === conflict.currentSide && !x.defeated && !x.actedThisRound);
-    const isNext = !!nextActor && nextActor.id === c.id;
+    const isNext = !beatenSide && !!nextActor && nextActor.id === c.id;
     const keepBox = el('input', { type: 'checkbox', id: `keep-${c.id}`, 'data-bot': 'fighter-keep', 'data-bot-id': c.id });
     keepBox.disabled = conflict.keptInitiative;   // can't keep twice in a row
 
@@ -683,7 +798,7 @@ export function renderConflict(onChange) {
         'data-bot-defeated': c.defeated ? 'yes' : 'no', 'data-bot-progress': track.progress, 'data-bot-req': track.req, 'data-bot-acted': c.actedThisRound ? 'yes' : 'no' },
       el('div', { class: 'combatant-head' },
         el('strong', {}, c.name),
-        c.npc ? el('span', { class: 'tag' }, c.tier || 'npc') : el('span', { class: 'tag' }, 'PC'),
+        c.npc ? el('span', { class: 'tag' }, c.statBlock ? `${c.statBlock} · ${c.tier || 'npc'}` : (c.tier || 'npc')) : el('span', { class: 'tag' }, 'PC'),
         c.actedThisRound ? el('span', { class: 'tag' }, 'acted') : null,
         c.defeated ? el('span', { class: 'tag danger-tag' }, 'defeated') : null,
         el('button', { class: 'more-btn', 'aria-label': `More actions for ${c.name}`, onclick: moreSheet }, icon('more', { size: 20 }))),
@@ -716,27 +831,53 @@ export function renderConflict(onChange) {
 
   /** §3.7 attack: defender rolls first (successes + defensive assets = attacker Difficulty),
    *  then the attacker rolls; tie → attacker wins. A hit scores 2 + attacker asset Quality onto
-   *  the target's defeat track; a miss banks the shortfall as defender Momentum. */
+   *  the target's defeat track; a miss banks the shortfall as defender Momentum. The attack is a
+   *  skill test, so the attacker's traits shift the Difficulty (§3.6), extra d20s can be bought
+   *  (§3.1, 1/2/3) and a PC may spend Determination (auto-1 before, re-roll after) — Q4. */
   function attackDialog(attacker) {
     const targets = conflict.combatants.filter((t) => t.side !== attacker.side && !t.defeated);
     if (!targets.length) { showToast('No undefeated target on the opposing side.'); return; }
     const atk = fighterOf(attacker);
+    const atkChar = (!attacker.npc && attacker.charId) ? getCharacter(attacker.charId) : null;
     const atkSkill = typeDef.attackSkill || 'battle';
-    const st = {
+    const fresh = {
       targetId: targets[0].id,
       atkDrive: highestDrive(atk.drives),
       atkFocus: false,
       defSkill: (typeDef.defendSkills || ['discipline'])[0],
       defAssets: 0,
       defFocus: false,   // a defender with a focus on the defence skill crits on dice ≤ that skill (R9)
-      defResult: null,   // { succ, comp }
-      atkResult: null,   // { succ, comp }
+      defResult: null,   // { succ, comp, dice }
+      atkResult: null,   // { dice: [values], reRolls }
       quality: 0,
+      keep: false,
+      traits: [],        // indices of the attacker's traits that apply (±1 Difficulty each)
+      bought: 0, buyWith: 'momentum',
+      autoOne: false,
+      more: false,
     };
+    // Restore a defender roll / rolled attack kept from an earlier open or a reload (Q1).
+    const saved = readAttack();
+    const st = (saved && saved.attackerId === attacker.id && saved.round === conflict.round && saved.st && targets.some((t) => t.id === saved.st.targetId))
+      ? { ...fresh, ...saved.st } : fresh;
+    let plan = null;
+    const persist = () => writeAttack((st.defResult || st.atkResult) ? { attackerId: attacker.id, round: conflict.round, st, plan } : null);
     const wrap = el('div', {});
     // The body is drawn after the dialog opens, so name it explicitly (its h2 gets this id).
-    const close = modal([wrap], { labelledBy: 'atk-title' });
+    // Closing any way but Apply still writes a rolled attack (Q1) — no free re-roll.
+    let applied = false;
+    const close = modal([wrap], { labelledBy: 'atk-title', onClose: () => {
+      if (applied) return;
+      if (plan) { const line = applyAttackPlan(plan); applied = true; if (line) showToast(`Attack kept in the story: ${line}`); onChange && onChange(); }
+    } });
     render();
+
+    function eligibleDet() {
+      if (!atkChar) return false;
+      const s = (atkChar.driveStatements || {})[st.atkDrive];
+      return !!(atkChar.determination > 0 && s && s.text && !s.challenged);
+    }
+    function buyCostOf(n) { let c = 0; for (let i = 0; i < n; i++) c += DATA.dicePool.buyCosts[i] ?? 0; return c; }
 
     function render() {
       const target = targets.find((t) => t.id === st.targetId) || targets[0];
@@ -744,29 +885,77 @@ export function renderConflict(onChange) {
       const defDrive = highestDrive(def.drives);
       const atkTN = (atk.skills[atkSkill] || 0) + (st.atkDrive ? atk.drives[st.atkDrive] : 0);
       const defTN = (def.skills[st.defSkill] || 0) + (defDrive ? def.drives[defDrive] : 0);
-      const difficulty = (st.defResult ? st.defResult.succ : 0) + st.defAssets;
+      const traitsAll = (atkChar && atkChar.traits) || [];
+      st.traits = st.traits.filter((i) => traitsAll[i]);
+      const traitDelta = st.traits.reduce((n, i) => n + (traitsAll[i].negative ? 1 : -1), 0);
+      const difficulty = Math.max(0, (st.defResult ? st.defResult.succ : 0) + st.defAssets + traitDelta);
       const atkHasFocus = (atk.focuses || []).some((f) => f.skill === atkSkill);
       const defFocuses = (def.focuses || []).filter((f) => f.skill === st.defSkill);
       if (!defFocuses.length) st.defFocus = false;
+      if (!eligibleDet()) st.autoOne = false;
+      const locked = !!st.atkResult;   // options are fixed once the attack is rolled
 
       const targetSel = el('select', { 'aria-label': 'Target', 'data-bot': 'atk-target' },
         ...targets.map((t) => el('option', { value: t.id, selected: t.id === st.targetId ? '' : null }, t.name)));
+      targetSel.disabled = !!st.defResult;   // the defender has rolled: the target is set
       targetSel.addEventListener('change', () => { st.targetId = targetSel.value; st.defResult = null; st.atkResult = null; render(); });
 
       const defSkillSel = el('select', { 'aria-label': 'Defence skill' },
         ...(typeDef.defendSkills || ['discipline']).map((s) => el('option', { value: s, selected: s === st.defSkill ? '' : null }, capOf(s))));
+      defSkillSel.disabled = !!st.defResult;
       defSkillSel.addEventListener('change', () => { st.defSkill = defSkillSel.value; st.defResult = null; render(); });
       const defFocusRow = defFocuses.length ? (() => {
         const box = el('input', { type: 'checkbox', id: 'def-focus', 'data-bot': 'atk-def-focus' }); box.checked = st.defFocus;
-        box.addEventListener('change', () => { st.defFocus = box.checked; st.defResult = null; render(); });
+        box.disabled = !!st.defResult;
+        box.addEventListener('change', () => { st.defFocus = box.checked; render(); });
         return el('label', { class: 'toggle-row', for: 'def-focus' },
           el('span', {}, `Focus applies (${defFocuses.map((f) => f.name).join(', ')}): each die ${def.skills[st.defSkill] || 0} or under counts as ${DATA.crit.naturalOne}`), box);
       })() : null;
 
+      // ---- the attacker's extras (folded): traits, bought dice, Determination ----
+      const pools = getPools();
+      const cost = buyCostOf(st.bought);
+      const payWith = attacker.npc ? 'threat-npc' : st.buyWith;
+      const canBuyMore = 2 + st.bought < DATA.dicePool.max;
+      const extras = [];
+      if (traitsAll.length) {
+        extras.push(el('p', { class: 'small muted' }, 'Traits that apply ', cite('Traits'), ' (negative +1 Difficulty, positive −1):'));
+        traitsAll.forEach((tr, i) => {
+          const box = el('input', { type: 'checkbox', id: `atk-tr-${i}`, 'data-bot': 'atk-trait' }); box.checked = st.traits.includes(i); box.disabled = locked;
+          box.addEventListener('change', () => { st.traits = box.checked ? [...st.traits, i] : st.traits.filter((x) => x !== i); persist(); render(); });
+          extras.push(el('label', { class: 'toggle-row', for: `atk-tr-${i}` }, el('span', {}, tr.name, el('span', { class: 'tag' }, tr.negative ? 'negative' : 'positive')), box));
+        });
+      }
+      extras.push(el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, `Buy extra dice (max ${DATA.dicePool.max - 2})`),
+        stepper(st.bought, (v) => { if (locked) return; if (v > st.bought && !canBuyMore) return; st.bought = v; render(); }, { min: 0, max: DATA.dicePool.max - 2, label: 'bought dice', bot: 'atk-buy' })));
+      if (st.bought) {
+        if (attacker.npc) extras.push(el('p', { class: 'small muted' }, `Cost: ${cost} Threat from the GM’s pool (has ${pools.threat}).`));
+        else {
+          const sel = el('select', { 'aria-label': 'Pay bought dice with', 'data-bot': 'atk-buy-with' },
+            el('option', { value: 'momentum', selected: st.buyWith === 'momentum' ? '' : null }, `spend ${cost} Momentum`),
+            el('option', { value: 'threat', selected: st.buyWith === 'threat' ? '' : null }, `give the GM ${cost} Threat`));
+          sel.disabled = locked;
+          sel.addEventListener('change', () => { st.buyWith = sel.value; render(); });
+          extras.push(el('div', { class: 'field' }, el('span', {}, 'Pay with'), sel));
+        }
+      }
+      if (atkChar) {
+        const box = el('input', { type: 'checkbox', id: 'atk-auto1', 'data-bot': 'atk-auto1' }); box.checked = st.autoOne; box.disabled = locked || !eligibleDet();
+        box.addEventListener('change', () => { st.autoOne = box.checked; });
+        extras.push(el('label', { class: 'toggle-row', for: 'atk-auto1' },
+          el('span', {}, eligibleDet() ? 'Spend 1 Determination: one automatic 1' : atkChar.determination < 1 ? 'Determination: none left' : 'Determination: needs an unchallenged statement on this drive'), box));
+      }
+      const extrasOn = st.traits.length + (st.bought ? 1 : 0) + (st.autoOne ? 1 : 0);
+      const moreBox = el('details', { class: 'roll-adv' },
+        el('summary', { 'data-bot': 'atk-more' }, 'More options — traits, extra dice, Determination', extrasOn ? el('span', { class: 'tag' }, `${extrasOn} on`) : null),
+        ...extras);
+      moreBox.open = st.more || extrasOn > 0;
+      moreBox.addEventListener('toggle', () => { st.more = moreBox.open; });
+
       // Filter nullish so a `? … : null` branch can't leave a stray "null" text node.
       wrap.replaceChildren(...[
         el('h2', { id: 'atk-title' }, `Attack — ${atk.name}`, cite('Defeat & recovery')),
-        el('p', { class: 'small muted' }, `${capOf(atkSkill)} conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.`),
+        el('p', { class: 'small muted' }, `${capOf(atkSkill)} conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker. Once rolled, the attack counts even if you close this box.`),
 
         el('div', { class: 'field' }, el('span', {}, 'Target'), targetSel),
 
@@ -775,14 +964,18 @@ export function renderConflict(onChange) {
         el('div', { class: 'field' }, el('span', {}, 'Defence skill'), defSkillSel),
         el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Defence pool: ${capOf(st.defSkill)} ${def.skills[st.defSkill] || 0} + ${defDrive ? driveName(defDrive) : '—'} ${defDrive ? def.drives[defDrive] : 0} = TN ${defTN}${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
         el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Defensive assets in zone (+1 Diff each)'),
-          stepper(st.defAssets, (v) => { st.defAssets = v; render(); }, { min: 0, max: 6, label: 'defensive assets', bot: 'atk-assets' })),
+          stepper(st.defAssets, (v) => { if (locked) return; st.defAssets = v; persist(); render(); }, { min: 0, max: 6, label: 'defensive assets', bot: 'atk-assets' })),
         defFocusRow,
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn' + (st.defResult ? ' secondary' : ''), 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, st.defFocus); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
+          // One defender roll per attack: re-rolling it for free is gone (Q1).
+          st.defResult ? null : el('button', { class: 'btn', 'data-bot': 'atk-def-roll', onclick: () => {
+            const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, st.defFocus);
+            st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; persist(); render();
+          } }, 'Roll defender'),
           st.defResult ? el('span', { class: 'small', 'data-bot': 'atk-def', 'data-bot-dice': st.defResult.dice.join(','), 'data-bot-tn': defTN,
             'data-bot-rating': def.skills[st.defSkill] || 0, 'data-bot-successes': st.defResult.succ, 'data-bot-assets': st.defAssets, 'data-bot-diff': difficulty,
-            'data-bot-npc': target.npc ? 'yes' : 'no' }, `[${st.defResult.dice.join(', ')}] → ${st.defResult.succ} success${st.defResult.succ === 1 ? '' : 'es'}${st.defResult.comp ? ` · ${st.defResult.comp} complication${st.defResult.comp === 1 ? '' : 's'} (a 20: trouble for the defender, the GM's to describe)` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
-        el('p', {}, el('span', { class: 'pill' + (isNovice() ? ' gloss' : '') }, `Attacker Difficulty: ${difficulty}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}`)),
+            'data-bot-traits': traitDelta, 'data-bot-npc': target.npc ? 'yes' : 'no' }, `Defender rolled [${st.defResult.dice.join(', ')}] → ${st.defResult.succ} success${st.defResult.succ === 1 ? '' : 'es'}${st.defResult.comp ? ` · ${st.defResult.comp} complication${st.defResult.comp === 1 ? '' : 's'} (a 20: trouble for the defender, the GM's to describe)` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
+        el('p', {}, el('span', { class: 'pill' + (isNovice() ? ' gloss' : '') }, `Attacker Difficulty: ${difficulty}${traitDelta ? ` (traits ${traitDelta > 0 ? '+' : ''}${traitDelta})` : ''}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}`)),
 
         // --- Attacker rolls ---
         el('h3', { class: 'sub' }, `Attacker: ${atk.name}`),
@@ -790,89 +983,112 @@ export function renderConflict(onChange) {
           const driveSel = el('select', { 'aria-label': 'Attack drive' },
             ...Object.keys(atk.drives || {}).sort((a, b) => atk.drives[b] - atk.drives[a])
               .map((id) => el('option', { value: id, selected: id === st.atkDrive ? '' : null }, `${driveName(id)} ${atk.drives[id]}`)));
-          driveSel.addEventListener('change', () => { st.atkDrive = driveSel.value; st.atkResult = null; render(); });
+          driveSel.disabled = locked;
+          driveSel.addEventListener('change', () => { st.atkDrive = driveSel.value; render(); });
           return el('div', { class: 'field' }, el('span', {}, 'Attack drive'), driveSel);
         })(),
-        el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Attack pool: ${capOf(atkSkill)} ${atk.skills[atkSkill] || 0} + drive = TN ${atkTN}${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
+        el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Attack pool: ${capOf(atkSkill)} ${atk.skills[atkSkill] || 0} + drive = TN ${atkTN} · ${2 + st.bought} dice${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
         atkHasFocus ? (() => {
-          const box = el('input', { type: 'checkbox', id: 'atk-focus' }); box.checked = st.atkFocus;
-          box.addEventListener('change', () => { st.atkFocus = box.checked; st.atkResult = null; render(); });
+          const box = el('input', { type: 'checkbox', id: 'atk-focus' }); box.checked = st.atkFocus; box.disabled = locked;
+          box.addEventListener('change', () => { st.atkFocus = box.checked; render(); });
           return el('label', { class: 'toggle-row', for: 'atk-focus' }, el('span', {}, `Focus applies (${(atk.focuses || []).filter((f) => f.skill === atkSkill).map((f) => f.name).join(', ')}): each die ${atk.skills[atkSkill]} or under counts as ${DATA.crit.naturalOne}`), box);
         })() : null,
+        moreBox,
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn' + (st.defResult && !st.atkResult ? '' : ' secondary'), 'data-bot': 'atk-roll', disabled: st.defResult ? null : '', onclick: () => {
+          st.atkResult ? null : el('button', { class: 'btn' + (st.defResult ? '' : ' secondary'), 'data-bot': 'atk-roll', disabled: st.defResult ? null : '', onclick: () => {
             if (!st.defResult) { showToast('Roll the defender first.'); return; }
-            const dice = rollPool(2, atkTN, atk.skills[atkSkill] || 0, st.atkFocus);
-            st.atkResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render();
+            const p0 = getPools();
+            if (st.bought && attacker.npc && p0.threat < cost) { showToast(`Not enough Threat for the extra dice (needs ${cost}).`); return; }
+            if (st.bought && !attacker.npc && st.buyWith === 'momentum' && p0.momentum < cost) { showToast(`Not enough Momentum (needs ${cost}).`); return; }
+            const values = Array.from({ length: 2 + st.bought }, () => d20());
+            if (st.autoOne) values[0] = 1;
+            st.atkResult = { dice: values, reRolls: 0 }; render();
           } }, 'Roll attack'),
-          st.atkResult ? el('span', { class: 'small', 'data-bot': 'atk-atk', 'data-bot-dice': st.atkResult.dice.join(','), 'data-bot-tn': atkTN,
-            'data-bot-rating': atk.skills[atkSkill] || 0, 'data-bot-focus': st.atkFocus ? 'yes' : 'no', 'data-bot-successes': st.atkResult.succ,
-            'data-bot-npc': attacker.npc ? 'yes' : 'no' }, `[${st.atkResult.dice.join(', ')}] → ${st.atkResult.succ} success${st.atkResult.succ === 1 ? '' : 'es'}${st.atkResult.comp ? ` · ${st.atkResult.comp} complication${st.atkResult.comp === 1 ? '' : 's'}` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
+          st.atkResult ? attackDiceRow(atkTN, atk.skills[atkSkill] || 0, attacker) : el('span', { class: 'small muted' }, 'not rolled')),
 
         // --- Resolve ---
-        st.atkResult ? resolveBlock(target, difficulty) : null,
-        el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', onclick: () => close() }, 'Close')),
+        st.atkResult ? resolveBlock(target, difficulty, atkTN, atk.skills[atkSkill] || 0, cost, payWith) : null,
+        el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', onclick: () => close() }, st.atkResult ? 'Close (it is applied anyway)' : 'Close')),
       ].filter((k) => k != null));
+    }
+
+    function evalAtk(atkTN, rating) { return evaluateDice(st.atkResult.dice, { tn: atkTN, skillRating: rating, focus: st.atkFocus }); }
+
+    /** The rolled dice; a PC with Determination and a statement on this drive may re-roll chosen dice. */
+    function attackDiceRow(atkTN, rating, attackerC) {
+      const dice = evalAtk(atkTN, rating);
+      const succ = sumSucc(dice), comp = countComp(dice);
+      const detLeft = atkChar ? atkChar.determination - (st.autoOne ? 1 : 0) - st.atkResult.reRolls : 0;
+      const canRe = eligibleDet() && detLeft > 0;
+      const selected = new Set();
+      const chips = dice.map((d, i) => {
+        const cls = d.complication ? 'die comp' : d.crit ? 'die crit' : d.success ? 'die hit' : 'die miss';
+        const chip = el('button', { type: 'button', class: cls, 'aria-pressed': 'false', 'data-bot': 'atk-die', 'data-bot-index': i }, String(d.value));
+        if (canRe) chip.addEventListener('click', () => {
+          if (selected.has(i)) { selected.delete(i); chip.classList.remove('sel'); chip.setAttribute('aria-pressed', 'false'); }
+          else { selected.add(i); chip.classList.add('sel'); chip.setAttribute('aria-pressed', 'true'); }
+        });
+        return chip;
+      });
+      return el('div', { class: 'atk-dice' },
+        el('div', { class: 'dice-row' }, ...chips),
+        el('span', { class: 'small', 'data-bot': 'atk-atk', 'data-bot-dice': st.atkResult.dice.join(','), 'data-bot-tn': atkTN,
+          'data-bot-rating': rating, 'data-bot-focus': st.atkFocus ? 'yes' : 'no', 'data-bot-successes': succ,
+          'data-bot-bought': st.bought, 'data-bot-auto1': st.autoOne ? 'yes' : 'no', 'data-bot-rerolls': st.atkResult.reRolls,
+          'data-bot-npc': attackerC.npc ? 'yes' : 'no' }, `→ ${succ} success${succ === 1 ? '' : 'es'}${comp ? ` · ${comp} complication${comp === 1 ? '' : 's'}` : ''}`),
+        canRe ? el('div', { class: 'cta-row' },
+          el('span', { class: 'small muted' }, `Tap dice, then re-roll them for 1 Determination (${detLeft} left).`),
+          el('button', { class: 'btn small secondary', 'data-bot': 'atk-reroll', onclick: () => {
+            if (!selected.size) { showToast('Select at least one die to re-roll.'); return; }
+            for (const i of selected) st.atkResult.dice[i] = d20();
+            st.atkResult.reRolls++; render();
+          } }, 'Re-roll selected')) : null);
     }
 
     /** Applying the attack ends the turn; Keep the Initiative lets an ally act next instead. */
     function keepRow() {
       const box = el('input', { type: 'checkbox', id: 'atk-keep', 'data-bot': 'atk-keep' });
       box.checked = !!st.keep; box.disabled = conflict.keptInitiative;
-      box.addEventListener('change', () => { st.keep = box.checked; });
+      box.addEventListener('change', () => { st.keep = box.checked; render(); });
       return el('label', { class: 'toggle-row', for: 'atk-keep' },
         el('span', {}, conflict.keptInitiative ? 'The turn passes to the other side (the Initiative was kept last turn).'
           : `The turn then passes to the other side. Keep the Initiative instead (${DATA.initiative.keepInitiativeCost} ${attacker.npc ? 'Threat' : 'Momentum'}; an ally acts next at +${DATA.initiative.keepInitiativePenalty} Difficulty)`), box);
     }
 
-    function resolveBlock(target, difficulty) {
-      const hit = st.atkResult.succ >= difficulty;   // tie → attacker wins (§3.7)
-      const shortfall = Math.max(0, difficulty - st.atkResult.succ);
-      const extra = hit ? st.atkResult.succ - difficulty : 0;   // extra successes are Momentum (§3.1)
-      // Momentum to a side: PCs bank it in the group pool; NPCs have none, so theirs is Threat (T06).
-      const bank = (npc, n) => {
-        if (!n) return '';
-        const pools = getPools();
-        if (npc) { savePools({ ...pools, threat: pools.threat + n }); return ` · +${n} Threat`; }
-        savePools({ ...pools, momentum: clampMomentum(pools.momentum + n) }); return ` · +${n} Momentum`;
+    function resolveBlock(target, difficulty, atkTN, rating, cost, payWith) {
+      const dice = evalAtk(atkTN, rating);
+      const succ = sumSucc(dice);
+      const hit = succ >= difficulty;   // tie → attacker wins (§3.7)
+      const shortfall = Math.max(0, difficulty - succ);
+      const extra = hit ? succ - difficulty : 0;   // extra successes are Momentum (§3.1)
+      const score = DATA.defeat.pointsPerHitBase + st.quality;
+      plan = { attackerId: attacker.id, targetId: target.id, attackerName: attacker.name, targetName: target.name,
+        attackerNpc: !!attacker.npc, targetNpc: !!target.npc, attackerCharId: atkChar ? atkChar.id : null,
+        hit, score, extra, shortfall, keep: !!st.keep, buyCost: cost, buyWith: payWith === 'threat-npc' ? 'threat' : payWith,
+        detSpent: (st.autoOne ? 1 : 0) + st.atkResult.reRolls, complications: countComp(dice) };
+      persist();
+      const apply = () => {
+        const p = plan; plan = null; applied = true; writeAttack(null);
+        const line = applyAttackPlan(p);
+        if (line) showToast(line);
+        close(); onChange && onChange();
       };
       const box = el('div', { class: 'recover-opt', 'data-bot': 'atk-resolve', 'data-bot-hit': hit ? 'yes' : 'no', 'data-bot-diff': difficulty,
-        'data-bot-shortfall': shortfall, 'data-bot-score': hit ? DATA.defeat.pointsPerHitBase + st.quality : 0, 'data-bot-target': target.id },
+        'data-bot-shortfall': shortfall, 'data-bot-score': hit ? score : 0, 'data-bot-target': target.id },
         el('h3', { class: 'sub' }, hit ? 'HIT' : 'Miss'));
       if (hit) {
         box.append(
           el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Attacker asset Quality'),
             stepper(st.quality, (v) => { st.quality = v; render(); }, { min: 0, max: 5, label: 'asset quality' })),
-          el('p', { class: 'small muted' }, `Scores ${DATA.defeat.pointsPerHitBase} + ${st.quality} = ${DATA.defeat.pointsPerHitBase + st.quality} onto ${target.name}’s defeat track.`
+          el('p', { class: 'small muted' }, `Scores ${DATA.defeat.pointsPerHitBase} + ${st.quality} = ${score} onto ${target.name}’s defeat track.`
             + (extra ? ` ${extra} extra success${extra === 1 ? '' : 'es'} → +${extra} ${attacker.npc ? 'Threat (NPC Momentum)' : 'Momentum'}.` : '')),
           keepRow(),
-          el('button', { class: 'btn', 'data-bot': 'atk-apply', onclick: () => {
-            const score = DATA.defeat.pointsPerHitBase + st.quality;
-            const track = target.defeatTrack || { req: 0, progress: 0 };
-            const progress = track.progress + score;
-            const defeated = track.req >= 1 && progress >= track.req;
-            // The attack was this fighter's action: the turn passes (test 2026-12-31 R5; §3.12 one action per turn).
-            if (st.keep && !conflict.keptInitiative && !spendKeepCost(attacker.npc, 'Keep the Initiative')) return;
-            const gained = bank(attacker.npc, extra);
-            save(takeTurn({ ...conflict, combatants: conflict.combatants.map((x) => x.id === target.id ? { ...x, defeatTrack: { ...track, progress }, defeated } : x) }, attacker.id, st.keep));
-            showToast(`${target.name} hit for ${score}${defeated ? ' — DEFEATED' : ` (${progress}/${track.req})`}${gained}`);
-            // Scene story line (2026-10-13): the fight writes itself into the current scene.
-            appendFeed({ kind: 'combat', text: `${attacker.name} hit ${target.name} for ${score}${defeated ? ' — defeated' : ` (${progress}/${track.req})`}.` });
-            close();
-          } }, `Apply hit (+${DATA.defeat.pointsPerHitBase + st.quality})`));
+          el('button', { class: 'btn', 'data-bot': 'atk-apply', onclick: apply }, `Apply hit (+${score})`));
       } else {
         box.append(
           el('p', { class: 'small muted' }, `Missed — the defender's side gains the shortfall (${shortfall}) as Momentum${target.npc ? '; an NPC has no Momentum pool, so it goes to Threat' : ''}.`),
           keepRow(),
-          el('button', { class: 'btn secondary', 'data-bot': 'atk-apply', onclick: () => {
-            if (st.keep && !conflict.keptInitiative && !spendKeepCost(attacker.npc, 'Keep the Initiative')) return;
-            bank(target.npc, shortfall);
-            save(takeTurn(conflict, attacker.id, st.keep));
-            const what = target.npc ? 'Threat' : 'Momentum';
-            showToast(`Defender gains ${shortfall} ${what}`);
-            appendFeed({ kind: 'combat', text: `${attacker.name} attacked ${target.name} and missed — ${target.npc ? 'the GM gains' : `${target.name}'s side banks`} ${shortfall} ${what}.` });
-            close();
-          } }, `Bank ${shortfall} ${target.npc ? 'Threat' : 'Momentum'}`));
+          el('button', { class: 'btn', 'data-bot': 'atk-apply', onclick: apply }, `Bank ${shortfall} ${target.npc ? 'Threat' : 'Momentum'}`));
       }
       return box;
     }
@@ -1011,7 +1227,7 @@ export function renderConflict(onChange) {
       el('div', { class: 'cta-row' },
       // §6: default = the opposing side opens next round; pay 2 to keep the opener on your side.
       // Filled only once nobody on the acting side can still act — otherwise a fighter's Attack is the next step.
-      el('button', { class: 'btn' + (conflict.combatants.some((x) => x.side === conflict.currentSide && !x.defeated && !x.actedThisRound) ? ' secondary' : ''), 'data-bot': 'conflict-next', onclick: () => save(nextRound(conflict, false)) }, 'Next round'),
+      el('button', { class: 'btn' + (beatenSide || conflict.combatants.some((x) => x.side === conflict.currentSide && !x.defeated && !x.actedThisRound) ? ' secondary' : ''), 'data-bot': 'conflict-next', onclick: () => save(nextRound(conflict, false)) }, 'Next round'),
       conflict.lastActorId ? el('button', { class: 'btn secondary', onclick: () => {
         const last = conflict.combatants.find((x) => x.id === conflict.lastActorId);
         if (!spendKeepCost(last ? last.npc : false, 'Keep the opener')) return;
@@ -1022,5 +1238,7 @@ export function renderConflict(onChange) {
 
 // Zone-board selection (tap a token, then a zone). Survives the re-render it triggers.
 let boardPick = null;
+// The last won/lost state scrolled into view (so it scrolls once, not on every redraw).
+let lastWonKey = null;
 
 function capOf(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }

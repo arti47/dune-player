@@ -1794,8 +1794,8 @@ console.log('\n— UI round 2 · #1 Rules library index —');
 console.log('\n— UI round 2 · #2 Conflict tracker as fighter cards —');
 {
   const cb = readFileSync(join(root, 'src/combat.js'), 'utf8');
-  check('banner names the acting side', /class: 'conflict-acting' \}, beatenSide \? 'The fight is won'[\s\S]{0,40}?`\$\{SIDE_NAME\[conflict\.currentSide\]\}\$\{.*' \(yours\)' : ''\} to act`/.test(cb));
-  check('sides are cards; the acting side is marked', /`card side-card side-\$\{side\}` \+ \(side === conflict\.currentSide \? ' acting' : ''\)/.test(cb));
+  check('banner names the acting side', /class: 'conflict-acting' \}, beatenSide \? \(yoursBeaten \? 'Your side is down' : 'The fight is won'\)[\s\S]{0,40}?`\$\{SIDE_NAME\[conflict\.currentSide\]\}\$\{.*' \(yours\)' : ''\} to act`/.test(cb));
+  check('sides are cards; the acting side is marked', /`card side-card side-\$\{side\}` \+ \(side === conflict\.currentSide && !beatenSide \? ' acting' : ''\)/.test(cb));
   check('fighter card: Attack + Take turn + Keep up front', /class: 'fighter-actions'/.test(cb) && /attackDialog\(c\)/.test(cb) && /takeTurnWithCost\(c, keepBox\.checked\)/.test(cb));
   check('secondary actions in a ⋯ sheet (hit, requirement, extra action, remove)', /const moreSheet = \(\) =>/.test(cb) && /\{ sheet: true \}/.test(cb) && /'Remove from conflict'/.test(cb) && /Extra action \(1 Determination\)/.test(cb));
   check('defeat shown as a bar on every fighter', /class: 'fighter-track'/.test(cb));
@@ -2199,8 +2199,8 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   {
     const combatSrc = readFileSync(join(root, 'src/combat.js'), 'utf8');
     check('an attack: extra successes on a hit go to the attacker (NPC → Threat), a miss banks the shortfall for the defender (NPC → Threat)',
-      /bank\(attacker\.npc, extra\)/.test(combatSrc) && /bank\(target\.npc, shortfall\)/.test(combatSrc) && /if \(npc\) \{ savePools\(\{ \.\.\.pools, threat: pools\.threat \+ n \}\)/.test(combatSrc));
-    check('a missed attack redraws (the pool chips show what was banked)', /bank\(target\.npc, shortfall\);\s*save\(takeTurn\(conflict, attacker\.id, st\.keep\)\);/.test(combatSrc));   // save() redraws
+      /if \(p\.hit && p\.extra\) \{ if \(p\.attackerNpc\) threat \+= p\.extra; else momentum \+= p\.extra; \}/.test(combatSrc) && /if \(!p\.hit && p\.shortfall\) \{ if \(p\.targetNpc\) threat \+= p\.shortfall; else momentum \+= p\.shortfall; \}/.test(combatSrc));
+    check('a missed attack redraws (the pool chips show what was banked)', /const line = applyAttackPlan\(p\);[\s\S]{0,60}close\(\); onChange && onChange\(\);/.test(combatSrc));
     const { createRequire } = await import('node:module');
     const ref = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/referee.js');
     check('referee: bought dice cost 1 / 3 / 6 in all', [1, 2, 3].map(ref.buyCost).join() === '1,3,6');
@@ -2543,7 +2543,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     && /side brings \$\{who\} back/.test(CB) && /Clear defeat — \$\{who\} is back/.test(CB));
   check('Resist Defeat short of Momentum offers Threat instead (DATA says Momentum/Threat), not a refusal',
     /Momentum\/Threat/.test(r('data.js')) && /Give the GM \$\{cost\} Threat instead\?/.test(CB) && /threat: pools\.threat \+ cost/.test(CB));
-  check('Advancement says when to buy (after End adventure) and when each point is earned', /now or when it ends \(Play → End → End adventure\)/.test(SH) && /adv-earn-row/.test(SH) && /e\.desc\)\)\)\)/.test(SH));
+  check('Advancement says when to buy (after End adventure) and when each point is earned', /when this adventure ends \(Play → End → End adventure\), before the next scene begins/.test(SH) && /adv-earn-row/.test(SH) && /e\.desc\)\)\)\)/.test(SH));
   check('Long chips in the defeat box and fight banner wrap (they scrolled the page sideways); task rows never read the defeat state',
     (CB.match(/class: 'chip wrap-chip'/g) || []).length >= 2 && /\.chip\.wrap-chip \{ white-space: normal/.test(r('styles.css'))
     && !/defeated \? null : el\('div', \{ class: 'task-foot' \},\n      el\('span', \{ class: 'small muted' \}, `\$\{task/.test(CB));
@@ -2604,7 +2604,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('R4: Set the scene keeps its words across a reload and clears them on Begin', /loadSceneDraft\(\)/.test(FD) && /saveSceneDraft\(boxes\)/.test(FD) && /clearSceneDraft\(\);\s*beginScene/.test(FD));
   check('R4/R2/R3: Wipe → Game data clears the drafts and a pending roll', ['imperium.pendingRoll', 'imperium.wizardDraft', 'imperium.sceneDraft'].every((k) => st.WIPE_CATEGORIES.game.keys.includes(k)));
   check('R5: applying an attack passes the turn (Keep the Initiative optional, paid first)',
-    (CB.match(/save\(takeTurn\(/g) || []).length >= 3 && /function keepRow\(\)/.test(CB) && /if \(st\.keep && !conflict\.keptInitiative && !spendKeepCost\(attacker\.npc/.test(CB));
+    /next = takeTurn\(next, p\.attackerId, keep\);/.test(CB) && /function keepRow\(\)/.test(CB) && /if \(keep && !spendKeepCost\(p\.attackerNpc, 'Keep the Initiative'\)\) keep = false;/.test(CB));
   check('R6: any character can write or change an ambition on the sheet; it cites the Ambition earn points from DATA',
     /ambitionBlock\(c\),/.test(SH) && /function ambitionBlock\(c\)/.test(SH) && /DATA\.advancement\.earn\.filter\(\(e\) => e\.trigger === 'Ambition'\)/.test(SH));
   check('R7: a side all defeated → banner with lasting defeat (DATA cost) and End the fight', /data-bot': 'conflict-won'/.test(CB) && /lastingDefeatMomentumCost/.test(CB) && /'End the fight'/.test(CB));
@@ -2640,6 +2640,64 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('R23: story roll lines read "tried to figure out", not "figure out"', /`tried to \$\{verb\.toLowerCase\(\)\}/.test(FD));
   check('R24: Set the scene asks what is at stake first', FD.indexOf("lab('What is at stake?')") < FD.indexOf("lab('Where are you?')"));
   check('R25: a real-phone checklist exists', existsSync(join(root, 'docs/REAL-PHONE-CHECKLIST.md')));
+}
+
+{
+  // Game-tester second quick test fixes (2026-12-31-b, owner: "Fix every thing").
+  const r = (f) => readFileSync(join(root, f), 'utf8');
+  const RO = r('src/roller.js'), CB = r('src/combat.js'), FD = r('src/feed.js'), SH = r('src/sheet.js'), WZ = r('src/wizard.js'), MN = r('src/main.js'), DT = r('data.js'), CS = r('src/cast.js');
+  console.log('\nGame-tester fixes, second test (2026-12-31-b)');
+  const cb = await import(join(root, 'src/combat.js'));
+  const st = await import(join(root, 'src/store.js'));
+  const fd = await import(join(root, 'src/feed.js'));
+  // Q1: a rolled attack is a plan, written on Apply, on any close, or on the next start.
+  {
+    const c0 = cb.startConflict('duel');
+    c0.combatants.push({ id: 'a1', name: 'Hero', side: 'a', zoneId: c0.zones[0].id, npc: true, defeatTrack: { req: 4, progress: 0 } });
+    c0.combatants.push({ id: 'b1', name: 'Foe', side: 'b', zoneId: c0.zones[1].id, npc: true, defeatTrack: { req: 4, progress: 0 } });
+    st.saveConflict(c0); st.savePools({ momentum: 0, threat: 5 });
+    localStorage.setItem('imperium.pendingAttack', JSON.stringify({ attackerId: 'a1', round: 1, st: {}, plan: { attackerId: 'a1', targetId: 'b1', attackerName: 'Hero', targetName: 'Foe',
+      attackerNpc: true, targetNpc: true, hit: true, score: 2, extra: 1, shortfall: 0, keep: false, buyCost: 1, buyWith: 'threat', detSpent: 0, complications: 0 } }));
+    const line = cb.applyPendingAttack();
+    const after = st.getConflict();
+    check('Q1: a pending attack is written on start: the hit lands, the turn passes, the pools move, the story says so',
+      !!line && after.combatants.find((x) => x.id === 'b1').defeatTrack.progress === 2 && after.currentSide === 'b' && st.getPools().threat === 5 && !localStorage.getItem('imperium.pendingAttack') && /Hero hit Foe for 2/.test(line));
+    st.saveConflict(null);
+  }
+  check('Q1: the attack dialog writes its plan when closed any other way; main.js writes one left by a reload; Wipe clears it',
+    /onClose: \(\) => \{\s*if \(applied\) return;\s*if \(plan\) \{ const line = applyAttackPlan\(plan\)/.test(CB) && /applyPendingAttack\(\)/.test(MN) && st.WIPE_CATEGORIES.game.keys.includes('imperium.pendingAttack'));
+  check('Q1: the defender rolls once per attack (no free re-roll) and the roll survives a reload', /st\.defResult \? null : el\('button', \{ class: 'btn', 'data-bot': 'atk-def-roll'/.test(CB) && /const saved = readAttack\(\);/.test(CB));
+  check('Q2: when your side is down, Resist Defeat comes first in the banner; End the fight steps back', /'data-bot': 'conflict-resist'/.test(CB) && /'btn' \+ \(resistBtns\.length \? ' secondary' : ''\), 'data-bot': 'conflict-finish'/.test(CB) && /'Your side is down'/.test(CB));
+  check('Q3: Subtle Step (firstBoughtDieFree) makes the first bought die free on a stealth Move test', /auto\?\.type === 'firstBoughtDieFree'/.test(RO) && /buyCost\(cfg\.bought\) - \(freeFirst\(\) && cfg\.bought \? \(BUY_COSTS\[0\] \?\? 0\) : 0\)/.test(RO) && /'data-bot': 'roll-stealth'/.test(RO));
+  check('Q4: attacks take the attacker’s traits (±1), bought dice (1/2/3) and Determination (auto-1, re-roll)', ["'data-bot': 'atk-trait'", "bot: 'atk-buy'", "'data-bot': 'atk-auto1'", "'data-bot': 'atk-reroll'"].every((k) => CB.includes(k)) && /DATA\.dicePool\.buyCosts\[i\]/.test(CB));
+  {
+    if (!st.listCharacters().length) st.saveCharacter({ ...PREGENS[0], id: 'q5-pc' });
+    const pc = { ...st.listCharacters()[0] };
+    if (pc && pc.id) {
+      cb.endAdventure();
+      const open1 = st.getCharacter(pc.id).advancement.betweenAdventures === true;
+      st.beginScene({ where: 'x' });
+      const open2 = st.getCharacter(pc.id).advancement.betweenAdventures === false;
+      check('Q5: advances are bought between adventures: End adventure opens the window, the next scene closes it', open1 && open2 && DATA.advancement.betweenAdventuresOnly === true && /const outOfWindow = !!DATA\.advancement\.betweenAdventuresOnly && !adv\.betweenAdventures;/.test(SH));
+      st.endCurrentScene();
+    } else check('Q5: (needs a saved character)', false);
+  }
+  check('Q6: Resist Defeat writes a story line', /resisted defeat and stays in/.test(CB));
+  check('Q7: after a win: no "to act", no filled Attack, Next round outlined, the block scrolled into view', /side === conflict\.currentSide && !beatenSide \? el\('span', \{ class: 'tag acting-tag' \}/.test(CB) && /const isNext = !beatenSide &&/.test(CB) && /'btn' \+ \(beatenSide \|\|/.test(CB) && /scrollIntoView\(\{ block: 'center' \}\)/.test(CB));
+  check('Q8: words in the Write box are kept as a draft until added', /const K_WRITE_DRAFT = 'imperium\.writeDraft';/.test(FD) && /localStorage\.removeItem\(K_WRITE_DRAFT\); \} catch \{ \/\* no storage \*\/ \}\s*appendFeed/.test(FD) && st.WIPE_CATEGORIES.game.keys.includes('imperium.writeDraft'));
+  check('Retry: the Characters list has a Close; the advance button says it waits for the adventure end', /'data-bot': 'chars-done'/.test(SH) && /Purchase an advance \(after the adventure ends\)/.test(SH));
+  check('Q9: Delete sits beside each character in the Characters dialog (with the confirm)', /actionChip\('trash', 'Delete', async \(\) => \{\s*close\(\);\s*if \(await confirmModal\(`Delete/.test(SH));
+  {
+    const n = { name: 'House Soldier', tier: 'notable', skills: { battle: 6 }, drives: { duty: 6 }, focuses: [] };
+    const c = cb.npcCombatant(n, 'b', 'z', 'Captain Ruel');
+    check('Q10: a person from the scene keeps their name in the fight (stat block shown as a tag)', c.name === 'Captain Ruel' && c.statBlock === 'House Soldier' && cb.npcCombatant(n, 'b', 'z').name === 'House Soldier' && /fightNpc\(before, npc, typeId, me, m\.name\)/.test(CS));
+  }
+  check('Q11: "does something else" opens a roll (the turn passes once it is written) or just passes', /function otherAction\(c\)/.test(CB) && /'data-bot': 'fight-other-roll'/.test(CB) && /if \(getRollLog\(\)\.length > before\)/.test(CB) && /'data-bot': 'fight-other-move'/.test(CB));
+  check('Q12: no code name in the House traits help', !/in houseDomains/.test(DT));
+  check('Q13: step 8 points to the Review step', /Next: check everything on the Review step/.test(WZ) && !/Review complete\./.test(WZ));
+  check('Q14: a passed roll can add its points to an open long effort, once', /'data-bot': 'roll-to-task'/.test(FD) && /DATA\.extendedTask\.basePoints/.test(FD) && /roll #\$\{r\.ts\}/.test(FD));
+  check('Q15: playing alone, the starting Threat is offered: House type per player, else the per-player baseline',
+    fd.startingThreatFor({ house: { type: 'minor' } }) === DATA.houseStartingThreat.minor && fd.startingThreatFor({}) === DATA.threat.perPlayer && /'data-bot': 'start-threat'/.test(FD));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

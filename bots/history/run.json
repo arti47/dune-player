@@ -22,5 +22,13 @@
   "flaky": 0,
   "findings": 0,
   "exercised": 60
+ },
+ {
+  "at": "2026-12-31T10:58:34.984Z",
+  "modes": 8,
+  "failed": 1,
+  "flaky": 0,
+  "findings": 11,
+  "exercised": 60
  }
 ]

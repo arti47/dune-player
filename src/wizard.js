@@ -1000,7 +1000,7 @@ function stepFinishing(state, body) {
     body.append(el('label', { class: 'field' }, el('span', {}, `House role in ${house.name || 'your House'}`), roleSel));
   }
 
-  body.append(el('p', { class: 'small muted' }, 'Review complete. “Create character” saves and opens your sheet.'));
+  body.append(el('p', { class: 'small muted' }, 'Next: check everything on the Review step, then tap “Create character” to save it and open your sheet.'));
 }
 
 // ---------- Assembly ----------

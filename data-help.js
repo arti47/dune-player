@@ -209,7 +209,7 @@ export const HELP = {
       'You earn points for pushing your ambition, being defeated, failing hard tests, and surviving the gamemaster’s worst.',
       'Press the button that matches what happened to add points.',
       'Press Purchase an advance to spend them on a better skill, a new focus, a new talent, or better gear.',
-      'You can only buy one advance per adventure, so pick the one you want most.',
+      'You buy one advance per adventure, when it ends (Play → End → End adventure), so pick the one you want most.',
     ],
     example: 'You failed a daunting test and the story moved on: press "Failure" for a point.',
   },

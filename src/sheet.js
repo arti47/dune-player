@@ -179,12 +179,19 @@ function charactersDialog(chars, current, importer) {
   const close = modal([
     el('h2', {}, 'Characters'),
     el('ul', { class: 'more-list' }, ...chars.map((c) =>
-      el('li', {}, el('button', { class: 'more-row link-row', 'aria-current': c.id === current.id ? 'true' : null,
+      el('li', { class: 'roster-row' }, el('button', { class: 'more-row link-row', 'aria-current': c.id === current.id ? 'true' : null,
         'data-bot': 'char-switch', 'data-bot-id': c.id, 'data-bot-name': c.identity.name || 'Unnamed', 'data-bot-active': c.id === current.id ? 'yes' : 'no',
         onclick: () => { setCurrentCharacterId(c.id); sheetTab = 'overview'; close(); refresh(); } },
         el('span', { class: 'more-text' }, el('strong', {}, c.identity.name || 'Unnamed'),
           el('span', { class: 'small muted' }, [c.identity.archetype, c.identity.factionTemplate].filter(Boolean).map(capitalize).join(' · '))),
-        c.id === current.id ? el('span', { class: 'tag' }, 'active') : null)))),
+        c.id === current.id ? el('span', { class: 'tag' }, 'active') : null),
+        // Delete where characters are managed (test 2026-12-31-b Q9); the confirm stays.
+        actionChip('trash', 'Delete', async () => {
+          close();
+          if (await confirmModal(`Delete ${c.identity.name || 'this character'}? This cannot be undone.`, { okLabel: 'Delete' })) {
+            deleteCharacter(c.id); sheetTab = 'overview'; showToast('Character deleted'); refresh();
+          }
+        }, { danger: true, aria: `Delete ${c.identity.name || 'this character'}` })))),
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn', 'data-bot': 'char-new', onclick: () => { close(); startCharacterWizard(); } }, '+ New character'),
       el('button', { class: 'btn secondary', 'data-bot': 'char-iconic', onclick: () => { close(); openPregenPicker(); } }, 'Play an iconic'),
@@ -192,6 +199,7 @@ function charactersDialog(chars, current, importer) {
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn secondary', onclick: () => { close(); chooseExportTargetDialog(); } }, 'Export (.md)'),
       el('button', { class: 'btn secondary', onclick: () => { close(); importer.input.click(); } }, 'Import (.md)')),
+    el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', 'data-bot': 'chars-done', onclick: () => close() }, 'Close')),
   ]);
 }
 
@@ -683,7 +691,10 @@ function logAdvancement(c, entry) {
 
 function advancementSection(c) {
   const adv = c.advancement;
-  const gated = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;
+  const bought = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;
+  // Advances are bought between adventures only (DATA.advancement.betweenAdventuresOnly; Q5).
+  const outOfWindow = !!DATA.advancement.betweenAdventuresOnly && !adv.betweenAdventures;
+  const gated = bought || outOfWindow;
 
   // Each way to earn shows when it happens (retry: "Peril, Pain… when does each one happen?").
   const earnRow = el('div', { class: 'adv-earn-list' }, ...DATA.advancement.earn.map((e) => el('div', { class: 'adv-earn-row' },
@@ -693,7 +704,9 @@ function advancementSection(c) {
     } }, `+${e.points} ${e.trigger}`),
     el('span', { class: 'small muted' }, e.desc))));
 
-  const buyBtn = el('button', { class: 'btn', 'data-bot': 'adv-open', onclick: () => openAdvanceDialog(c) }, 'Purchase an advance');
+  // Out of the window the button reads as waiting, not as the next step (retry: it looked pressable).
+  const buyBtn = el('button', { class: 'btn' + (gated ? ' secondary' : ''), 'data-bot': 'adv-open', onclick: () => openAdvanceDialog(c) },
+    bought ? 'Advance bought this adventure' : outOfWindow ? 'Purchase an advance (after the adventure ends)' : 'Purchase an advance');
   if (gated) buyBtn.disabled = true;
 
   // Bot readings (play-bots): what the referee needs to work out advance costs from the book.
@@ -705,9 +718,11 @@ function advancementSection(c) {
   return el('div', advReading,
     el('h3', { class: 'sub' }, `Advancement · ${adv.points} point${adv.points === 1 ? '' : 's'}`, cite('Advancement')),
     help('advancement'),
-    el('p', { class: 'small muted' }, gated
-      ? 'Advance already bought this adventure. You can buy the next one after End adventure (Play → End → End adventure).'
-      : 'An advance raises a skill or adds a focus, talent or asset. You can buy 1 each adventure, now or when it ends (Play → End → End adventure). Not bought yet this adventure.'),
+    el('p', { class: 'small muted', 'data-bot': 'adv-window', 'data-bot-open': outOfWindow ? 'no' : 'yes' }, bought
+      ? 'Advance bought. You can buy the next one after the next adventure ends (Play → End → End adventure).'
+      : outOfWindow
+        ? 'An advance raises a skill or adds a focus, talent or asset. You buy 1 between adventures: when this adventure ends (Play → End → End adventure), before the next scene begins. Keep earning points until then.'
+        : 'The adventure has ended: you can buy 1 advance now, before the next scene begins. It raises a skill or adds a focus, talent or asset.'),
     // Buy first (retry: the button sat below the fold, under the earn buttons).
     el('div', { class: 'cta-row' }, buyBtn),
     el('h3', { class: 'sub' }, 'Earn points'),

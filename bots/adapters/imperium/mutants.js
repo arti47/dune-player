@@ -22,16 +22,16 @@ module.exports = [
   M("threat-1-per-player", "threat-start", "src/gm.js", "const seed = players * per;", "const seed = players * (per - 1);", ["p2-gm", "p3-gm"]),
   M("big-worm-15", "sandworm-riding", "data.js", "{ size: 'Shai-Hulud',  requirement: 16 }", "{ size: 'Shai-Hulud',  requirement: 15 }"),
   // §3.7 / §3.12 conflict
-  M("tie-to-defender", "opposed-test", "src/combat.js", "const hit = st.atkResult.succ >= difficulty;", "const hit = st.atkResult.succ > difficulty;"),
+  M("tie-to-defender", "opposed-test", "src/combat.js", "const hit = succ >= difficulty;   // tie", "const hit = succ > difficulty;   // tie"),
   M("hit-scores-3", "defeat-track", "src/combat.js", "const score = DATA.defeat.pointsPerHitBase + st.quality;", "const score = DATA.defeat.pointsPerHitBase + 1 + st.quality;"),
-  M("npc-momentum-to-players", "attack-momentum", "src/combat.js", "if (npc) { savePools({ ...pools, threat: pools.threat + n });", "if (npc) { savePools({ ...pools, momentum: clampMomentum(pools.momentum + n) });"),
+  M("npc-momentum-to-players", "attack-momentum", "src/combat.js", "if (p.hit && p.extra) { if (p.attackerNpc) threat += p.extra;", "if (p.hit && p.extra) { if (!p.attackerNpc) threat += p.extra;"),
   M("initiative-stays", "turn-passing", "src/combat.js", "currentSide: canKeep ? actor.side : opposingSide(actor.side),", "currentSide: actor.side,"),
   M("same-side-opens", "round-opener", "src/combat.js", "(keepOpener ? last.side : opposingSide(last.side))", "last.side"),
   M("keep-costs-1", "keep-initiative-cost", "src/combat.js", "const cost = DATA.initiative.keepInitiativeCost;", "const cost = 1;"),
   // §3.10 advancement
   M("failure-at-4", "earn-failure", "src/roller.js", "!passed && effDiff() >= fail.minDifficulty", "!passed && effDiff() > fail.minDifficulty"),
   M("focus-costs-extra", "advance-focus", "src/rules.js", "DATA.advancement.calc.focus.perFocusOwned * (character.focuses?.length || 0)", "DATA.advancement.calc.focus.perFocusOwned * (character.focuses?.length || 0) + 1"),
-  M("two-advances", "advance-per-adventure", "src/sheet.js", "const gated = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;", "const gated = adv.advancesPurchasedThisAdventure > DATA.advancement.maxPerAdventure;"),
+  M("two-advances", "advance-per-adventure", "src/sheet.js", "const bought = adv.advancesPurchasedThisAdventure >= DATA.advancement.maxPerAdventure;", "const bought = adv.advancesPurchasedThisAdventure > DATA.advancement.maxPerAdventure;"),
   // homebrew
   M("chaos-backwards", "homebrew-chaos", "src/journal.js", "clampChaos(chaos + (inControl ? -1 : 1))", "clampChaos(chaos + (inControl ? 1 : -1))", ["solo", "p2-co"]),
 ];

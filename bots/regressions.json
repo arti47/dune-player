@@ -74,6 +74,21 @@
     "stall: Walkthrough: could not switch on tg-gmScreen"
    ],
    "added": "2026-12-31"
+  },
+  {
+   "id": "r006",
+   "key": "p2-gm-tabs@530099549",
+   "mode": "p2-gm-tabs",
+   "seed": 530099549,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Begin scene did not open the scene",
+    "consistency: The phones show different momentum",
+    "consistency: The phones show different threat"
+   ],
+   "added": "2026-12-31"
   }
  ],
  "explore": [

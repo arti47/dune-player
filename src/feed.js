@@ -27,7 +27,7 @@ import { Settings } from './settings.js';
 import {
   getFeed, appendFeed, removeFeed, restoreFeed, getRollLog, getConflict, getTasks, getJournal, getHouse,
   getStory, currentScene, beginScene, updateScene, endCurrentScene, setChaos, getCharacter, saveCharacter,
-  listCharacters, currentCharacterId,
+  listCharacters, currentCharacterId, getPools, savePools, saveTasks,
 } from './store.js';
 import { driveName } from './content.js';
 import { DATA } from '../data.js';
@@ -166,6 +166,7 @@ export function isPlural(who = '') {
 }
 
 const K_SCENE_DRAFT = 'imperium.sceneDraft';
+const K_WRITE_DRAFT = 'imperium.writeDraft';
 function loadSceneDraft() { try { return JSON.parse(localStorage.getItem(K_SCENE_DRAFT) || '{}') || {}; } catch { return {}; } }
 function saveSceneDraft(boxes) {
   const d = Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.value]));
@@ -212,6 +213,39 @@ function endCard(c) {
       el('button', { class: 'btn', 'data-bot': 'read-story', onclick: () => chaptersSheet() }, icon('scroll', { size: 18 }), ` ${S.endRead}`),
       pts ? el('button', { class: 'btn secondary', onclick: () => { openSheetTab('advance'); location.hash = '#/sheet'; } }, icon('up', { size: 18 }), ` ${S.endAdvance} (${pts})`) : null));
 }
+/** Playing alone, nobody else seeds the GM's Threat (test 2026-12-31-b Q15). At the first scene of a
+ *  session (or adventure) offer the starting Threat: the House type's figure per player
+ *  (DATA.houseStartingThreat, "each session"), or DATA.threat.perPlayer with no House. One player. Pure. */
+export function startingThreatFor({ house = null, players = 1 } = {}) {
+  const per = house && house.type && DATA.houseStartingThreat[house.type] != null ? DATA.houseStartingThreat[house.type] : DATA.threat.perPlayer;
+  return per * players;
+}
+function sessionMarkTs(feed = getFeed()) {
+  let ts = 0;
+  for (const e of feed) if ((e.kind === 'session' || e.kind === 'adventure') && e.ts > ts) ts = e.ts;
+  return ts;
+}
+function startThreatLine(rerender) {
+  if (!Settings.journal()) return null;   // with a GM, the GM screen seeds it
+  const mark = sessionMarkTs();
+  if (getStory().scenes.some((sc) => sc.ts > mark)) return null;   // not the first scene of this session
+  if (Settings.get('threatSeededAt') === mark && mark) return null;
+  if (!mark && getStory().scenes.length) return null;
+  const house = getHouse();
+  const n = startingThreatFor({ house, players: 1 });
+  const pools = getPools();
+  if (!n || pools.threat >= n) return null;
+  const why = house && house.type ? `your House type gives ${DATA.houseStartingThreat[house.type]} per player` : `${DATA.threat.perPlayer} per player`;
+  return el('div', { class: 'feed-next', 'data-bot': 'start-threat', 'data-bot-n': n },
+    icon('threat', { size: 16 }),
+    el('span', { class: 'feed-next-text' }, `Playing alone, you also play the gamemaster (GM): Threat is the trouble the game can spend against you, and you spend it. A session starts with ${n} (${why}); it is now ${pools.threat}.`),
+    el('button', { class: 'chip on', 'data-bot': 'start-threat-set', onclick: () => {
+      savePools({ ...getPools(), threat: n }); Settings.set('threatSeededAt', mark);
+      appendFeed({ kind: 'note', text: `Starting Threat set to ${n}.` }); rerender();
+    } }, `Set Threat to ${n}`),
+    el('button', { class: 'chip', onclick: () => { Settings.set('threatSeededAt', mark); rerender(); } }, 'Not now'));
+}
+
 function newSceneCard(c, rerender) {
   const n = getStory().scenes.length + 1;
   const S = HELP.scene;
@@ -272,6 +306,7 @@ function newSceneCard(c, rerender) {
     el('div', { class: 'scene-head-top' }, el('p', { class: 'eyebrow' }, `Scene ${n}`),
       n > 1 ? el('button', { class: 'chip', 'data-bot': 'story-so-far', onclick: () => chaptersSheet() }, icon('scroll', { size: 14 }), 'Story so far') : null),
     el('h2', { class: 'scene-title' }, 'Set the scene'),
+    startThreatLine(rerender),
     step(1, 'The keywords'),
     el('div', { class: 'cta-row' }, el('button', { class: 'chip on', 'data-bot': 'scene-hook', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
     // The goal first, then the details (lesson A1; test 2026-12-31 R24).
@@ -538,6 +573,22 @@ function rollLine(r, rerender, narrateFor, compFor = null) {
       return { passed, momentum: r.momentumDelta || 0, complications: r.complications || 0, name: callName(narrateFor.identity.name), where: sc.where || '', who };
     }, 'Stuck? Roll an idea for what happened'), el('button', { class: 'btn btn-sm', 'data-bot': 'narrate-add', onclick: post }, 'Add')));
 
+  }
+  // A passed roll can count toward an open long effort (test 2026-12-31-b Q14): +2 points
+  // (DATA.extendedTask.basePoints; an asset's Quality is added on the Long efforts screen).
+  if (narrateFor && rerender && passed && r.ts) {
+    const open = getTasks().filter((t) => t.progress < t.requirement);
+    const used = getTasks().some((t) => (t.log || []).some((l) => String(l).includes(`roll #${r.ts}`)));
+    if (open.length && !used) out.push(el('div', { class: 'cta-row task-link' },
+      el('span', { class: 'small muted' }, `Was this roll part of a long effort? A passed test adds ${DATA.extendedTask.basePoints} points to it:`),
+      ...open.slice(0, 3).map((t) => el('button', { class: 'chip', 'data-bot': 'roll-to-task', 'data-bot-task': t.id, onclick: () => {
+        const pts = DATA.extendedTask.basePoints;
+        const all = getTasks().map((x) => x.id === t.id ? { ...x, progress: x.progress + pts, log: [...(x.log || []), `+${pts} (roll #${r.ts})`] } : x);
+        saveTasks(all);
+        const now = all.find((x) => x.id === t.id);
+        appendFeed({ kind: 'task', text: `${t.name}: +${pts} (${now.progress}/${now.requirement})${now.progress >= now.requirement ? ' — done!' : ''}.` });
+        rerender();
+      } }, icon('plus', { size: 14 }), `+${DATA.extendedTask.basePoints} to ${t.name}`))));
   }
   // Name the complication stays under the roll until it is named, even after you add a line (play
   // session: the button vanished once "Say what happened" was added, so the complication was lost).
@@ -806,8 +857,12 @@ function nextUp(c, rerender, scene) {
 
 function noteSheet(c, rerender) {
   const text = el('textarea', { rows: '3', placeholder: 'What happens? Write it in your own words.', 'aria-label': 'Story line', 'data-bot': 'note-text' });
+  // Words typed here survive a reload or a closed sheet (test 2026-12-31-b Q8): kept as a draft until added.
+  try { text.value = localStorage.getItem(K_WRITE_DRAFT) || ''; } catch { /* no storage */ }
+  text.addEventListener('input', () => { try { text.value ? localStorage.setItem(K_WRITE_DRAFT, text.value) : localStorage.removeItem(K_WRITE_DRAFT); } catch { /* storage full */ } });
   const post = (kind) => () => {
     if (!text.value.trim()) { showToast('Write something first'); return; }
+    try { localStorage.removeItem(K_WRITE_DRAFT); } catch { /* no storage */ }
     appendFeed({ kind, text: text.value.trim(), characterName: c.identity.name || '' });
     close(); rerender();
   };

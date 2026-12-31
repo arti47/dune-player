@@ -173,7 +173,7 @@ function castSheet(scene, m, me, rerender) {
   };
   const fight = (typeId) => () => {
     const before = getConflict();
-    saveConflict(fightNpc(before, npc, typeId, me));
+    saveConflict(fightNpc(before, npc, typeId, me, m.name));
     if (!before || !before.active) appendFeed({ kind: 'combat', text: `You face ${m.name} — ${(DATA.conflictTypes.find((t) => t.id === typeId) || {}).name || 'conflict'}.` });
     else appendFeed({ kind: 'combat', text: `${m.name} joins the fight.` });
     close(); location.hash = '#/conflict';

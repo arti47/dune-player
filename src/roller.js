@@ -211,6 +211,11 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     }).filter(Boolean);
   }
   function talentDefs() { return talentEntries().map((e) => e.def); }
+  // Subtle Step-style talent (firstBoughtDieFree, Q3): on a stealth test of its skill the first bought d20 is free.
+  function freeDieTalent() { return cfg.skill === 'move' ? talentDefs().find((d) => d.auto?.type === 'firstBoughtDieFree') : null; }
+  function freeFirst() { return !!(cfg.stealth && freeDieTalent()); }
+  /** What the bought dice cost this test (the first is free with Subtle Step on a stealth test). */
+  function payCost() { return Math.max(0, buyCost(cfg.bought) - (freeFirst() && cfg.bought ? (BUY_COSTS[0] ?? 0) : 0)); }
   function voiceTalent() { return talentDefs().find((d) => d.auto?.type === 'buyAutoSuccessesWithThreat' && d.auto.skill === cfg.skill); }
   function autoOneTalent() { return talentDefs().find((d) => d.auto?.type === 'autoOneDie' && d.auto.skill === cfg.skill); }
   // Other Memory-style flat auto-successes (no skill restriction, condition is narrative).
@@ -329,7 +334,8 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       ...DATA.complications.ranges.map((r) => el('option', { value: r.id, selected: cfg.compRange === r.id ? '' : null }, `${r.name} · ${r.occursOn}`)));
     compSel.addEventListener('change', () => { cfg.compRange = compSel.value; render(); });
 
-    const cost = buyCost(cfg.bought);
+    if (!freeDieTalent()) cfg.stealth = false;
+    const cost = payCost();
     const buyDec = el('button', { class: 'step-btn', 'aria-label': 'Fewer bought dice', 'data-bot': 'roll-buy', 'data-bot-dir': 'down', onclick: () => { if (cfg.bought > 0) { cfg.bought--; render(); } } }, '−');
     const buyInc = el('button', { class: 'step-btn', 'aria-label': 'More bought dice', 'data-bot': 'roll-buy', 'data-bot-dir': 'up', onclick: () => { if (BASE_DICE + cfg.bought < MAX_DICE) { cfg.bought++; render(); } } }, '+');
     const buyWithSel = el('select', { 'aria-label': 'Pay bought dice with', 'data-bot': 'roll-buy-with' },
@@ -480,7 +486,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
 
     // Progressive layout (UI overhaul Stage 3): Skill · Drive · Difficulty · Focus up front; every
     // other option in one "Advanced options" group whose open state survives re-renders.
-    const advOn = [cfg.bought > 0, cfg.autoOne, cfg.appliedTraits.size > 0, cfg.voice > 0, cfg.mentatAutoOne,
+    const advOn = [cfg.bought > 0, !!cfg.stealth, cfg.autoOne, cfg.appliedTraits.size > 0, cfg.voice > 0, cfg.mentatAutoOne,
       cfg.otherMemory, cfg.coolAuto, cfg.talentDiffs.size > 0, cfg.opposed.on, cfg.assists.length > 0,
       cfg.architect, cfg.calcPred, cfg.compRange !== 'normal'].filter(Boolean).length;
     const adv = el('details', { class: 'roll-adv' },
@@ -490,7 +496,15 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         calcPredSection,
         el('div', { class: 'field' }, el('span', {}, `Buy extra dice (max ${MAX_DICE - BASE_DICE})`),
           el('div', { class: 'stepper' }, buyDec, el('span', { class: 'stat-val' }, String(cfg.bought)), buyInc)),
-        cfg.bought ? el('div', { class: 'field' }, el('span', {}, `Cost: ${cost} ${cfg.buyWith === 'momentum' ? 'Momentum' : 'Threat'}`), buyWithSel) : null,
+        freeDieTalent() ? (() => {
+          const fd = freeDieTalent();
+          const box = el('input', { type: 'checkbox', id: 'roll-stealth', 'data-bot': 'roll-stealth' });
+          box.checked = !!cfg.stealth;
+          box.addEventListener('change', () => { cfg.stealth = box.checked; render(); });
+          return el('label', { class: 'toggle-row', for: 'roll-stealth' },
+            el('span', {}, `This is a ${fd.auto.condition} test (${fd.name}: the first extra die is free)`), box);
+        })() : null,
+        cfg.bought ? el('div', { class: 'field' }, el('span', {}, `Cost: ${cost} ${cfg.buyWith === 'momentum' ? 'Momentum' : 'Threat'}${freeFirst() ? ` (first die free — ${freeDieTalent().name})` : ''}`), buyWithSel) : null,
         el('label', { class: 'toggle-row', for: 'roll-auto1' },
           el('span', {}, eligible ? 'Spend 1 Determination: one automatic 1' : character.determination < 1 ? 'Determination: none left (it comes back at the next adventure)' : 'Determination: needs an unchallenged statement on this drive'),
           detBox),
@@ -579,7 +593,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     const opposedShortfall = (cfg.opposed.on && !passed) ? diff - successes : 0;
     // Calculated Prediction: 1 base prediction on success, +1 per 2 Momentum spent afterward.
     const availMomentum = getPools().momentum + momentum
-      + (cfg.bought && cfg.buyWith === 'momentum' ? -buyCost(cfg.bought) : 0);
+      + (cfg.bought && cfg.buyWith === 'momentum' ? -payCost() : 0);
     const maxPredExtra = Math.max(0, Math.floor(availMomentum / 2));
     if (cfg.predExtra > maxPredExtra) cfg.predExtra = maxPredExtra;
     const predictions = (cfg.calcPred && passed) ? 1 + cfg.predExtra : 0;
@@ -616,7 +630,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       botFocus: cfg.focus ? 'yes' : 'no', botComp: compThreshold(), botDiff: diff, botDice: result.values.join(','), botBonus: bonusAuto,
       botAssists: assistDice.map((a) => a.successes).join(','), botAssistDice: assistDice.map((a) => a.value).join(','), botSuccesses: successes, botComplications: complications,
       botPassed: passed ? 'yes' : 'no', botMomentum: momentum, botSac: sacOn ? 'yes' : 'no', botRerolls: result.reRolls,
-      botBought: cfg.bought, botBuyWith: cfg.bought ? cfg.buyWith : '', botCost: cfg.bought ? buyCost(cfg.bought) : 0, botAuto1: cfg.autoOne ? 'yes' : 'no',
+      botBought: cfg.bought, botBuyWith: cfg.bought ? cfg.buyWith : '', botCost: cfg.bought ? payCost() : 0, botFreeDie: freeFirst() && cfg.bought ? 'yes' : 'no', botAuto1: cfg.autoOne ? 'yes' : 'no',
       botDetLeft: detLeft, botCanReroll: canReRoll ? 'yes' : 'no',
       botSetDiff: cfg.difficulty, botTraitsNeg: [...cfg.appliedTraits].filter((i) => (character.traits || [])[i]?.negative).length,
       botTraitsPos: [...cfg.appliedTraits].filter((i) => (character.traits || [])[i] && !character.traits[i].negative).length,
@@ -724,7 +738,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
 
   /** Everything Apply will do, as plain data (so it can wait in storage across a reload). */
   function buildPlan({ successes, complications, passed, momentum, opposedShortfall = 0, predictions = 0, assistSuccesses = 0, succeedAtCost = false }) {
-    const cost = buyCost(cfg.bought);
+    const cost = payCost();
     let momentumDelta = 0, threatDelta = 0;
     if (cfg.bought) { if (cfg.buyWith === 'momentum') momentumDelta -= cost; else threatDelta += cost; }
     if (cfg.voice) threatDelta += cfg.voice;      // Voice-style auto-successes are bought with Threat
@@ -753,6 +767,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       cfg.mentatAutoOne ? (autoOneTalent()?.name || 'auto-1') : null,
       diffUsed.length ? diffUsed.join(', ') : null,
       result.talentRerolls.size ? `talent re-roll ×${result.talentRerolls.size}` : null,
+      freeFirst() && cfg.bought ? `${freeDieTalent().name}: first extra die free` : null,
       cfg.appliedTraits.size ? `${cfg.appliedTraits.size} trait${cfg.appliedTraits.size === 1 ? '' : 's'}` : null,
     ].filter(Boolean);
     return {

@@ -792,7 +792,7 @@ export const DATA = {
 
   // ---------- T21 · House trait examples ----------
   houseTraits: {
-    domainTraitNote: 'A House begins with one trait matching its primary domain — use the domain names in houseDomains (Artistic, Espionage, Farming, Industrial, Kanly, Military, Political, Religion, Science).',
+    domainTraitNote: 'A House begins with one trait matching its primary domain — use one of the domain names (Artistic, Espionage, Farming, Industrial, Kanly, Military, Political, Religion, Science).',
     reputationExamples: ['Honorable', 'Brutal', 'Secretive'],
     reputationNote: 'Reputation trait examples are open-ended; the book prints these as examples. In play, spend 1 Momentum to apply a House trait to a character for a scene.',
   },

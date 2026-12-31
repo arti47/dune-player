@@ -270,6 +270,8 @@ export function beginScene({ where = '', who = '', stakes = '', hazard = '', thr
   const s = getStory();
   const scene = { id: uid(), n: s.scenes.length + 1, where, who, stakes, hazard, threadId, ts: Date.now(), ended: false, endTs: null };
   saveStory({ ...s, scenes: [...s.scenes, scene] });
+  // A new scene starts play again: the between-adventures advance window closes (Q5).
+  for (const c of listCharacters()) if (c.advancement && c.advancement.betweenAdventures) saveCharacter({ ...c, advancement: { ...c.advancement, betweenAdventures: false } });
   return scene;
 }
 export function updateScene(id, patch) {
@@ -297,7 +299,7 @@ export function removeFeed(id) { writeJSON(K_FEED, getFeed().filter((e) => e.id 
 // Category → localStorage keys. The device id is never wiped (it's an identity, not data).
 export const WIPE_CATEGORIES = {
   game: { label: 'Game data', desc: 'Characters, House, Momentum/Threat pools, roll log, story feed, extended tasks, conflict tracker.',
-    keys: [K_CHARS, K_CURRENT, K_HOUSE, K_POOLS, K_ROLLLOG, K_TASKS, K_CONFLICT, K_FEED, K_STORY, 'imperium.pendingRoll', 'imperium.wizardDraft', 'imperium.sceneDraft'] },
+    keys: [K_CHARS, K_CURRENT, K_HOUSE, K_POOLS, K_ROLLLOG, K_TASKS, K_CONFLICT, K_FEED, K_STORY, 'imperium.pendingRoll', 'imperium.pendingAttack', 'imperium.wizardDraft', 'imperium.sceneDraft', 'imperium.writeDraft'] },
   journal: { label: 'Solo Journal', desc: 'Entries, threads, NPCs & places, scene pad, Chaos Factor.', keys: [K_JOURNAL] },
   campaign: { label: 'Campaign membership', desc: 'Forget the campaign on this device. The cloud copy is untouched.', keys: [K_CAMPAIGN] },
   settings: { label: 'Settings & progress', desc: 'Theme, toggles, tutorial progress, How to play ticks and your recorded taps.', keys: ['imperium.settings', 'imperium.taplog'] },

@@ -4,6 +4,7 @@ import { qs } from './core.js';
 import { Settings } from './settings.js';
 import { showActionToast, confirmModal, initGhostTapGuard, showToast } from './ui.js';
 import { applyPendingRoll } from './roller.js';
+import { applyPendingAttack } from './combat.js';
 import { initRouter } from './router.js';
 import { initSwipe } from './swipe.js';
 import { initSync } from './sync.js';
@@ -85,6 +86,8 @@ initTapLog();
 applyTheme();
 // A roll left on screen when the page closed is written now, never lost (test 2026-12-31 R2).
 const keptRoll = applyPendingRoll();
+// …and so is a rolled attack (test 2026-12-31-b Q1).
+const keptAttack = applyPendingAttack();
 initThemeButton();
 initServiceWorker();
 initSync();
@@ -92,4 +95,5 @@ initSwipe();
 initGhostTapGuard();
 initRouter();
 if (keptRoll) showToast(`Your last roll was kept in the story: ${keptRoll}`);
+else if (keptAttack) showToast(`Your last attack was kept in the story: ${keptAttack}`);
 maybeOfferTutorial();

@@ -689,6 +689,8 @@ html[data-theme="dark"] body::before { opacity: .6; }
 .segmented a[aria-current="page"] { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
 .more-list { list-style: none; margin: 0; padding: 0; }
 .more-list li + li { border-top: 1px solid var(--border); }
+.roster-row { display: flex; align-items: center; gap: var(--sp-2); }
+.roster-row > .more-row { flex: 1; min-width: 0; }
 .more-row {
   display: flex; align-items: center; gap: var(--sp-3); padding: 12px 2px; min-height: 52px;
   text-decoration: none; color: var(--text);
