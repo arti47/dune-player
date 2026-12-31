@@ -1,5 +1,5 @@
 # STATE
 Current task: none
-Done: —
-Next: first quick test (say "quick test")
+Done: quick test 2026-12-31 → docs/TEST-REPORT-2026-12-31.md
+Next: owner picks fixes from the top 5; next run after fixes
 Blockers: —

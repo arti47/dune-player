@@ -1,0 +1,4463 @@
+### $ drive do Maybe later state shot 02-welcome
+ERROR: No visible control "Maybe later". Have: Search screens, actions and rules | ? | Toggle light or dark theme | Slide 1: Tell a story together | Slide 2: Roll under your number | Slide 3: Pick a hero | Start | PLAY | PREP
+### $ drive state shot 02-welcome
+HASH 
+DIALOG no
+--- TEXT ---
+PLAY
+?
+WELCOME TO IMPERIUM PLAYER
+TELL A STORY TOGETHER
+You play one character in the Imperium. Say what they do; roll when it is risky.
+Start
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Slide 1: Tell a story together> <Slide 2: Roll under your number> <Slide 3: Pick a hero> <Start> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/02-welcome.png
+### $ drive do Start state shot 03-slide2
+pressed: Start
+HASH 
+DIALOG no
+--- TEXT ---
+PLAY
+?
+ROLL UNDER YOUR NUMBER
+Add a skill to a drive to get your target number. Roll the dice; each die at or under it is a success.
+2d20 to start (up to 5). A natural 1 counts 2 successes; a 20 is a complication. Extra successes become Momentum.
+Back
+Next
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back> <Slide 1: Tell a story together> <Slide 2: Roll under your number> <Slide 3: Pick a hero> <Next> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/03-slide2.png
+### $ drive do Next state shot 04-pick-hero
+pressed: Next
+HASH 
+DIALOG no
+--- TEXT ---
+PLAY
+?
+PICK A HERO
+Tap a hero to start playing as them — you can build your own any time.
+Leto
+Noble
+Jessica
+Consort
+Paul
+Noble Scion
+Gurney
+Warrior
+Thufir
+Mentat
+Duncan
+Charismatic Survivor
+Yueh
+Suk Doctor
+Feyd-Rautha
+Duelist
+Rabban
+Thuggish Tyrant
+Fenring
+Noble Courtier
+Stilgar
+Fremen Leader
+Liet
+Fremen
+Build my own
+Make your own character step by step. The app explains each choice.
+Back
+All heroes
+Learn the dice
+How to play
+Playing solo?
+Create a House
+Random character
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Leto Noble> <Jessica Consort> <Paul Noble Scion> <Gurney Warrior> <Thufir Mentat> <Duncan Charismatic Survivor> <Yueh Suk Doctor> <Feyd-Rautha Duelist> <Rabban Thuggish Tyrant> <Fenring Noble Courtier> <Stilgar Fremen Leader> <Liet Fremen> <Build my own Make your own character step by step. The app explains each choice.> <Back> <Slide 1: Tell a story together> <Slide 2: Roll under your number> <Slide 3: Pick a hero> <All heroes> <Learn the dice> <How to play> <Playing solo?> <Create a House> <Random character> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/04-pick-hero.png
+### $ drive do Playing solo? state shot 05-solo-on
+pressed: Playing solo?
+HASH 
+DIALOG no
+--- TEXT ---
+PLAY
+?
+PICK A HERO
+Tap a hero to start playing as them — you can build your own any time.
+Leto
+Noble
+Jessica
+Consort
+Paul
+Noble Scion
+Gurney
+Warrior
+Thufir
+Mentat
+Duncan
+Charismatic Survivor
+Yueh
+Suk Doctor
+Feyd-Rautha
+Duelist
+Rabban
+Thuggish Tyrant
+Fenring
+Noble Courtier
+Stilgar
+Fremen Leader
+Liet
+Fremen
+Build my own
+Make your own character step by step. The app explains each choice.
+Back
+All heroes
+Learn the dice
+How to play
+Solo play is on ✓
+Create a House
+Random character
+PLAY
+PREP
+Solo play is on: the scene check, Chaos and the yes/no oracle join your scenes. Now pick a hero.
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Leto Noble> <Jessica Consort> <Paul Noble Scion> <Gurney Warrior> <Thufir Mentat> <Duncan Charismatic Survivor> <Yueh Suk Doctor> <Feyd-Rautha Duelist> <Rabban Thuggish Tyrant> <Fenring Noble Courtier> <Stilgar Fremen Leader> <Liet Fremen> <Build my own Make your own character step by step. The app explains each choice.> <Back> <Slide 1: Tell a story together> <Slide 2: Roll under your number> <Slide 3: Pick a hero> <All heroes> <Learn the dice> <How to play> <Solo play is on ✓> <Create a House> <Random character> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/05-solo-on.png
+### $ drive do Gurney Warrior state shot 06-now-gurney
+pressed: Gurney Warrior
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+SET THE SCENE
+1
+The keywords
+Start from a Story Hook
+Where are you?
+Who is here?
+What is at stake?
+What is in the way? (optional)
+Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.
+2
+Opening — what do you expect to happen?
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Join them for me
+3
+Begin
+ Begin scene
+Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 5.
+Begin without a check
+PLAY
+PREP
+Gurney Halleck ready to play.
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Start from a Story Hook> [field textarea "Where are you?" = ""] <Roll a place> [field textarea "Who is here?" = ""] <Roll who is here> [field textarea "What is at stake?" = ""] <Roll what is at stake> [field textarea "What is in the way?" = ""] <Roll what is in the way> <Join them for me> [field textarea "Opening — what do you expect to happen?" = ""] <Begin scene> <Begin without a check> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/06-now-gurney.png
+### $ drive fill Where are you? a smugglers' tavern in Arrakeen, at dusk fill Who is here? Tuek's factor Esmar, two off-world mercenaries fill What is at stake? learning who is selling Atreides patrol routes fill What is in the way? the factor trusts no one in Atreides green do Join them for me state shot 07-scene1-opening
+filled
+filled
+filled
+filled
+pressed: Join them for me
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+SET THE SCENE
+1
+The keywords
+Start from a Story Hook
+Where are you?
+Who is here?
+What is at stake?
+What is in the way? (optional)
+Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.
+2
+Opening — what do you expect to happen?
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Join them for me
+3
+Begin
+ Begin scene
+Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 5.
+Begin without a check
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Start from a Story Hook> [field textarea "Where are you?" = "a smugglers' tavern in Arrakeen, at dusk"] <Roll a place> [field textarea "Who is here?" = "Tuek's factor Esmar, two off-world mercenaries"] <Roll who is here> [field textarea "What is at stake?" = "learning who is selling Atreides patrol routes"] <Roll what is at stake> [field textarea "What is in the way?" = "the factor trusts no one in Atreides green"] <Roll what is in the way> <Join them for me> [field textarea "Opening — what do you expect to happen?" = "Gurney arrives at a smugglers' tavern in Arrakeen, at dusk. Tuek's factor Esmar, two off-world mercenaries are here. Gurney means to learning who is selling Atreides patrol routes. In the way: the factor trusts no one in Atreides green."] <Begin scene> <Begin without a check> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/07-scene1-opening.png
+### $ drive fill Opening Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green. do Begin scene state shot 08-scene1-begun
+filled
+pressed: Begin scene
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+AN UNNAMED PLACE
+HERE
+Someone
+THREADS
+?
+When to add a thread
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+What happens instead? Tap an idea to put it in the box (or write your own), then press Add. · homebrew idea
+Someone from your past has already acted before Gurney could.
+Someone from your past turns up at this place with their own plan.
+A message from someone from your past changes what Gurney must do.
+Other ideas
+Add
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+Interrupted: something else happens first. Tap an idea or write your own in the box above, then Add.
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Someone> <? When to add a thread> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Someone from your past has already acted before Gurney could.> <Someone from your past turns up at this place with their own plan.> <A message from someone from your past changes what Gurney must do.> <Other ideas> [field textarea "What happens instead?" = ""] <Add> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/08-scene1-begun.png
+### $ drive do Edit state shot 09-edit-scene
+pressed: Edit
+HASH #/home
+DIALOG yes
+--- TEXT ---
+SCENE 1
+Cancel
+Save
+--- CONTROLS ---
+[field text "Where are you?" = ""] <Roll a place> [field text "Who is here?" = ""] <Roll who is here> [field text "What is at stake?" = ""] <Roll what is at stake> [field text "What is in the way?" = ""] <Roll what is in the way> <Cancel> <Save>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/09-edit-scene.png
+### $ drive do Edit fill Where are you? a smugglers' tavern in Arrakeen fill Who is here? Esmar (Tuek's factor), two mercenaries fill What is at stake? the name of the traitor selling patrol routes fill What is in the way? Esmar distrusts Atreides men do Save state shot 10-scene-edited
+pressed: Edit
+filled
+filled
+filled
+filled
+pressed: Save
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+What happens instead? Tap an idea to put it in the box (or write your own), then press Add. · homebrew idea
+Esmar has already acted before Gurney could.
+Esmar turns up at the a smugglers' tavern in Arrakeen with their own plan.
+A message from Esmar changes what Gurney must do.
+Other ideas
+Add
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+Interrupted: something else happens first. Tap an idea or write your own in the box above, then Add.
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Esmar has already acted before Gurney could.> <Esmar turns up at the a smugglers' tavern in Arrakeen with their own plan.> <A message from Esmar changes what Gurney must do.> <Other ideas> [field textarea "What happens instead?" = ""] <Add> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/10-scene-edited.png
+### $ drive fill What happens instead? Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes. do Add state shot 11-interrupt-added
+filled
+pressed: Add
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/11-interrupt-added.png
+### $ drive do Ask state shot 12-ask-dialog
+pressed: Ask
+HASH #/home
+DIALOG yes
+--- TEXT ---
+ASK THE ORACLE
+The app rolls the answer for you. Pick how likely a yes is, given the story so far.
+Chaos 5 · a solo extra (homebrew), fine to use
+Unlikely · 35%
+Even · 50%
+Likely · 65%
+--- CONTROLS ---
+[field text "Oracle question" = ""] <Unlikely · 35%> <Even · 50%> <Likely · 65%>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/12-ask-dialog.png
+### $ drive do Ask fill Oracle question Is the runner still alive and able to talk? do Likely state shot 13-oracle-answer
+pressed: Ask
+filled
+pressed: Likely · 65%
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The answer is No, but… (complication). Treat it as true in the story. What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/13-oracle-answer.png
+### $ drive do Write state shot 14-write-dialog
+pressed: Write
+HASH #/home
+DIALOG yes
+--- TEXT ---
+WRITE THE STORY
+Where
+a smugglers' tavern in Arrakeen
+Who
+Esmar (Tuek's factor), two mercenaries
+At stake
+the name of the traitor selling patrol routes
+In the way
+Esmar distrusts Atreides men
+Last: “Is the runner still alive and able to talk?” — No, but… (complication)
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Cancel
+Add to the story
+--- CONTROLS ---
+[field textarea "Story line" = ""] <Roll homebrew words> <Cancel> <Add to the story>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/14-write-dialog.png
+### $ drive do Write fill Story line The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it. do Add to the story state
+pressed: Write
+filled
+pressed: Add to the story
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Thread state shot 15-thread-dialog
+pressed: Thread
+HASH #/home
+DIALOG yes
+--- TEXT ---
+New thread — an open question or goal to chase
+Cancel
+Add
+--- CONTROLS ---
+[field text "e.g. Who poisoned the Duke?" = ""] <Roll a Story Hook plot> <Cancel> <Add>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/15-thread-dialog.png
+### $ drive do Thread type Who in the Arrakeen garrison is selling patrol routes to the Harkonnens? do Add state
+pressed: Thread
+typed
+pressed: Add
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Move 6 state shot 16-ritual-move
+pressed: Move 6
+HASH #/home
+DIALOG yes
+--- TEXT ---
+Back
+WHY IS GURNEY DOING THIS?
+Drives are the reasons Gurney acts. Pick the one that is true here, not the biggest number — its quoted belief should fit what Gurney is doing.
+This scene: a smugglers' tavern in Arrakeen — at stake: the name of the traitor selling patrol routes
+Skill: Move 6
+Skill + how much Gurney cares = the roll number. You roll 2 dice; each one on that number or lower succeeds.
+Gurney’s 5 drives — scroll to see them all.
+Duty — your responsibility
+“The Atreides have given me everything, I will do the same in return.”
+Cares 8 · roll 14 or under
+Faith — what your heart trusts
+No statement written — you can still pick it, but Determination can’t help this roll
+Cares 4 · roll 10 or under
+Justice — what is right
+“There's no justice but what we make ourselves.”
+Cares 7 · roll 13 or under
+Power — what you want
+No statement written — you can still pick it, but Determination can’t help this roll
+Cares 5 · roll 11 or under
+Truth — what the facts are
+“Truth's a complex thing, but we know it when we see it.”
+Cares 6 · roll 12 or under
+--- CONTROLS ---
+<Back> [field text "What do you try?" = ""] <Roll homebrew words> <Duty — your responsibility “The Atreides have given me everything, I will do the same in return.” Cares 8 · roll 14 or under> <Faith — what your heart trusts No statement written — you can still pick it, but Determination can’t help this roll Cares 4 · roll 10 or under> <Justice — what is right “There's no justice but what we make ourselves.” Cares 7 · roll 13 or under> <Power — what you want No statement written — you can still pick it, but Determination can’t help this roll Cares 5 · roll 11 or under> <Truth — what the facts are “Truth's a complex thing, but we know it when we see it.” Cares 6 · roll 12 or under>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/16-ritual-move.png
+### $ drive do Move 6 fill What do you try? palm the spice-paper strip from the dead man's collar before Esmar can call it do Duty state shot 17-ritual-difficulty
+pressed: Move 6
+filled
+pressed: Duty — your responsibility “The Atreides have given me everything, I will do the same in return.” Cares 8 · roll 14 or under
+HASH #/home
+DIALOG yes
+--- TEXT ---
+HOW HARD IS IT?
+0
+1
+2
+3
+4
+5
+Playing alone, you decide how hard it is for Gurney.
+Average — Pick a simple lock; deceive a trusting subject.
+Why: Duty — “The Atreides have given me everything, I will do the same in return.”
+Not the reason? Change it
+Move 6 + Duty 8
+Roll 2 dice; each 14 or under is a success; you need 1
+Roll
+Back
+More options
+--- CONTROLS ---
+<0> <1> <2> <3> <4> <5> <Not the reason? Change it> <Roll> <Back> <More options>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/17-ritual-difficulty.png
+### $ drive do Move 6 fill What do you try? palm the spice-paper strip from the dead man's collar before Esmar can call it do Duty do 2 state do Roll state shot 18-roll-result
+pressed: Move 6
+filled
+pressed: Duty — your responsibility “The Atreides have given me everything, I will do the same in return.” Cares 8 · roll 14 or under
+pressed: 2
+HASH #/home
+DIALOG yes
+--- TEXT ---
+HOW HARD IS IT?
+0
+1
+2
+3
+4
+5
+Playing alone, you decide how hard it is for Gurney.
+Challenging — Tail a subject in the dark; pick a complex lock.
+Why: Duty — “The Atreides have given me everything, I will do the same in return.”
+Not the reason? Change it
+Move 6 + Duty 8
+Roll 2 dice; each 14 or under is a success; you need 2
+Roll
+Back
+More options
+--- CONTROLS ---
+<0> <1> <2> <3> <4> <5> <Not the reason? Change it> <Roll> <Back> <More options>
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+FAILUREⓘ
+Move + Duty · TN 14 · Difficulty 2
+17
+14
+1 success — you needed 2. 17 is over 14, so it misses.
+1
+of 2
+Short by 1
+1 successfailed
+Succeed at a cost: bare success for +1 complicationⓘ
+Tap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (1 left).
+Re-roll selected
+Apply result
+--- CONTROLS ---
+<ⓘ> <17> <14> <ⓘ> [field checkbox "Succeed at a cost: bare success for +1 complicationⓘ" = "on" ✗] <Re-roll selected> <Apply result>
+shot /tmp/claude-0/s/395829359056/scratchpad/playtest/shots/18-roll-result.png
+### $ drive dice [[20,17],[20,14]] do Move 6 fill What do you try? palm the spice-paper strip from the dead man's collar before Esmar can call it do Duty do 2 do Roll state
+dice queued
+pressed: Move 6
+filled
+pressed: Duty — your responsibility “The Atreides have given me everything, I will do the same in return.” Cares 8 · roll 14 or under
+pressed: 2
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+FAILUREⓘ
+Move + Duty · TN 14 · Difficulty 2
+17
+14
+1 success — you needed 2. 17 is over 14, so it misses.
+1
+of 2
+Short by 1
+1 successfailed
+Succeed at a cost: bare success for +1 complicationⓘ
+Tap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (1 left).
+Re-roll selected
+Apply result
+--- CONTROLS ---
+<ⓘ> <17> <14> <ⓘ> [field checkbox "Succeed at a cost: bare success for +1 complicationⓘ" = "on" ✗] <Re-roll selected> <Apply result>
+### $ drive do 17 do Re-roll selected state shot 19-reroll
+pressed: 17
+pressed: Re-roll selected
+HASH #/home
+DIALOG yes
+--- TEXT ---
+SUCCESSⓘ
+Move + Duty · TN 14 · Difficulty 2
+3
+14
+2 successes — you needed 2.
+2
+of 2
++0 Momentum
+2 successes+0 Momentum
+Apply result
+--- CONTROLS ---
+<ⓘ> <3> <14> <Apply result>
+shot 19-reroll.png
+### $ drive do Apply result state shot 20-after-apply
+pressed: Apply result
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Add
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+It worked. Say what happened: one sentence in the box under the roll, then Add.
+Optional: a House is your character’s noble family. Playing alone, you can skip it.
+Create a House
+Not now
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+Success · +0 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> [field textarea "Say what happened" = ""] <Stuck? Roll an idea for what happened> <Add> <Create a House> <Not now> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 20-after-apply.png
+### $ drive fill Say what happened Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything. do Add do Not now state
+filled
+pressed: Add
+pressed: Not now
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Persuade 6 fill What do you try? lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them do Justice do 3 state do Roll state shot 21-persuade-roll
+pressed: Persuade 6
+filled
+pressed: Justice — what is right “There's no justice but what we make ourselves.” Cares 7 · roll 13 or under
+pressed: 3
+HASH #/home
+DIALOG yes
+--- TEXT ---
+HOW HARD IS IT?
+0
+1
+2
+3
+4
+5
+Playing alone, you decide how hard it is for Gurney.
+Daunting — Pick a complex lock in a hurry; ask a difficult favor.
+Focus applies: Music (Baliset)
+tap if it fits: each die of 6 or under counts as 2 successes
+Why: Justice — “There's no justice but what we make ourselves.”
+Not the reason? Change it
+Persuade (Communicate) 6 + Justice 7
+Roll 2 dice; each 13 or under is a success; you need 3
+Roll
+Back
+More options
+--- CONTROLS ---
+<0> <1> <2> <3> <4> <5> <Focus applies: Music (Baliset) tap if it fits: each die of 6 or under counts as 2 successes> <Not the reason? Change it> <Roll> <Back> <More options>
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+FAILUREⓘ
+Communicate + Justice · TN 13 · Difficulty 3
+15
+17
+0 successes — you needed 3. 15 and 17 are over 13, so they miss.
+0
+of 3
+Short by 3
+0 successesfailed+1 advancement (Failure)
+Succeed at a cost: bare success for +1 complicationⓘ
+Apply result
+--- CONTROLS ---
+<ⓘ> <15> <17> <ⓘ> [field checkbox "Succeed at a cost: bare success for +1 complicationⓘ" = "on" ✗] <Apply result>
+shot 21-persuade-roll.png
+### $ drive do Apply result do Stuck? Roll an idea state shot 22-fail-idea
+pressed: Apply result
+pressed: Stuck? Roll an idea for what happened
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+What gave way?
+· homebrew idea
+Add idea words
+Add
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+It didn’t work. Say how it went wrong: one sentence in the box under the roll, then Add.
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+Failed · +1 advancement (Failure)
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> [field textarea "Say what happened" = "Something gives way at the worst possible moment."] <Stuck? Roll an idea for what happened> <Add idea words> <Add> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 22-fail-idea.png
+### $ drive fill Say what happened Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door. do Add do Ask fill Oracle question Do the mercenaries draw steel on Gurney? do Likely state
+filled
+pressed: Add
+pressed: Ask
+filled
+pressed: Likely · 65%
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door.
+ “Do the mercenaries draw steel on Gurney?” — Yes
+Likely 65% · rolled 8 (Yes needed 65 or less) · homebrew oracle
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The answer is Yes. Treat it as true in the story. What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do two mercenaries state shot 23-cast-sheet
+pressed: two mercenaries
+HASH #/home
+DIALOG yes
+--- TEXT ---
+TWO MERCENARIES
+No stat block yet — link one to roll against them or fight them.
+Link a stat block
+Save to NPCs
+Not here
+--- CONTROLS ---
+<Link a stat block> <Save to NPCs> <Not here>
+shot 23-cast-sheet.png
+### $ drive do Link a stat block state
+pressed: Link a stat block
+HASH #/home
+DIALOG yes
+--- TEXT ---
+STAT BLOCK FOR TWO MERCENARIES
+Pick the compendium entry that plays this person.
+NPC compendium
+Arrakeen Native — notable
+Assassin — notable
+Bene Gesserit Agent — notable
+Bene Gesserit Reverend Mother — major
+Courtier — notable
+Criminal — notable
+Envoy — notable
+Face Dancer — notable
+Fremen Elder — major
+Fremen Warrior — major
+Spacing Guild Agent — notable
+Healer — notable
+House Soldier — notable
+Mentat — notable
+Merchant — notable
+Noble (Veteran) — notable
+Noble (Young Heir) — notable
+Sardaukar — major
+Scientist — notable
+Servant — notable
+Smuggler — notable
+Spy (Infiltrator) — notable
+Technician — notable
+Tleilaxu Master — notable
+Water Seller — notable
+Duke Leto Atreides — major · iconic
+Lady Jessica — major · iconic
+Paul Atreides — major · iconic
+Gurney Halleck — major · iconic
+Thufir Hawat — major · iconic
+Duncan Idaho — major · iconic
+Dr. Wellington Yueh — major · iconic
+Feyd-Rautha Harkonnen — major · iconic
+Glossu Rabban (the Beast) — major · iconic
+Count Hasimir Fenring — major · iconic
+Stilgar — major · iconic
+Liet Kynes — major · iconic
+--- CONTROLS ---
+[field search "Search NPCs" = ""] <Arrakeen Native — notable> <Assassin — notable> <Bene Gesserit Agent — notable> <Bene Gesserit Reverend Mother — major> <Courtier — notable> <Criminal — notable> <Envoy — notable> <Face Dancer — notable> <Fremen Elder — major> <Fremen Warrior — major> <Spacing Guild Agent — notable> <Healer — notable> <House Soldier — notable> <Mentat — notable> <Merchant — notable> <Noble (Veteran) — notable> <Noble (Young Heir) — notable> <Sardaukar — major> <Scientist — notable> <Servant — notable> <Smuggler — notable> <Spy (Infiltrator) — notable> <Technician — notable> <Tleilaxu Master — notable> <Water Seller — notable> <Duke Leto Atreides — major · iconic> <Lady Jessica — major · iconic> <Paul Atreides — major · iconic> <Gurney Halleck — major · iconic> <Thufir Hawat — major · iconic> <Duncan Idaho — major · iconic> <Dr. Wellington Yueh — major · iconic> <Feyd-Rautha Harkonnen — major · iconic> <Glossu Rabban (the Beast) — major · iconic> <Count Hasimir Fenring — major · iconic> <Stilgar — major · iconic> <Liet Kynes — major · iconic>
+### $ drive do House Soldier state shot 24-linked
+pressed: House Soldier — notable
+HASH #/home
+DIALOG yes
+--- TEXT ---
+STAT BLOCK FOR TWO MERCENARIES
+Pick the compendium entry that plays this person.
+NPC compendium
+Arrakeen Native — notable
+Assassin — notable
+Bene Gesserit Agent — notable
+Bene Gesserit Reverend Mother — major
+Courtier — notable
+Criminal — notable
+Envoy — notable
+Face Dancer — notable
+Fremen Elder — major
+Fremen Warrior — major
+Spacing Guild Agent — notable
+Healer — notable
+House Soldier — notable
+Traits: Military
+Skills: Bat 6 · Com 4 · Dis 5 · Mov 5 · Und 4
+Drives: Dut 6 · Fai 5 · Jus 4 · Pow 4 · Tru 4
+Focuses: Lasgun, Tactics, Composure
+Talents: Unquestionable Loyalty
+Assets: Conscripts, Lasgun, Security Clearance, Shield Belt
+Use for two mercenaries
+Mentat — notable
+Merchant — notable
+Noble (Veteran) — notable
+Noble (Young Heir) — notable
+Sardaukar — major
+Scientist — notable
+Servant — notable
+Smuggler — notable
+Spy (Infiltrator) — notable
+Technician — notable
+Tleilaxu Master — notable
+Water Seller — notable
+Duke Leto Atreides — major · iconic
+Lady Jessica — major · iconic
+Paul Atreides — major · iconic
+Gurney Halleck — major · iconic
+Thufir Hawat — major · iconic
+Duncan Idaho — major · iconic
+Dr. Wellington Yueh — major · iconic
+Feyd-Rautha Harkonnen — major · iconic
+Glossu Rabban (the Beast) — major · iconic
+Count Hasimir Fenring — major · iconic
+Stilgar — major · iconic
+Liet Kynes — major · iconic
+--- CONTROLS ---
+[field search "Search NPCs" = ""] <Arrakeen Native — notable> <Assassin — notable> <Bene Gesserit Agent — notable> <Bene Gesserit Reverend Mother — major> <Courtier — notable> <Criminal — notable> <Envoy — notable> <Face Dancer — notable> <Fremen Elder — major> <Fremen Warrior — major> <Spacing Guild Agent — notable> <Healer — notable> <House Soldier — notable> <Use for two mercenaries> <Mentat — notable> <Merchant — notable> <Noble (Veteran) — notable> <Noble (Young Heir) — notable> <Sardaukar — major> <Scientist — notable> <Servant — notable> <Smuggler — notable> <Spy (Infiltrator) — notable> <Technician — notable> <Tleilaxu Master — notable> <Water Seller — notable> <Duke Leto Atreides — major · iconic> <Lady Jessica — major · iconic> <Paul Atreides — major · iconic> <Gurney Halleck — major · iconic> <Thufir Hawat — major · iconic> <Duncan Idaho — major · iconic> <Dr. Wellington Yueh — major · iconic> <Feyd-Rautha Harkonnen — major · iconic> <Glossu Rabban (the Beast) — major · iconic> <Count Hasimir Fenring — major · iconic> <Stilgar — major · iconic> <Liet Kynes — major · iconic>
+shot 24-linked.png
+### $ drive do Use for two mercenaries state shot 25-after-link
+pressed: Use for two mercenaries
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door.
+ “Do the mercenaries draw steel on Gurney?” — Yes
+Likely 65% · rolled 8 (Yes needed 65 or less) · homebrew oracle
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The answer is Yes. Treat it as true in the story. What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 25-after-link.png
+### $ drive do two mercenaries state shot 26-cast-fight
+pressed: two mercenaries
+HASH #/home
+DIALOG yes
+--- TEXT ---
+TWO MERCENARIES
+House Soldier — notable
+Traits: Military
+Skills: Bat 6 · Com 4 · Dis 5 · Mov 5 · Und 4
+Drives: Dut 6 · Fai 5 · Jus 4 · Pow 4 · Tru 4
+Focuses: Lasgun, Tactics, Composure
+Talents: Unquestionable Loyalty
+Assets: Conscripts, Lasgun, Security Clearance, Shield Belt
+Fight them — pick the kind of conflict
+Dueling
+One-on-one personal combat
+Skirmish
+Small groups over terrain
+Warfare
+Armies, vehicles, and strategy
+Espionage
+Covert struggle over secrets
+Intrigue
+Status, words, and leverage
+Change stat block
+Not here
+--- CONTROLS ---
+<House Soldier — notable> <Dueling One-on-one personal combat> <Skirmish Small groups over terrain> <Warfare Armies, vehicles, and strategy> <Espionage Covert struggle over secrets> <Intrigue Status, words, and leverage> <Change stat block> <Not here>
+shot 26-cast-fight.png
+### $ drive do Skirmish state shot 27-conflict
+pressed: Skirmish Small groups over terrain
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+0
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 1
+SIDE A (YOURS) TO ACT
+Your turn: Gurney Halleck acts.
+ Gurney Halleck attacksGurney Halleck does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Side A
+YOURS
+1
+TO ACT
+Add
+Gurney Halleck
+PC
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+Add
+House Soldier
+NOTABLE
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 0 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <Gurney Halleck attacks> <Gurney Halleck does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+shot 27-conflict.png
+### $ drive do Gurney Halleck attacks fullstate shot 28-attack-dialog
+pressed: Gurney Halleck attacks
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — GURNEY HALLECKⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+House Soldier
+DEFENDER: HOUSE SOLDIER
+Defence skill
+Battle
+Defence pool: Battle 6 + Duty 6 = TN 12
+Defensive assets in zone (+1 Diff each)
+−
+0
++
+Roll defender
+not rolled
+Attacker Difficulty: 0
+ATTACKER: GURNEY HALLECK
+Attack drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+Attack pool: Battle 8 + drive = TN 16
+Applicable focus (crit on ≤ 8)
+Roll attack
+not rolled
+Close
+--- CONTROLS ---
+<ⓘ> [select: *House Soldier] [select: *Battle] <− (disabled)> <+> <Roll defender> [select: *Duty 8 / Justice 7 / Truth 6 / Power 5 / Faith 4] [field checkbox "Applicable focus (crit on ≤ 8)" = "on" ✗] <Roll attack (disabled)> <Close>
+shot 28-attack-dialog.png
+### $ drive do + do Roll defender choose Duty 8 do Applicable focus do Roll attack fullstate shot 29-attack-result
+pressed: +
+pressed: Roll defender
+chose: select: Duty 8
+pressed: Applicable focus (crit on ≤ 8)
+pressed: Roll attack
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — GURNEY HALLECKⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+House Soldier
+DEFENDER: HOUSE SOLDIER
+Defence skill
+Battle
+Defence pool: Battle 6 + Duty 6 = TN 12
+Defensive assets in zone (+1 Diff each)
+−
+1
++
+Roll defender
+[16, 20] → 0 successes · 1 comp
+Attacker Difficulty: 1
+ATTACKER: GURNEY HALLECK
+Attack drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+Attack pool: Battle 8 + drive = TN 16
+Applicable focus (crit on ≤ 8)
+Roll attack
+[17, 3] → 2 successes
+HIT
+Attacker asset Quality
+−
+0
++
+Scores 2 + 0 = 2 onto House Soldier’s defeat track. 1 extra success → +1 Momentum.
+Apply hit (+2)
+Close
+--- CONTROLS ---
+<ⓘ> [select: *House Soldier] [select: *Battle] <−> <+> <Roll defender> [select: *Duty 8 / Justice 7 / Truth 6 / Power 5 / Faith 4] [field checkbox "Applicable focus (crit on ≤ 8)" = "on" ✓] <Roll attack> <− (disabled)> <+> <Apply hit (+2)> <Close>
+shot 29-attack-result.png
+### $ drive do Apply hit state shot 30-after-hit
+pressed: Apply hit (+2)
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 1
+SIDE A (YOURS) TO ACT
+Your turn: Gurney Halleck acts.
+ Gurney Halleck attacksGurney Halleck does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Side A
+YOURS
+1
+TO ACT
+Add
+Gurney Halleck
+PC
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+Add
+House Soldier
+NOTABLE
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+House Soldier hit for 2 (2/5) · +1 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <Gurney Halleck attacks> <Gurney Halleck does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+shot 30-after-hit.png
+### $ drive do Gurney Halleck does something else state shot 31-take-turn
+pressed: Gurney Halleck does something else (Take turn)
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 1
+SIDE B TO ACT
+House Soldier’s turn.
+ House Soldier attacksHouse Soldier does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Keep opener (2)
+Side A
+YOURS
+1
+Add
+Gurney Halleck
+PC
+ACTED
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+TO ACT
+Add
+House Soldier
+NOTABLE
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <House Soldier attacks> <House Soldier does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Keep opener (2)> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+shot 31-take-turn.png
+### $ drive do House Soldier attacks do Roll defender do Roll attack fullstate shot 32-npc-attack
+pressed: House Soldier attacks
+pressed: Roll defender
+pressed: Roll attack
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — HOUSE SOLDIERⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+Gurney Halleck
+DEFENDER: GURNEY HALLECK
+Defence skill
+Battle
+Defence pool: Battle 8 + Duty 8 = TN 16
+Defensive assets in zone (+1 Diff each)
+−
+0
++
+Roll defender
+[5, 2] → 2 successes
+Attacker Difficulty: 2
+ATTACKER: HOUSE SOLDIER
+Attack drive
+Duty 6
+Faith 5
+Justice 4
+Power 4
+Truth 4
+Attack pool: Battle 6 + drive = TN 12
+Applicable focus (crit on ≤ 6)
+Roll attack
+[14, 19] → 0 successes
+MISS
+Failed attack — the defender banks the shortfall (2) as Momentum (§3.7).
+Bank 2 Momentum
+Close
+--- CONTROLS ---
+<ⓘ> [select: *Gurney Halleck] [select: *Battle] <− (disabled)> <+> <Roll defender> [select: *Duty 6 / Faith 5 / Justice 4 / Power 4 / Truth 4] [field checkbox "Applicable focus (crit on ≤ 6)" = "on" ✗] <Roll attack> <Bank 2 Momentum> <Close>
+shot 32-npc-attack.png
+### $ drive do Bank 2 Momentum state
+pressed: Bank 2 Momentum
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 1
+SIDE B TO ACT
+House Soldier’s turn.
+ House Soldier attacksHouse Soldier does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Keep opener (2)
+Side A
+YOURS
+1
+Add
+Gurney Halleck
+PC
+ACTED
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+TO ACT
+Add
+House Soldier
+NOTABLE
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+Defender gains 2 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <House Soldier attacks> <House Soldier does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Keep opener (2)> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+### $ drive do House Soldier does something else state
+pressed: House Soldier does something else (Take turn)
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 1
+SIDE A (YOURS) TO ACT
+Everyone on this side has acted: tap Next round.
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Keep opener (2)
+Side A
+YOURS
+1
+TO ACT
+Add
+Gurney Halleck
+PC
+ACTED
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+Add
+House Soldier
+NOTABLE
+ACTED
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Keep opener (2)> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+### $ drive do Next round state
+pressed: Next round
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 2
+SIDE A (YOURS) TO ACT
+Your turn: Gurney Halleck acts.
+ Gurney Halleck attacksGurney Halleck does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Keep opener (2)
+Side A
+YOURS
+1
+TO ACT
+Add
+Gurney Halleck
+PC
+Zone
+Zone 1
+Zone 2
+Defeat 0 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+Add
+House Soldier
+NOTABLE
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <Gurney Halleck attacks> <Gurney Halleck does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Keep opener (2)> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+### $ drive do Gurney Halleck attacks do + do Roll defender choose Duty 8 do Applicable focus do Roll attack fullstate shot 33-attack2
+pressed: Gurney Halleck attacks
+pressed: +
+pressed: Roll defender
+chose: select: Duty 8
+pressed: Applicable focus (crit on ≤ 8)
+pressed: Roll attack
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — GURNEY HALLECKⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+House Soldier
+DEFENDER: HOUSE SOLDIER
+Defence skill
+Battle
+Defence pool: Battle 6 + Duty 6 = TN 12
+Defensive assets in zone (+1 Diff each)
+−
+1
++
+Roll defender
+[6, 14] → 1 successes
+Attacker Difficulty: 2
+ATTACKER: GURNEY HALLECK
+Attack drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+Attack pool: Battle 8 + drive = TN 16
+Applicable focus (crit on ≤ 8)
+Roll attack
+[13, 11] → 2 successes
+HIT
+Attacker asset Quality
+−
+0
++
+Scores 2 + 0 = 2 onto House Soldier’s defeat track.
+Apply hit (+2)
+Close
+--- CONTROLS ---
+<ⓘ> [select: *House Soldier] [select: *Battle] <−> <+> <Roll defender> [select: *Duty 8 / Justice 7 / Truth 6 / Power 5 / Faith 4] [field checkbox "Applicable focus (crit on ≤ 8)" = "on" ✓] <Roll attack> <− (disabled)> <+> <Apply hit (+2)> <Close>
+shot 33-attack2.png
+### $ drive do Apply hit do Gurney Halleck does something else do House Soldier attacks do Roll defender do Roll attack fullstate shot 34-npc-attack2
+pressed: Apply hit (+2)
+pressed: Gurney Halleck does something else (Take turn)
+pressed: House Soldier attacks
+pressed: Roll defender
+pressed: Roll attack
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — HOUSE SOLDIERⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+Gurney Halleck
+DEFENDER: GURNEY HALLECK
+Defence skill
+Battle
+Defence pool: Battle 8 + Duty 8 = TN 16
+Defensive assets in zone (+1 Diff each)
+−
+0
++
+Roll defender
+[15, 19] → 1 successes
+Attacker Difficulty: 1
+ATTACKER: HOUSE SOLDIER
+Attack drive
+Duty 6
+Faith 5
+Justice 4
+Power 4
+Truth 4
+Attack pool: Battle 6 + drive = TN 12
+Applicable focus (crit on ≤ 6)
+Roll attack
+[9, 15] → 1 successes
+HIT
+Attacker asset Quality
+−
+0
++
+Scores 2 + 0 = 2 onto Gurney Halleck’s defeat track.
+Apply hit (+2)
+Close
+--- CONTROLS ---
+<ⓘ> [select: *Gurney Halleck] [select: *Battle] <− (disabled)> <+> <Roll defender> [select: *Duty 6 / Faith 5 / Justice 4 / Power 4 / Truth 4] [field checkbox "Applicable focus (crit on ≤ 6)" = "on" ✗] <Roll attack> <− (disabled)> <+> <Apply hit (+2)> <Close>
+shot 34-npc-attack2.png
+### $ drive do Apply hit do House Soldier does something else do Next round do Gurney Halleck attacks do + do Roll defender choose Duty 8 do Applicable focus do Roll attack fullstate shot 35-attack3
+pressed: Apply hit (+2)
+pressed: House Soldier does something else (Take turn)
+pressed: Next round
+pressed: Gurney Halleck attacks
+pressed: +
+pressed: Roll defender
+chose: select: Duty 8
+pressed: Applicable focus (crit on ≤ 8)
+pressed: Roll attack
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+ATTACK — GURNEY HALLECKⓘ
+Battle conflict. The defender rolls first; their successes + defensive assets set your Difficulty. Tie goes to the attacker.
+Target
+House Soldier
+DEFENDER: HOUSE SOLDIER
+Defence skill
+Battle
+Defence pool: Battle 6 + Duty 6 = TN 12
+Defensive assets in zone (+1 Diff each)
+−
+1
++
+Roll defender
+[9, 13] → 1 successes
+Attacker Difficulty: 2
+ATTACKER: GURNEY HALLECK
+Attack drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+Attack pool: Battle 8 + drive = TN 16
+Applicable focus (crit on ≤ 8)
+Roll attack
+[5, 11] → 3 successes
+HIT
+Attacker asset Quality
+−
+0
++
+Scores 2 + 0 = 2 onto House Soldier’s defeat track. 1 extra success → +1 Momentum.
+Apply hit (+2)
+Close
+--- CONTROLS ---
+<ⓘ> [select: *House Soldier] [select: *Battle] <−> <+> <Roll defender> [select: *Duty 8 / Justice 7 / Truth 6 / Power 5 / Faith 4] [field checkbox "Applicable focus (crit on ≤ 8)" = "on" ✓] <Roll attack> <− (disabled)> <+> <Apply hit (+2)> <Close>
+shot 35-attack3.png
+### $ drive do Apply hit state shot 36-soldier-defeated
+pressed: Apply hit (+2)
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+BATTLE
+Back to the story
+MOMENTUM
+4
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+SKIRMISH · ROUND 3
+SIDE A (YOURS) TO ACT
+Your turn: Gurney Halleck acts.
+ Gurney Halleck attacksGurney Halleck does something else (Take turn)
+Attack skill: Battle · a lasting defeat (only if the winner pays 2 Momentum or Threat): death or serious injury
+ZONE 1
+Gurney
+ZONE 2
+House
+Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)
+Next round
+Keep opener (2)
+Side A
+YOURS
+1
+TO ACT
+Add
+Gurney Halleck
+PC
+Zone
+Zone 1
+Zone 2
+Defeat 2 / 8
+Attack
+Take turn
+Keep
+VS
+Side B
+1
+Add
+House Soldier
+NOTABLE
+DEFEATED
+Zone
+Zone 1
+Zone 2
+Defeat 6 / 5
+Attack
+Take turn
+Keep
+PLAY
+PREP
+House Soldier hit for 2 — DEFEATED · +1 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 4 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> <Conflict options> <Gurney Halleck attacks> <Gurney Halleck does something else (Take turn)> <Gurney Halleck, side A — tap then pick a zone> <House Soldier, side B, defeated — tap then pick a zone> <Zones (2): Zone 1 · Zone 2 — places in the fight; moving 1 zone takes an action. Whether an attack reaches another zone is the GM’s call (yours, playing alone)> [field text "Zone name" = "Zone 1"] <Remove Zone 1> [field text "Zone name" = "Zone 2"] <Remove Zone 2> <Next round> <Keep opener (2)> <Add> <More actions for Gurney Halleck> [select: *Zone 1 / Zone 2] <Attack> <Take turn> [field checkbox "Keep" = "on" ✗] <Add> <More actions for House Soldier> [select: Zone 1 / *Zone 2] <Attack (disabled)> <Take turn (disabled)> [field checkbox "Keep" = "on" ✗] <PLAY> <PREP>
+shot 36-soldier-defeated.png
+### $ drive do Conflict options state shot 37-conflict-options
+pressed: Conflict options
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+CONFLICT
+End conflict
+Done
+--- CONTROLS ---
+<End conflict> <Done>
+shot 37-conflict-options.png
+### $ drive do End conflict state shot 38-end-conflict
+pressed: End conflict
+HASH #/conflict
+DIALOG yes
+--- TEXT ---
+End the conflict? The tracker is cleared.
+Cancel
+End conflict
+--- CONTROLS ---
+<Cancel> <End conflict>
+shot 38-end-conflict.png
+### $ drive do End conflict state
+pressed: End conflict
+HASH #/conflict
+DIALOG no
+--- TEXT ---
+CONFLICT
+Back to the story
+MOMENTUM
+4
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+Conflict
+ⓘ
+?
+Start a conflict when two sides fight — with blades, armies, spies or words. Pick the kind of fight; you can add everyone else next.
+Put Gurney Halleck on Side A
+Dueling
+One-on-one personal combat
+Skirmish
+Small groups over terrain
+Warfare
+Armies, vehicles, and strategy
+Espionage
+Covert struggle over secrets
+Intrigue
+Status, words, and leverage
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <Toggle light or dark theme> <Back to the story> <MOMENTUM 4 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <ⓘ> <?> [field checkbox "Put Gurney Halleck on Side A" = "on" ✓] <Dueling One-on-one personal combat> <Skirmish Small groups over terrain> <Warfare Armies, vehicles, and strategy> <Espionage Covert struggle over secrets> <Intrigue Status, words, and leverage> <PLAY> <PREP>
+### $ drive do Back to the story state shot 39-back-story
+pressed: Back to the story
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+4
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door.
+ “Do the mercenaries draw steel on Gurney?” — Yes
+Likely 65% · rolled 8 (Yes needed 65 or less) · homebrew oracle
+ You face two mercenaries — Skirmish.
+ Gurney Halleck hit House Soldier for 2 (2/5).
+ House Soldier attacked Gurney Halleck and missed — Gurney Halleck's side banks 2 Momentum.
+ Gurney Halleck hit House Soldier for 2 (4/5).
+ House Soldier hit Gurney Halleck for 2 (2/8).
+ Gurney Halleck hit House Soldier for 2 — defeated.
+ The fight is over.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 4 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 39-back-story.png
+### $ drive do Write fill Story line The fight is short and ugly. One mercenary goes down with Gurney's kindjal in his thigh, the other bolts; Gurney takes a lasburn across the ribs. Esmar is gone out the back. Gurney walks out into the night with the spice-paper strip and a name half-burned into it: 'Kessel, Gate Three'. do Add to the story state
+pressed: Write
+filled
+pressed: Add to the story
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 1
+Table
+MOMENTUM
+4
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 1
+Chaos 5
+A SMUGGLERS' TAVERN IN ARRAKEEN
+At stake: the name of the traitor selling patrol routes
+In the way: Esmar distrusts Atreides men
+HERE
+Esmar (Tuek's factor)
+two mercenaries
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door.
+ “Do the mercenaries draw steel on Gurney?” — Yes
+Likely 65% · rolled 8 (Yes needed 65 or less) · homebrew oracle
+ You face two mercenaries — Skirmish.
+ Gurney Halleck hit House Soldier for 2 (2/5).
+ House Soldier attacked Gurney Halleck and missed — Gurney Halleck's side banks 2 Momentum.
+ Gurney Halleck hit House Soldier for 2 (4/5).
+ House Soldier hit Gurney Halleck for 2 (2/8).
+ Gurney Halleck hit House Soldier for 2 — defeated.
+ The fight is over.
+The fight is short and ugly. One mercenary goes down with Gurney's kindjal in his thigh, the other bolts; Gurney takes a lasburn across the ribs. Esmar is gone out the back. Gurney walks out into the night with the spice-paper strip and a name half-burned into it: 'Kessel, Gate Three'.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 4 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 5> <Esmar (Tuek's factor)> <two mercenaries> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do End fullstate shot 40-end-menu
+pressed: End
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END OR BEGIN
+End scene
+Close this chapter. Momentum −1, temporary assets expire.
+End adventure
+Closes the scene too. Determination resets, challenged statements recover, one advance can be bought.
+New session
+See a recap, then start a fresh page. No rules change.
+Cancel
+--- CONTROLS ---
+<End scene Close this chapter. Momentum −1, temporary assets expire.> <End adventure Closes the scene too. Determination resets, challenged statements recover, one advance can be bought.> <New session See a recap, then start a fresh page. No rules change.> <Cancel>
+shot 40-end-menu.png
+### $ drive do End scene fullstate shot 41-end-scene-sheet
+pressed: End scene Close this chapter. Momentum −1, temporary assets expire.
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END THE SCENE
+DID THINGS GO GURNEY’S WAY?
+Yes makes the next scenes calmer (Chaos −1); no makes them wilder (+1). Homebrew solo tool. Chaos now 5.
+Yes, mostly
+No, not really
+DID ANY THREAD MOVE?
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+No change
+Moved
+Resolved
+Add a new thread (optional)
+WHAT THE RULES DO
+The scene ends: Momentum −1, temporary assets expire, and Resist Defeat resets for everyone.
+Cancel
+End scene
+--- CONTROLS ---
+<Yes, mostly> <No, not really> <No change> <Moved> <Resolved> [field text "Add a new thread (optional)" = ""] <Roll a Story Hook plot> <Cancel> <End scene>
+shot 41-end-scene-sheet.png
+### $ drive do Yes, mostly do Moved fill Add a new thread Where has Esmar run to, and who does he report to? do End scene fullstate shot 42-scene-summary
+pressed: Yes, mostly
+pressed: Moved
+filled
+pressed: End scene
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END SCENE
+Momentum 4 → 3
+No temporary assets to expire
+Undo
+Done
+--- CONTROLS ---
+<Undo> <Done>
+shot 42-scene-summary.png
+### $ drive do Done fullstate shot 43-after-scene1
+pressed: Done
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Story so far
+SET THE SCENE
+1
+The keywords
+Start from a Story Hook
+Where are you?
+Who is here?
+What is at stake?
+What is in the way? (optional)
+Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.
+2
+Opening — what do you expect to happen?
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Join them for me
+3
+Begin
+ Begin scene
+Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 4.
+Begin without a check
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Story so far> <Start from a Story Hook> [field textarea "Where are you?" = ""] <Roll a place> [field textarea "Who is here?" = ""] <Roll who is here> [field textarea "What is at stake?" = ""] <Roll what is at stake> [field textarea "What is in the way?" = ""] <Roll what is in the way> <Join them for me> [field textarea "Opening — what do you expect to happen?" = ""] <Begin scene> <Begin without a check> <PLAY> <PREP>
+shot 43-after-scene1.png
+### $ drive fill Where are you? Gate Three of the Arrakeen garrison, before dawn fill Who is here? Sergeant Kessel, a Harkonnen courier fill What is at stake? catching Kessel handing over the routes fill What is in the way? the watch on Gate Three are Kessel's friends do Join them for me state
+filled
+filled
+filled
+filled
+pressed: Join them for me
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Story so far
+SET THE SCENE
+1
+The keywords
+Start from a Story Hook
+Where are you?
+Who is here?
+What is at stake?
+What is in the way? (optional)
+Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.
+2
+Opening — what do you expect to happen?
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Join them for me
+3
+Begin
+ Begin scene
+Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 4.
+Begin without a check
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Story so far> <Start from a Story Hook> [field textarea "Where are you?" = "Gate Three of the Arrakeen garrison, before dawn"] <Roll a place> [field textarea "Who is here?" = "Sergeant Kessel, a Harkonnen courier"] <Roll who is here> [field textarea "What is at stake?" = "catching Kessel handing over the routes"] <Roll what is at stake> [field textarea "What is in the way?" = "the watch on Gate Three are Kessel's friends"] <Roll what is in the way> <Join them for me> [field textarea "Opening — what do you expect to happen?" = "Gurney arrives at the Gate Three of the Arrakeen garrison, before dawn. Sergeant Kessel, a Harkonnen courier are here. Gurney means to catching Kessel handing over the routes. In the way: the watch on Gate Three are Kessel's friends."] <Begin scene> <Begin without a check> <PLAY> <PREP>
+### $ drive fill Opening Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men. do Begin scene state shot 44-scene2-begun
+filled
+pressed: Begin scene
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The scene goes as your opening says. What does Gurney do first?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 44-scene2-begun.png
+### $ drive do Move 6 fill What do you try? creep along the wall to the postern close enough to hear and see the handover do Truth do 2 do More options fullstate shot 45-more-options
+pressed: Move 6
+filled
+pressed: Truth — what the facts are “Truth's a complex thing, but we know it when we see it.” Cares 6 · roll 12 or under
+pressed: 2
+pressed: More options
+HASH #/home
+DIALOG yes
+--- TEXT ---
+ROLL A TEST
+ⓘ
+?
+Skill
+Battle 8
+Communicate 6
+Discipline 7
+Move 6
+Understand 5
+Athletics & speed
+Drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+What the facts are
+Target number 122 dice
+1
+12
+20
+Crit (2)
+Success
+Miss
+Complication
+Difficulty
+0 · Simple
+1 · Average
+2 · Challenging
+3 · Daunting
+4 · Dire
+5 · Epic
+Applicable focus (crit on ≤ 6)
+More options — extra dice, Determination, traits, assists
+Cancel
+Roll
+--- CONTROLS ---
+<ⓘ> <?> [select: Battle 8 / Communicate 6 / Discipline 7 / *Move 6 / Understand 5] [select: Duty 8 / Justice 7 / *Truth 6 / Power 5 / Faith 4] [select: 0 · Simple / 1 · Average / *2 · Challenging / 3 · Daunting / 4 · Dire / 5 · Epic] [field checkbox "Applicable focus (crit on ≤ 6)" = "on" ✗] <More options — extra dice, Determination, traits, assists> <Cancel> <Roll>
+shot 45-more-options.png
+### $ drive do More options — extra dice fullstate shot 46-advanced
+pressed: More options — extra dice, Determination, traits, assists
+HASH #/home
+DIALOG yes
+--- TEXT ---
+ROLL A TEST
+ⓘ
+?
+Skill
+Battle 8
+Communicate 6
+Discipline 7
+Move 6
+Understand 5
+Athletics & speed
+Drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+What the facts are
+Target number 122 dice
+1
+12
+20
+Crit (2)
+Success
+Miss
+Complication
+Difficulty
+0 · Simple
+1 · Average
+2 · Challenging
+3 · Daunting
+4 · Dire
+5 · Epic
+Applicable focus (crit on ≤ 6)
+Advanced options
+Buy extra dice (max 3)
+−
+0
++
+Determination: needs an unchallenged statement on this drive
+Traits that apply here ⓘ (negative = +1 Difficulty, positive = −1):
+WarriorPOSITIVE
+JongleurPOSITIVE
+Complication range
+Normal · 20
+Risky · 19–20
+Perilous · 18–20
+Precarious · 17–20
+Treacherous · 16–20
+Complications on a natural 20 (default)
+Cancel
+Roll
+--- CONTROLS ---
+<ⓘ> <?> [select: Battle 8 / Communicate 6 / Discipline 7 / *Move 6 / Understand 5] [select: Duty 8 / Justice 7 / *Truth 6 / Power 5 / Faith 4] [select: 0 · Simple / 1 · Average / *2 · Challenging / 3 · Daunting / 4 · Dire / 5 · Epic] [field checkbox "Applicable focus (crit on ≤ 6)" = "on" ✗] <Advanced options> <−> <+> [field checkbox "Determination: needs an unchallenged statement on this drive" = "on" ✗ (disabled)] <ⓘ> [field checkbox "WarriorPOSITIVE" = "on" ✗] [field checkbox "JongleurPOSITIVE" = "on" ✗] [select: *Normal · 20 / Risky · 19–20 / Perilous · 18–20 / Precarious · 17–20 / Treacherous · 16–20] <Cancel> <Roll>
+shot 46-advanced.png
+### $ drive do + fullstate
+pressed: +
+HASH #/home
+DIALOG yes
+--- TEXT ---
+ROLL A TEST
+ⓘ
+?
+Skill
+Battle 8
+Communicate 6
+Discipline 7
+Move 6
+Understand 5
+Athletics & speed
+Drive
+Duty 8
+Justice 7
+Truth 6
+Power 5
+Faith 4
+What the facts are
+Target number 123 dice
+1
+12
+20
+Crit (2)
+Success
+Miss
+Complication
+Difficulty
+0 · Simple
+1 · Average
+2 · Challenging
+3 · Daunting
+4 · Dire
+5 · Epic
+Applicable focus (crit on ≤ 6)
+Advanced options
+1 ON
+Buy extra dice (max 3)
+−
+1
++
+Cost: 1 Momentum
+spend Momentum
+give GM Threat
+Determination: needs an unchallenged statement on this drive
+Traits that apply here ⓘ (negative = +1 Difficulty, positive = −1):
+WarriorPOSITIVE
+JongleurPOSITIVE
+Complication range
+Normal · 20
+Risky · 19–20
+Perilous · 18–20
+Precarious · 17–20
+Treacherous · 16–20
+Complications on a natural 20 (default)
+Cancel
+Roll
+--- CONTROLS ---
+<ⓘ> <?> [select: Battle 8 / Communicate 6 / Discipline 7 / *Move 6 / Understand 5] [select: Duty 8 / Justice 7 / *Truth 6 / Power 5 / Faith 4] [select: 0 · Simple / 1 · Average / *2 · Challenging / 3 · Daunting / 4 · Dire / 5 · Epic] [field checkbox "Applicable focus (crit on ≤ 6)" = "on" ✗] <Advanced options 1 ON> <−> <+> [select: *spend Momentum / give GM Threat] [field checkbox "Determination: needs an unchallenged statement on this drive" = "on" ✗ (disabled)] <ⓘ> [field checkbox "WarriorPOSITIVE" = "on" ✗] [field checkbox "JongleurPOSITIVE" = "on" ✗] [select: *Normal · 20 / Risky · 19–20 / Perilous · 18–20 / Precarious · 17–20 / Treacherous · 16–20] <Cancel> <Roll>
+### $ drive do Roll fullstate shot 47-move-roll
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+FAILUREⓘ
+Move + Truth · TN 12 · Difficulty 2
+11
+14
+13
+1 success — you needed 2. 14 and 13 are over 12, so they miss.
+1
+of 2
+Short by 1
+1 successfailed
+Succeed at a cost: bare success for +1 complicationⓘ
+Apply result
+--- CONTROLS ---
+<ⓘ> <11> <14> <13> <ⓘ> [field checkbox "Succeed at a cost: bare success for +1 complicationⓘ" = "on" ✗] <Apply result>
+shot 47-move-roll.png
+### $ drive do Succeed at a cost fullstate
+pressed: Succeed at a cost: bare success for +1 complicationⓘ
+HASH #/rules
+DIALOG no
+--- TEXT ---
+RULES LIBRARY
+?
+Rules
+How to play
+Tutorial
+A reference — nothing to do here. Start with “Start here” below, or search for a word.
+START HERE
+12
+Jargon buster
+Skills
+Building a character
+Drives
+Choosing drives
+Creating a character in play
+Focus examples
+Powers
+Supporting characters
+Archetypes
+Faction templates
+Ambition
+DICE & TESTS
+12
+Skill test basics
+Roll 2d20 (max 5). Each die ≤ Skill + Drive scores 1 success. Meet the Difficulty to succeed; extra successes become Momentum. A natural 1 scores 2 successes; with an applicable focus, any die ≤ the Skill rating does. Each natural 20 causes a complication.
+Difficulty ladder
+Buying extra dice
+Momentum spends
+Threat spends (GM)
+Determination
+Drive statements
+Complications
+Traits
+Opposed tests
+Assists
+Extended tasks
+CONFLICT & SCENES
+4
+Conflict types
+Conflict turn order
+Defeat & recovery
+Scene & adventure lifecycle
+GROWTH & GEAR
+4
+Advancement
+Assets & wealth
+Talent catalog
+Asset catalog
+ARRAKIS
+2
+Sandworm riding
+Desert hazards
+HOUSE
+2
+House domains
+House type & Threat
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Rules> <How to play> <Tutorial> [field search "Search rules" = ""] <Jargon buster> <Skills> <Building a character> <Drives> <Choosing drives> <Creating a character in play> <Focus examples> <Powers> <Supporting characters> <Archetypes> <Faction templates> <Ambition> <Skill test basics> <Difficulty ladder> <Buying extra dice> <Momentum spends> <Threat spends (GM)> <Determination> <Drive statements> <Complications> <Traits> <Opposed tests> <Assists> <Extended tasks> <Conflict types> <Conflict turn order> <Defeat & recovery> <Scene & adventure lifecycle> <Advancement> <Assets & wealth> <Talent catalog> <Asset catalog> <Sandworm riding> <Desert hazards> <House domains> <House type & Threat> <PLAY> <PREP>
+### $ drive do Apply result state shot 48-cost-applied
+ERROR: No visible control "Apply result". Have: Search screens, actions and rules | ? | Toggle light or dark theme | Rules | How to play | Tutorial | Jargon buster | Skills | Building a character | Drives | Choosing drives | Creating a character in play | Focus examples | Powers | Supporting characters | Archetypes | Faction templates | Ambition | Skill test basics | Difficulty ladder | Buying extra dice | Momentum spends | Threat spends (GM) | Determination | Drive statements | Complications | Traits | Opposed tests | Assists | Extended tasks | Conflict types | Conflict turn order | Defeat & recovery | Scene & adventure lifecycle | Advancement | Assets & wealth | Talent catalog | Asset catalog | Sandworm riding | Desert hazards | House domains | House type & Threat | PLAY | PREP
+### $ drive eval JSON.stringify({rolls:JSON.parse(localStorage.getItem('imperium.rollLog')||'[]').length, pools:localStorage.getItem('imperium.pools')}) goto #/home state
+"{\"rolls\":2,\"pools\":\"{\\\"momentum\\\":3,\\\"threat\\\":0}\"}"
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+3
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The scene goes as your opening says. What does Gurney do first?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 3 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive dice [[20,11],[20,14],[20,13]] do Move 6 fill What do you try? creep along the wall to the postern close enough to hear and see the handover do Truth do 2 do More options do More options — extra dice do + do Roll eval (()=>{const c=[...document.querySelectorAll('.modal input[type=checkbox]')].find(e=>e.offsetParent);c.click();return c.checked})() fullstate shot 49-cost-ticked
+dice queued
+pressed: Move 6
+filled
+pressed: Truth — what the facts are “Truth's a complex thing, but we know it when we see it.” Cares 6 · roll 12 or under
+pressed: 2
+pressed: More options
+pressed: More options — extra dice, Determination, traits, assists
+pressed: +
+pressed: Roll
+true
+HASH #/home
+DIALOG yes
+--- TEXT ---
+SUCCESSⓘ
+Move + Truth · TN 12 · Difficulty 2
+11
+14
+13
+Succeeded at a cost: counts as exactly 2 successes (what you needed), plus one complication.
+2
+of 2
++0 Momentum
+2 successes+0 Momentum1 complication
+Succeed at a cost: bare success for +1 complicationⓘ
+Apply result
+--- CONTROLS ---
+<ⓘ> <11> <14> <13> <ⓘ> [field checkbox "Succeed at a cost: bare success for +1 complicationⓘ" = "on" ✓] <Apply result>
+shot 49-cost-ticked.png
+### $ drive do Apply result state shot 50-cost-applied
+pressed: Apply result
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Add
+Name the complication
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+It worked. Say what happened: one sentence in the box under the roll, then Add. There was a complication too: say what went wrong as well, then tap Name the complication under the roll.
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+Success · +0 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> [field textarea "Say what happened" = ""] <Stuck? Roll an idea for what happened> <Add> <Name the complication> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+shot 50-cost-applied.png
+### $ drive fill Say what happened Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark. do Add do Name the complication fullstate shot 51-name-comp
+filled
+pressed: Add
+pressed: Name the complication
+HASH #/home
+DIALOG yes
+--- TEXT ---
+Name the complication — it becomes a trait on your character until it stops being true (tap it on the sheet to see how it goes away).
+Cancel
+Add trait
+--- CONTROLS ---
+[field text "e.g. Twisted ankle" = ""] <Roll a complication from the book> <Cancel> <Add trait>
+shot 51-name-comp.png
+### $ drive do Name the complication type Courier is alerted do Add trait state
+ERROR: No visible control "Name the complication". Have: Roll a complication from the book | Cancel | Add trait
+### $ drive state
+HASH #/home
+DIALOG yes
+--- TEXT ---
+Name the complication — it becomes a trait on your character until it stops being true (tap it on the sheet to see how it goes away).
+Cancel
+Add trait
+--- CONTROLS ---
+[field text "e.g. Twisted ankle" = ""] <Roll a complication from the book> <Cancel> <Add trait>
+### $ drive type Courier is alerted do Add trait state
+typed
+pressed: Add trait
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark.
+Complication: Courier is alerted.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Ask fill Oracle question Does the courier flee into the desert rather than fight? do Even state
+pressed: Ask
+filled
+pressed: Even · 45%
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark.
+Complication: Courier is alerted.
+ “Does the courier flee into the desert rather than fight?” — No
+Even 45% · rolled 46 (Yes needed 45 or less) · homebrew oracle
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+The answer is No. Treat it as true in the story. What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Fight 8 fill What do you try? take the courier down fast and put a blade to Kessel's throat before the watch wakes do Duty do 3 fullstate
+pressed: Fight 8
+filled
+pressed: Duty — your responsibility “The Atreides have given me everything, I will do the same in return.” Cares 8 · roll 16 or under
+pressed: 3
+HASH #/home
+DIALOG yes
+--- TEXT ---
+HOW HARD IS IT?
+0
+1
+2
+3
+4
+5
+Playing alone, you decide how hard it is for Gurney.
+Daunting — Pick a complex lock in a hurry; ask a difficult favor.
+Focus applies: Short Blades / Tactics
+tap if it fits: each die of 8 or under counts as 2 successes
+Why: Duty — “The Atreides have given me everything, I will do the same in return.”
+Not the reason? Change it
+Fight (Battle) 8 + Duty 8
+Roll 2 dice; each 16 or under is a success; you need 3
+Roll
+Back
+More options
+--- CONTROLS ---
+<0> <1> <2> <3> <4> <5> <Focus applies: Short Blades / Tactics tap if it fits: each die of 8 or under counts as 2 successes> <Not the reason? Change it> <Roll> <Back> <More options>
+### $ drive do Focus applies do Roll fullstate shot 52-fight-roll
+pressed: Focus applies: Short Blades / Tactics tap if it fits: each die of 8 or under counts as 2 successes
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+SUCCESSⓘ
+Battle + Duty · TN 16 · Difficulty 3
+7
+14
+3 successes — you needed 3. 7 counts double (a 1, or a die at or under your skill with a focus).
+3
+of 3
++0 Momentum
+3 successes+0 Momentum
+Apply result
+--- CONTROLS ---
+<ⓘ> <7> <14> <Apply result>
+shot 52-fight-roll.png
+### $ drive do Apply result fill Say what happened The courier's knife never clears its sheath; Gurney drops him with a pommel strike and has Kessel against the gate with a kindjal at his throat before the watch can blink. do Add state
+pressed: Apply result
+filled
+pressed: Add
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark.
+Complication: Courier is alerted.
+ “Does the courier flee into the desert rather than fight?” — No
+Even 45% · rolled 46 (Yes needed 45 or less) · homebrew oracle
+✓
+Gurney Halleck tried to take the courier down fast and put a blade to Kessel's throat before the watch wakes — success.
+7
+14
+3 successes · TN 16
+The courier's knife never clears its sheath; Gurney drops him with a pommel strike and has Kessel against the gate with a kindjal at his throat before the watch can blink.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+Success · +0 Momentum
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Persuade 6 fill What do you try? make Kessel name his paymaster, quietly, before the watch decides whose side they are on do Justice do 2 do Roll fullstate shot 53-persuade2
+pressed: Persuade 6
+filled
+pressed: Justice — what is right “There's no justice but what we make ourselves.” Cares 7 · roll 13 or under
+pressed: 2
+pressed: Roll
+HASH #/home
+DIALOG yes
+--- TEXT ---
+SUCCESSⓘ
+Communicate + Justice · TN 13 · Difficulty 2
+7
+7
+2 successes — you needed 2.
+2
+of 2
++0 Momentum
+2 successes+0 Momentum
+Apply result
+--- CONTROLS ---
+<ⓘ> <7> <7> <Apply result>
+shot 53-persuade2.png
+### $ drive do Apply result fill Say what happened Kessel breaks: the routes go to a Harkonnen agent called Esmar, paid through Tuek's own water-sellers. The gate watch lower their lasguns when Gurney names the Duke. do Add do Write fill Story line At sunrise Gurney marches Kessel and the cylinder to Thufir Hawat. One leak is plugged — but Esmar is still out there, and so is whoever pays him. do Add to the story state
+pressed: Apply result
+filled
+pressed: Add
+pressed: Write
+filled
+pressed: Add to the story
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 2
+Table
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+SCENE 2
+Chaos 4
+GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+At stake: catching Kessel handing over the routes
+In the way: the watch on Gate Three are Kessel's friends
+HERE
+Sergeant Kessel
+a Harkonnen courier
+Someone
+THREADS
+?
+When to add a thread
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+Where has Esmar run to, and who does he report to?
+Thread
+Edit
+Story so far
+Threads & people
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark.
+Complication: Courier is alerted.
+ “Does the courier flee into the desert rather than fight?” — No
+Even 45% · rolled 46 (Yes needed 45 or less) · homebrew oracle
+✓
+Gurney Halleck tried to take the courier down fast and put a blade to Kessel's throat before the watch wakes — success.
+7
+14
+3 successes · TN 16
+The courier's knife never clears its sheath; Gurney drops him with a pommel strike and has Kessel against the gate with a kindjal at his throat before the watch can blink.
+✓
+Gurney Halleck tried to make Kessel name his paymaster, quietly, before the watch decides whose side they are on — success.
+7
+7
+2 successes · TN 13
+Kessel breaks: the routes go to a Harkonnen agent called Esmar, paid through Tuek's own water-sellers. The gate watch lower their lasguns when Gurney names the Duke.
+At sunrise Gurney marches Kessel and the cylinder to Thufir Hawat. One leak is plugged — but Esmar is still out there, and so is whoever pays him.
+1
+Decide
+2
+Roll or Write
+3
+Say what happened
+4
+Ask if unsure
+What does Gurney do next?
+Risky
+tap a skill below
+Easy
+tap Write
+Not sure of a fact
+tap Ask
+A new “why?” or “what next?”
+Thread
+Which skill?
+WHAT DO YOU DO?
+Fight
+8
+Persuade
+6
+Endure
+7
+Move
+6
+Figure out
+5
+Write
+Ask
+Spark
+Long effort
+Conflict
+End
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Chaos 4> <Sergeant Kessel> <a Harkonnen courier> <Someone> <? When to add a thread> <Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?> <Where has Esmar run to, and who does he report to?> <Thread> <Edit> <Story so far> <Threads & people> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Remove line> <Thread> <Which skill?> <Fight 8> <Persuade 6> <Endure 7> <Move 6> <Figure out 5> <Write> <Ask> <Spark> <Long effort> <Conflict> <End> <PLAY> <PREP>
+### $ drive do Open Gurney Halleck’s sheet state shot 54-sheet
+pressed: Open Gurney Halleck’s sheet
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+OVERVIEW
+DRIVE STATEMENTSⓘ
+What your character believes: one belief for each top drive (the reasons they act). Leave Comply and Challenge alone unless your character acts against a belief — then the GM (or you, alone) offers 1 Determination: Comply = take a problem such as Hurt; Challenge = cross the belief out for now.
+Duty: The Atreides have given me everything, I will do the same in return.
+Comply
+Challenge
+Justice: There's no justice but what we make ourselves.
+Comply
+Challenge
+Truth: Truth's a complex thing, but we know it when we see it.
+Comply
+Challenge
+DEFEAT
+2 / 8
+ⓘ
+?
+How to use
+Points to knock out (skill + armour Quality)
+−
+8
++
+Record a hit
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Previous section (disabled)> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <ⓘ> <Comply> <Challenge> <Comply> <Challenge> <Comply> <Challenge> <DEFEAT 2 / 8> <ⓘ> <? How to use> <−> <+> <Record a hit> <PLAY> <PREP>
+shot 54-sheet.png
+### $ drive do Advancement state shot 55-advancement
+pressed: Advancement
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+2
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+0
+re-rolls from your beliefs
+ADVANCEMENT
+ADVANCEMENT · 1 POINT
+ⓘ
+?
+An advance raises a skill or adds a focus, talent or asset. You can buy 1 each adventure, now or when it ends (Play → End → End adventure). Not bought yet this adventure.
+Purchase an advance
+EARN POINTS
+Tap one when it happens in play (or when your GM awards it) — not as free points.
++1 Ambition
+Ambition progress — minor contribution (successful test if one is involved)
++3 Ambition
+Ambition progress — major contribution
++1 Pain
+Defeated in a conflict
++1 Failure
+Fail a Difficulty 3+ test
++1 Peril
+GM spends 4+ Threat at once
++1 Impressing the Group
+Group award for a standout plan/scene (max once per session per player)
+Adjust points
+−
+1
++
+Advancement log (1)
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 2 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 0 re-rolls from your beliefs> <Previous section> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <ⓘ> <?> <Purchase an advance> <+1 Ambition> <+3 Ambition> <+1 Pain> <+1 Failure> <+1 Peril> <+1 Impressing the Group> <−> <+> <Advancement log (1)> <PLAY> <PREP>
+shot 55-advancement.png
+### $ drive do Purchase an advance fullstate shot 56-purchase
+pressed: Purchase an advance
+HASH #/sheet
+DIALOG yes
+--- TEXT ---
+PURCHASE AN ADVANCE
+Advance
+Skill +1 (cap 8)
+New focus (skill ≥ 6)
+New talent
+Make an asset permanent
+Asset Quality +1
+Skill (+1)
+Choose a skill…
+Communicate 6 → 7
+Discipline 7 → 8
+Move 6 → 7
+Understand 5 → 6
+Retrain — halve the cost by letting another ability atrophy
+Cost 10 of 1 points
+Cancel
+Buy advance
+--- CONTROLS ---
+[select: *Skill +1 (cap 8) / New focus (skill ≥ 6) / New talent / Make an asset permanent / Asset Quality +1] [select: *Choose a skill… / Communicate 6 → 7 / Discipline 7 → 8 / Move 6 → 7 / Understand 5 → 6] [field checkbox "Retrain — halve the cost by letting another ability atrophy" = "on" ✗] <Cancel> <Buy advance (disabled)>
+shot 56-purchase.png
+### $ drive choose New focus fullstate
+chose: select: New focus (skill ≥ 6)
+HASH #/sheet
+DIALOG yes
+--- TEXT ---
+PURCHASE AN ADVANCE
+Advance
+Skill +1 (cap 8)
+New focus (skill ≥ 6)
+New talent
+Make an asset permanent
+Asset Quality +1
+On skill (≥6)
+Skill…
+Battle 8
+Communicate 6
+Discipline 7
+Move 6
+Retrain — halve the cost by letting another ability atrophy
+Cost 4 of 1 points
+Cancel
+Buy advance
+--- CONTROLS ---
+[select: Skill +1 (cap 8) / *New focus (skill ≥ 6) / New talent / Make an asset permanent / Asset Quality +1] [select: *Skill… / Battle 8 / Communicate 6 / Discipline 7 / Move 6] [field checkbox "Retrain — halve the cost by letting another ability atrophy" = "on" ✗] <Cancel> <Buy advance (disabled)>
+### $ drive do Retrain fullstate
+pressed: Retrain — halve the cost by letting another ability atrophy
+HASH #/sheet
+DIALOG yes
+--- TEXT ---
+PURCHASE AN ADVANCE
+Advance
+Skill +1 (cap 8)
+New focus (skill ≥ 6)
+New talent
+Make an asset permanent
+Asset Quality +1
+On skill (≥6)
+Skill…
+Battle 8
+Communicate 6
+Discipline 7
+Move 6
+Retrain — halve the cost by letting another ability atrophy
+Remove a focus
+Remove a focus…
+Short Blades (Battle)
+Tactics (Battle)
+Music (Baliset) (Communicate)
+Resolve (Discipline)
+Cost 2 of 1 pointsretrained from 4
+Cancel
+Buy advance
+--- CONTROLS ---
+[select: Skill +1 (cap 8) / *New focus (skill ≥ 6) / New talent / Make an asset permanent / Asset Quality +1] [select: *Skill… / Battle 8 / Communicate 6 / Discipline 7 / Move 6] [field checkbox "Retrain — halve the cost by letting another ability atrophy" = "on" ✓] [select: *Remove a focus… / Short Blades (Battle) / Tactics (Battle) / Music (Baliset) (Communicate) / Resolve (Discipline)] <Cancel> <Buy advance (disabled)>
+### $ drive do Cancel do Back to the story do End do End adventure fullstate shot 57-end-adventure-sheet
+pressed: Cancel
+pressed: Back to the story
+pressed: End
+pressed: End adventure Closes the scene too. Determination resets, challenged statements recover, one advance can be bought.
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END THE ADVENTURE
+Gurney is kept. Afterwards you can buy one improvement and start a new adventure.
+DID THINGS GO GURNEY’S WAY?
+Yes makes the next scenes calmer (Chaos −1); no makes them wilder (+1). Homebrew solo tool. Chaos now 4.
+Yes, mostly
+No, not really
+DID ANY THREAD MOVE?
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+No change
+Moved
+Resolved
+Where has Esmar run to, and who does he report to?
+No change
+Moved
+Resolved
+Add a new thread (optional)
+WHAT THE RULES DO
+The scene ends: Momentum −1, temporary assets expire, and Resist Defeat resets for everyone.
+The adventure ends: Determination resets to its start value, challenged statements recover, and each character may buy one advance.
+Cancel
+End adventure
+--- CONTROLS ---
+<Yes, mostly> <No, not really> <No change> <Moved> <Resolved> <No change> <Moved> <Resolved> [field text "Add a new thread (optional)" = ""] <Roll a Story Hook plot> <Cancel> <End adventure>
+shot 57-end-adventure-sheet.png
+### $ drive do Yes, mostly donth Resolved 0 donth Moved 1 fullstate
+pressed: Yes, mostly
+pressed: Resolved
+pressed: Moved
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END THE ADVENTURE
+Gurney is kept. Afterwards you can buy one improvement and start a new adventure.
+DID THINGS GO GURNEY’S WAY?
+Yes makes the next scenes calmer (Chaos −1); no makes them wilder (+1). Homebrew solo tool. Chaos now 4.
+Yes, mostly
+No, not really
+DID ANY THREAD MOVE?
+Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?
+No change
+Moved
+Resolved
+Where has Esmar run to, and who does he report to?
+No change
+Moved
+Resolved
+Add a new thread (optional)
+WHAT THE RULES DO
+The scene ends: Momentum −1, temporary assets expire, and Resist Defeat resets for everyone.
+The adventure ends: Determination resets to its start value, challenged statements recover, and each character may buy one advance.
+Cancel
+End adventure
+--- CONTROLS ---
+<Yes, mostly> <No, not really> <No change> <Moved> <Resolved> <No change> <Moved> <Resolved> [field text "Add a new thread (optional)" = ""] <Roll a Story Hook plot> <Cancel> <End adventure>
+### $ drive eval [...document.querySelectorAll('.modal button')].filter(b=>b.offsetParent).map(b=>b.innerText.trim()+(b.getAttribute('aria-pressed')==='true'||b.classList.contains('on')||b.getAttribute('aria-checked')==='true'?'*':'')).join(' | ') shot 58-end-adv-picks
+"Yes, mostly* | No, not really | No change | Moved | Resolved* | No change | Moved* | Resolved |  | Cancel | End adventure"
+shot 58-end-adv-picks.png
+### $ drive do End adventure fullstate shot 59-adventure-summary
+pressed: End adventure
+HASH #/home
+DIALOG yes
+--- TEXT ---
+END ADVENTURE
+Momentum 2 → 1
+No temporary assets to expire
+Determination reset to start (cap 3)
+No challenged statements to recover
+Advance-purchase gate reset
+Undo
+Done
+--- CONTROLS ---
+<Undo> <Done>
+shot 59-adventure-summary.png
+### $ drive do Done fullstate shot 60-the-end
+pressed: Done
+HASH #/home
+DIALOG no
+--- TEXT ---
+PLAY
+?
+GURNEY HALLECK
+Session 1 · Scene 3
+Table
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+ADVENTURE OVER
+THE END OF THIS ADVENTURE
+Gurney is kept. Read your story, spend advancement points, or set the first scene of a new adventure below.
+ Read your story
+ Spend advancement points (1)
+SCENE 3
+Story so far
+SET THE SCENE
+1
+The keywords
+Start from a Story Hook
+Where are you?
+Who is here?
+What is at stake?
+What is in the way? (optional)
+Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.
+2
+Opening — what do you expect to happen?
+Join the keywords: where you are → who is there → what you want → what is in the way.
+Join them for me
+3
+Begin
+ Begin scene
+Begin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 3.
+Begin without a check
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Open Gurney Halleck’s sheet> <Table> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Read your story> <Spend advancement points (1)> <Story so far> <Start from a Story Hook> [field textarea "Where are you?" = ""] <Roll a place> [field textarea "Who is here?" = ""] <Roll who is here> [field textarea "What is at stake?" = ""] <Roll what is at stake> [field textarea "What is in the way?" = ""] <Roll what is in the way> <Join them for me> [field textarea "Opening — what do you expect to happen?" = ""] <Begin scene> <Begin without a check> <PLAY> <PREP>
+shot 60-the-end.png
+### $ drive do Read your story fullstate shot 61-chapters
+pressed: Read your story
+HASH #/home
+DIALOG yes
+--- TEXT ---
+THE STORY SO FAR
+Chapter 1 (scene 1) · a smugglers' tavern in Arrakeen
+At stake: the name of the traitor selling patrol routes · 21 lines
+›
+Chapter 2 (scene 2) · Gate Three of the Arrakeen garrison, before dawn
+At stake: catching Kessel handing over the routes · 14 lines
+›
+Tap a chapter to read it.
+Close
+--- CONTROLS ---
+<Chapter 1 (scene 1) · a smugglers' tavern in Arrakeen At stake: the name of the traitor selling patrol routes · 21 lines ›> <Chapter 2 (scene 2) · Gate Three of the Arrakeen garrison, before dawn At stake: catching Kessel handing over the routes · 14 lines ›> <Close>
+shot 61-chapters.png
+### $ drive do Chapter 1 fullstate shot 62-chapter1
+pressed: Chapter 1 (scene 1) · a smugglers' tavern in Arrakeen At stake: the name of the traitor selling patrol routes · 21 lines ›
+HASH #/home
+DIALOG yes
+--- TEXT ---
+CHAPTER 1 (SCENE 1) · A SMUGGLERS' TAVERN IN ARRAKEEN
+Gurney slips into a smugglers' tavern in Arrakeen at dusk, out of uniform. Tuek's factor Esmar drinks with two off-world mercenaries. Gurney wants the name of whoever is selling Atreides patrol routes, but Esmar trusts no one who smells of Atreides green.
+ Scene check: Interrupted — Set the framed scene aside; the event below happens instead.
+Something else happens: someone already in your journal makes a move.
+d10 1 vs Chaos 5 · A known face acts · Terraform / Lavish · homebrew solo tool
+Before Gurney can sit, the two mercenaries drag a bleeding Atreides runner in through the back door and throw him at Esmar's feet. Esmar has already acted: he caught the courier carrying the patrol routes.
+ “Is the runner still alive and able to talk?” — No, but… (complication)
+Likely 65% · rolled 88 (Yes needed 65 or less) · homebrew oracle
+The runner is dead — a Harkonnen needle in his neck. But the mercenaries missed the strip of shigawire-wrapped spice paper sewn into his collar. Esmar sees Gurney see it.
+✓
+Gurney Halleck tried to palm the spice-paper strip from the dead man's collar before Esmar can call it — success.
+3
+14
+2 successes · TN 14
+Gurney kneels as if to close the dead man's eyes and comes up with the strip already up his sleeve; Esmar's hand drifts to his knife, but he cannot prove anything.
+✗
+Gurney Halleck tried to lean on Esmar: the Atreides pay better than a dead courier's buyer, and remember who helped them — failure.
+15
+17
+0 successes · TN 13
+Esmar laughs in Gurney's face — he knows exactly who Gurney is now, and he signals the mercenaries to block the door.
+ “Do the mercenaries draw steel on Gurney?” — Yes
+Likely 65% · rolled 8 (Yes needed 65 or less) · homebrew oracle
+ You face two mercenaries — Skirmish.
+ Gurney Halleck hit House Soldier for 2 (2/5).
+ House Soldier attacked Gurney Halleck and missed — Gurney Halleck's side banks 2 Momentum.
+ Gurney Halleck hit House Soldier for 2 (4/5).
+ House Soldier hit Gurney Halleck for 2 (2/8).
+ Gurney Halleck hit House Soldier for 2 — defeated.
+ The fight is over.
+The fight is short and ugly. One mercenary goes down with Gurney's kindjal in his thigh, the other bolts; Gurney takes a lasburn across the ribs. Esmar is gone out the back. Gurney walks out into the night with the spice-paper strip and a name half-burned into it: 'Kessel, Gate Three'.
+Thread moved: Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?.
+New thread: Where has Esmar run to, and who does he report to?.
+END SCENE
+What changed
+Done
+--- CONTROLS ---
+<What changed> <Done>
+shot 62-chapter1.png
+### $ drive do Done do Chapter 2 fullstate shot 63-chapter2
+pressed: Done
+pressed: Chapter 2 (scene 2) · Gate Three of the Arrakeen garrison, before dawn At stake: catching Kessel handing over the routes · 14 lines ›
+HASH #/home
+DIALOG yes
+--- TEXT ---
+CHAPTER 2 (SCENE 2) · GATE THREE OF THE ARRAKEEN GARRISON, BEFORE DAWN
+Gurney waits in the shadow of Gate Three before dawn, lasburn throbbing under his coat. He expects Sergeant Kessel to meet a Harkonnen courier at the postern and pass the routes. The gate watch are Kessel's friends; Gurney must catch him in the act without starting a brawl among Atreides men.
+ Scene check: As expected — Play the scene the way you framed it.
+d10 9 vs Chaos 4 · homebrew solo tool
+✓
+Gurney Halleck tried to creep along the wall to the postern close enough to hear and see the handover — success.
+11
+14
+13
+2 successes · TN 12 · -1 Momentum · 1 complication
+Gurney reaches the postern and watches Kessel take a sealed cylinder from a man in a stillsuit — but his boot scrapes loose grit and the courier's head snaps toward the dark.
+Complication: Courier is alerted.
+ “Does the courier flee into the desert rather than fight?” — No
+Even 45% · rolled 46 (Yes needed 45 or less) · homebrew oracle
+✓
+Gurney Halleck tried to take the courier down fast and put a blade to Kessel's throat before the watch wakes — success.
+7
+14
+3 successes · TN 16
+The courier's knife never clears its sheath; Gurney drops him with a pommel strike and has Kessel against the gate with a kindjal at his throat before the watch can blink.
+✓
+Gurney Halleck tried to make Kessel name his paymaster, quietly, before the watch decides whose side they are on — success.
+7
+7
+2 successes · TN 13
+Kessel breaks: the routes go to a Harkonnen agent called Esmar, paid through Tuek's own water-sellers. The gate watch lower their lasguns when Gurney names the Duke.
+At sunrise Gurney marches Kessel and the cylinder to Thufir Hawat. One leak is plugged — but Esmar is still out there, and so is whoever pays him.
+Thread resolved: Who in the Arrakeen garrison is selling patrol routes to the Harkonnens?.
+Thread moved: Where has Esmar run to, and who does he report to?.
+END ADVENTURE
+What changed
+Done
+--- CONTROLS ---
+<What changed> <Done>
+shot 63-chapter2.png
+### $ drive do Done do Close do Spend advancement points fullstate shot 64-spend-points
+pressed: Done
+pressed: Close
+pressed: Spend advancement points (1)
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+ADVANCEMENT
+ADVANCEMENT · 1 POINT
+ⓘ
+?
+An advance raises a skill or adds a focus, talent or asset. You can buy 1 each adventure, now or when it ends (Play → End → End adventure). Not bought yet this adventure.
+Purchase an advance
+EARN POINTS
+Tap one when it happens in play (or when your GM awards it) — not as free points.
++1 Ambition
+Ambition progress — minor contribution (successful test if one is involved)
++3 Ambition
+Ambition progress — major contribution
++1 Pain
+Defeated in a conflict
++1 Failure
+Fail a Difficulty 3+ test
++1 Peril
+GM spends 4+ Threat at once
++1 Impressing the Group
+Group award for a standout plan/scene (max once per session per player)
+Adjust points
+−
+1
++
+Advancement log (1)
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Previous section> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <ⓘ> <?> <Purchase an advance> <+1 Ambition> <+3 Ambition> <+1 Pain> <+1 Failure> <+1 Peril> <+1 Impressing the Group> <−> <+> <Advancement log (1)> <PLAY> <PREP>
+shot 64-spend-points.png
+### $ drive do Overview fullstate
+pressed: Overview
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+OVERVIEW
+DRIVE STATEMENTSⓘ
+What your character believes: one belief for each top drive (the reasons they act). Leave Comply and Challenge alone unless your character acts against a belief — then the GM (or you, alone) offers 1 Determination: Comply = take a problem such as Hurt; Challenge = cross the belief out for now.
+Duty: The Atreides have given me everything, I will do the same in return.
+Comply
+Challenge
+Justice: There's no justice but what we make ourselves.
+Comply
+Challenge
+Truth: Truth's a complex thing, but we know it when we see it.
+Comply
+Challenge
+DEFEAT
+2 / 8
+ⓘ
+?
+How to use
+Points to knock out (skill + armour Quality)
+−
+8
++
+Record a hit
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Previous section (disabled)> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <ⓘ> <Comply> <Challenge> <Comply> <Challenge> <Comply> <Challenge> <DEFEAT 2 / 8> <ⓘ> <? How to use> <−> <+> <Record a hit> <PLAY> <PREP>
+### $ drive do Stats fullstate
+pressed: Stats
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+STATS
+BATTLE
+COMMUNICATE
+DISCIPLINE
+MOVE
+UNDERSTAND
+DUTY
+FAITH
+JUSTICE
+POWER
+TRUTH
+Skills are how you act, drives are why. Each is 4–8; higher is better. Skill + drive = the number to roll under.
+SKILLS
+BATTLE
+8
+COMMUNICATE
+6
+DISCIPLINE
+7
+MOVE
+6
+UNDERSTAND
+5
+DRIVES
+DUTY
+8
+JUSTICE
+7
+TRUTH
+6
+POWER
+5
+FAITH
+4
+FOCUSES
+Short Blades (Battle), Tactics (Battle), Music (Baliset) (Communicate), Resolve (Discipline)
+TALENTS
+Bolster
+The Reason I Fight (Duty)
+The Slow Blade
+Unquestionable Loyalty (House Atreides)
+PLAY
+PREP
+ROLL
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Previous section> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <Bolster> <The Reason I Fight (Duty)> <The Slow Blade> <Unquestionable Loyalty (House Atreides)> <PLAY> <PREP> <ROLL>
+### $ drive do Traits & assets fullstate
+pressed: Traits & assets
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+TRAITS & ASSETS
+TRAITS
+Declaration
+Add
+Words that describe your character and can make rolls easier or harder. Declaration: spend 1 Determination to state a new true fact as a trait.
+Warrior ICONIC×
+Jongleur ICONIC×
+Courier is alerted COMPLICATION×
+Tap a complication to see how it goes away.
+ASSETS · 0/5 PERMANENTⓘ
+Gear, allies and resources your character can use. A useful asset can make a roll possible or count for more.
+Add
+No assets.
+PLAY
+PREP
+ROLL
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Previous section> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section> <Declaration> <Add> <×> <×> <Courier is alerted> <×> <ⓘ> <Add> <PLAY> <PREP> <ROLL>
+### $ drive do Notes & log fullstate
+pressed: Notes & log
+HASH #/sheet
+DIALOG no
+--- TEXT ---
+CHARACTER
+?
+Back to the story
+GURNEY HALLECK
+8
+Battle
+6
+Communicate
+7
+Discipline
+6
+Move
+5
+Understand
+Duty 8
+— “The Atreides have given me everything, I will do the same in return.”
+AMBITION
+—
+DRIVE STATEMENTS
+Duty 8: The Atreides have given me everything, I will do the same in return.
+Justice 7: There's no justice but what we make ourselves.
+Truth 6: Truth's a complex thing, but we know it when we see it.
+Traits: Warrior, Jongleur, Courier is alerted
+Flip
+Characters (1)
+MOMENTUM
+1
+spare successes, shared
+THREAT
+0
+trouble that can be spent against you
+DETERMINATION
+1
+re-rolls from your beliefs
+NOTES & LOG
+NOTES
+ROLL LOG
+?
+Clear all
+Communicate + Justice TN 13 · [7, 7] · 2 succ · Success vs Diff 2
+×
+Battle + Duty TN 16 · [7, 14] · 3 succ · Success vs Diff 3
+×
+Move + Truth TN 12 · [11, 14, 13] · 2 succ · 1 comp · Success vs Diff 2 · succeed at a cost
+×
+Communicate + Justice TN 13 · [15, 17] · 0 succ · Failure vs Diff 3
+×
+Move + Duty TN 14 · [3, 14] · 2 succ · Success vs Diff 2 · 1 Determination
+×
+⬇ Save a copy of this sheet (a text file)
+Delete character
+PLAY
+PREP
+--- CONTROLS ---
+<Search screens, actions and rules> <?> <Toggle light or dark theme> <Back to the story> <Flip> <Characters (1)> <MOMENTUM 1 spare successes, shared> <THREAT 0 trouble that can be spent against you> <DETERMINATION 1 re-rolls from your beliefs> <Previous section> <Overview> <Stats> <Traits & assets> <Advancement> <Notes & log> <Next section (disabled)> [field textarea "Session notes, reminders…" = ""] <?> <Clear all> <×> <×> <×> <×> <×> <⬇ Save a copy of this sheet (a text file)> <Delete character> <PLAY> <PREP>
+### $ drive do Search screens, actions and rules type ambition wait 400 fullstate shot 65-search-ambition
+pressed: Search screens, actions and rules
+typed
+HASH #/sheet
+DIALOG yes
+--- TEXT ---
+SEARCH
+Ambition
+Rule
+Search the rules for “ambition”
+--- CONTROLS ---
+[field search "Search" = "ambition"] <Ambition Rule> <Search the rules for “ambition”>
+shot 65-search-ambition.png
+### $ drive key Escape eval JSON.stringify(JSON.parse(localStorage.getItem('imperium.rollLog')||'[]').map(r=>[r.skill,r.drive,r.dice,r.successes,r.note,r.momentumDelta]))
+key
+"[[\"communicate\",\"justice\",[7,7],2,\"Success vs Diff 2\",0],[\"battle\",\"duty\",[7,14],3,\"Success vs Diff 3\",0],[\"move\",\"truth\",[11,14,13],2,\"Success vs Diff 2 · succeed at a cost\",-1],[\"communicate\",\"justice\",[15,17],0,\"Failure vs Diff 3\",0],[\"move\",\"duty\",[3,14],2,\"Success vs Diff 2 · 1 Determination\",0]]"

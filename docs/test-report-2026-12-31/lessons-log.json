@@ -1,0 +1,209 @@
+[
+ {
+  "k": "A first screen text",
+  "v": "WELCOME TO IMPERIUM PLAYER\n\nTELL A STORY TOGETHER\n\nYou play one character in the Imperium. Say what they do; roll when it is risky.\n\nStart"
+ },
+ {
+  "k": "B1 filled buttons — welcome",
+  "v": [
+   "Start",
+   "Learn to play"
+  ]
+ },
+ {
+  "k": "B1 filled buttons — mode question",
+  "v": []
+ },
+ {
+  "k": "A set-the-scene text",
+  "v": "PAUL ATREIDES\nSession 1 · Scene 1\nTable\nMOMENTUM\n0\nspare successes, shared\nTHREAT\n0\ntrouble that can be spent against you\nDETERMINATION\n1\nre-rolls from your beliefs\n\nSCENE 1\n\nSET THE SCENE\n\n1\nThe keywords\n\nStart from a Story Hook\nWhere are you?\nWho is here?\nWhat is at stake?\nWhat is in the way? (optional)\n\nEach die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.\n\n2\nOpening — what do you expect to happen?\n\nJoin the keywords: where you are → who is there → what you want → what is in the way.\n\nJoin them for me\n\n3\nBegin\n\n Begin scene\n\nBegin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 5.\n\nBegin without a check"
+ },
+ {
+  "k": "B1 filled buttons — set the scene",
+  "v": [
+   "Begin scene"
+  ]
+ },
+ {
+  "k": "A boxes with an idea die",
+  "v": [
+   {
+    "box": "Where are you?",
+    "die": true
+   },
+   {
+    "box": "Who is here?",
+    "die": true
+   },
+   {
+    "box": "What is at stake?",
+    "die": true
+   },
+   {
+    "box": "What is in the way?",
+    "die": true
+   },
+   {
+    "box": "Opening — what do you expect to happen?",
+    "die": true
+   }
+  ]
+ },
+ {
+  "k": "E1 inputs under 16px — set scene",
+  "v": []
+ },
+ {
+  "k": "C7 Where box after reload",
+  "v": ""
+ },
+ {
+  "k": "B1 filled buttons — open scene",
+  "v": []
+ },
+ {
+  "k": "D2 twin buttons — open scene",
+  "v": []
+ },
+ {
+  "k": "B1 filled buttons — ritual skill/drive step",
+  "v": []
+ },
+ {
+  "k": "B2 roll result buttons",
+  "v": [
+   "18",
+   "19",
+   "Re-roll selected",
+   "Apply result"
+  ]
+ },
+ {
+  "k": "B4 words before first button — roll result",
+  "v": 9
+ },
+ {
+  "k": "F3 roll result text",
+  "v": "FAILUREⓘ\n\nUnderstand + Duty · TN 12 · Difficulty 1\n\n18\n19\n\n0 successes — you needed 1. 18 and 19 are over 12, so they miss.\n\n0\nof 1\nShort by 1\n\n0 successesfailed\n\nSucceed at a cost: bare success for +1 complicationⓘ\n\nTap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (1 left).\n\nRe-roll selected\nApply result"
+ },
+ {
+  "k": "C2 roll saved after Apply (rollLog length)",
+  "v": 1
+ },
+ {
+  "k": "B1 filled buttons — after roll",
+  "v": [
+   "Add"
+  ]
+ },
+ {
+  "k": "B4 words before first button — end menu",
+  "v": 3
+ },
+ {
+  "k": "B4 words before first button — end sheet",
+  "v": 25
+ },
+ {
+  "k": "C3 End sheet closed with Escape (after picking in-control): unchanged",
+  "v": true
+ },
+ {
+  "k": "B6 screen with a lasting-defeated character (simulated)",
+  "v": "PAUL ATREIDES\nSession 1 · Scene 1\nTable\nMOMENTUM\n0\nspare successes, shared\nTHREAT\n0\ntrouble that can be spent against you\nDETERMINATION\n1\nre-rolls from your beliefs\nDefeated\n\nSCENE 1\n\nChaos 5\nTHE SPICE SILO, AT DAWN\n\nAt stake: Find the saboteur\n\nHERE\nGurney Halleck\nSomeone\nTHREADS\n?\nWhen to add a thread\nThread\nEdit\nStory so far\nThreads & people\n\nPaul arrives at the spice silo, at dawn. Gurney Halleck is here. Paul means to find the saboteur.\n\n Scene check: As expected — Play the scene the way you framed it.\n\nd10 9 vs Chaos 5 · homebrew solo tool\n\n✗\nPaul Atreides figure out (Understand + Duty) — failure.\n\n18\n19\n0 successes · TN 12\nAdd\n1\nDecide\n2\nRoll or Write\n3\nSay what happened\n4\nAsk if unsu"
+ },
+ {
+  "k": "B6 verbs still enabled",
+  "v": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "k": "C1 wizard after reload: text",
+  "v": "PREP\nYOUR CHARACTER\nPaul Atreides\nOpen the sheet\n›\nNew character\nStep-by-step wizard\nPlay an iconic\nReady-made characters\nRandom\nA ready-to-play character, picked at random\nCreate a House\nYour group’s home base\nRules library\nSearch any rule\nHow to play\nStart, sustain, end well\nTutorial\nLearn the dic"
+ },
+ {
+  "k": "C1 typed name kept",
+  "v": false
+ },
+ {
+  "k": "G3 tutorial screen",
+  "v": "Rules\nHow to play\nTutorial\nLEARN TO PLAY\n\nPick a hero for the lessons. Your own game and characters stay as they are.\n\n?\nHow the tutorial works\n\nA short tour of the game. You roll real dice rules, but the dice are set so each example works. Nothing here changes your saved characters.\n\nDuke Leto Atre"
+ },
+ {
+  "k": "E3 320px home: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px prep: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px sheet: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px rules: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px settings: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px tasks: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px conflict: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "E3 320px tutorial: overflow / hidden shown / small inputs",
+  "v": [
+   0,
+   [],
+   0
+  ]
+ },
+ {
+  "k": "G3 tutorial visit left data unchanged",
+  "v": true
+ },
+ {
+  "k": "page errors",
+  "v": []
+ }
+]

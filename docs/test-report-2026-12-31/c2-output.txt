@@ -1,0 +1,3 @@
+F1/F2 {"draft":"Joruna \"Skinflint\" Vey arrives at the spice silo. Gurney is here. Joruna \"Skinflint\" Vey means to find the saboteur. In the way: a sandstorm.","call":"Joruna","call2":"Margot"}
+result shown true rollLog before reload 0
+after reload: result dialog false rollLog 0 story rolls 0

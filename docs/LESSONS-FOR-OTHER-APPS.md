@@ -2,7 +2,7 @@
 
 A shared list that travels from app to app with `play-together-prompt.md` and the play-bots **game-tester**. The newest copy ships in play-bots (`templates/docs/`); `play-bots init` puts it in a project's `docs/` if it has none, and the tester merges new patterns in before each run. Each app played adds its lessons, so problems people catch (and bots miss) improve every app.
 
-**Apps so far:** Dragonbane player (coached games 2026-12-26 → 2026-12-30, the testing-guide checklist run and the bot checks).
+**Apps so far:** Dragonbane player (coached games 2026-12-26 → 2026-12-30, the testing-guide checklist run and the bot checks) · Imperium Player (game-tester quick run 2026-12-31).
 
 Each problem is written so it can be looked for in **any** app, not only the one it was found in.
 
@@ -137,6 +137,26 @@ Status: ✅ fixed (version) · ⏳ open.
 | 49 | Several death rolls in one turn | One death roll per turn in a fight | ✅ v145 |
 | 50 | Three-phone game: a hero sometimes missing from the GM's party (seed 72271, cause unknown) | — | ⏳ |
 | 51 | 200% text: the compact hero strip cuts HP/WP to "13/1" | Not reproduced; the sheet header now wraps at 360 px | ✅ v145 |
+
+### Imperium Player (2026-12, first game-tester run)
+
+Status: ✅ fixed (version) · ⏳ open.
+
+| # | Problem (the user's words where there were any) | Solution | Status |
+|---|---|---|---|
+| 1 | Tapping the ⓘ inside a result's tick-box label left the dialog and threw away the roll | — | ⏳ |
+| 2 | A roll result was lost on reload before "Apply result" (dice set in code) | — | ⏳ |
+| 3 | The character wizard was lost on reload (back to the menu, no draft) | — | ⏳ |
+| 4 | Words typed in Set the scene were lost on reload | — | ⏳ |
+| 5 | After an attack the same fighter still had the turn | — | ⏳ |
+| 6 | Ready-made characters had no goal (ambition) and no way to write one, so solo play earned almost no upgrades | — | ⏳ |
+| 7 | A won fight didn't say it was over; End conflict hidden under ⋯ | — | ⏳ |
+| 8 | A defeated character could still roll every skill (simulated) | — | ⏳ |
+| 9 | One screen, several names (Tutorial / Learn to play; Long effort / Tasks / Extended tasks; Conflict / Fight / Battle) | — | ⏳ |
+| 10 | "Chaos 5" and "TN 12" shown without saying what the number is | — | ⏳ |
+| 11 | Set the scene asks for the stakes after where and who | — | ⏳ |
+| 12 | No real-phone checklist before release | — | ⏳ |
+| 13 | The experience level is asked once and never checked again | — | ⏳ |
 
 ---
 
