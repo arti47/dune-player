@@ -222,6 +222,15 @@ export function threadReviewBlock() {
     withSpark(fresh, 'thread', {}, 'Roll a Story Hook plot'));
   return { node, value: () => ({ marks: { ...marks }, newTitle: fresh.value.trim() }) };
 }
+/** "Who sold the routes?" stays as is; "Find the spy" gets a full stop (test 2026-12-31 R15: "…?."). */
+export function endStop(t = '') { const x = String(t).trim(); return /[.?!…]$/.test(x) ? x : `${x}.`; }
+/** The review as summary lines for the End sheet's summary (R16). Pure. */
+export function reviewLines(review) {
+  const j = getJournal();
+  const lines = j.threads.filter((t) => review.marks[t.id]).map((t) => `Thread ${review.marks[t.id] === 'resolved' ? 'resolved' : 'moved'}: ${endStop(t.title)}`);
+  if (review.newTitle) lines.push(`New thread: ${endStop(review.newTitle)}`);
+  return lines;
+}
 /** Apply a review: thread statuses + story lines. Returns an undo. */
 export function applyThreadReview(review) {
   const before = getJournal();
@@ -231,9 +240,9 @@ export function applyThreadReview(review) {
     const m = review.marks[t.id];
     if (!m) continue;
     if (m === 'resolved') t.status = 'resolved';
-    ids.push(appendFeed({ kind: 'note', text: `${m === 'resolved' ? 'Thread resolved' : 'Thread moved'}: ${t.title}.` }).id);
+    ids.push(appendFeed({ kind: 'note', text: `${m === 'resolved' ? 'Thread resolved' : 'Thread moved'}: ${endStop(t.title)}` }).id);
   }
-  if (review.newTitle) { ensureThread(j, review.newTitle); ids.push(appendFeed({ kind: 'note', text: `New thread: ${review.newTitle}.` }).id); }
+  if (review.newTitle) { ensureThread(j, review.newTitle); ids.push(appendFeed({ kind: 'note', text: `New thread: ${endStop(review.newTitle)}` }).id); }
   saveJournal(j);
   return () => { saveJournal(before); ids.forEach(removeFeed); };
 }

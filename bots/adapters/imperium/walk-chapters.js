@@ -9,7 +9,7 @@ async function firstLaunch(ctx, me) {
   chapter(ctx, "First launch", "Open the app for the first time and let it teach you the dice.");
   await ctx.act(me, "opens the app", async () => {
     await P(ctx).waitForSelector("[data-bot=confirm-ok]", { timeout: 4000 }).catch(() => null);
-    await snap(ctx, "The app offers to teach you", "On a fresh install Imperium Player opens on a short welcome and asks if you would like to learn to play. Tap **Learn to play**. (Maybe later skips it; you can always find the lessons under Library → Tutorial.)");
+    await snap(ctx, "The app offers to teach you", "On a fresh install Imperium Player opens on a short welcome and asks if you would like to learn to play. Tap **Learn to play**. (Maybe later skips it; you can always find the lessons under Prep → Learn to play.)");
   });
   await ctx.act(me, "starts the tutorial", async () => {
     await click(ctx, bot(ctx, "confirm-ok"), "accept the tutorial");
@@ -644,21 +644,9 @@ async function fight(ctx, me) {
   const fighters = () => ctx.screen.all("fighter");
   const corin = async () => (await fighters()).find((f) => f.npc === "no");
   const npc = async () => (await fighters()).find((f) => f.npc === "yes");
-  await ctx.act(me, "attacks and keeps the initiative", async () => {
+  await ctx.act(me, "keeps the initiative, then attacks", async () => {
     let c = await corin();
-    await ctx.screen.tap("fighter-attack", { where: { id: c.id } });
-    await ctx.screen.waitFor("atk-def-roll", null, 1500);
-    await ctx.screen.tap("atk-def-roll");
-    await P(ctx).waitForTimeout(150);
-    await snap(ctx, "Attack: the defender rolls first", "An attack is an opposed test. The **defender rolls first**; their successes (+1 per defensive asset in their zone) are the attacker's Difficulty.", { rules: ["opposed-test", "attack-defence-assets"] });
-    await ctx.screen.tap("atk-roll");
-    await P(ctx).waitForTimeout(150);
-    const def = await ctx.screen.read("atk-def"), atk = await ctx.screen.read("atk-atk"), res = await ctx.screen.read("atk-resolve");
-    await F.verify(ctx, me, ["opposed-test", res.hit === "yes" && "attack-hit-score"], ref.attack({ def, atk, res: { ...res, quality: 0 } }));
-    await snap(ctx, "Attack: Corin rolls", `Then the attacker rolls; a **tie goes to the attacker**. ${res.hit === "yes" ? `A hit scores **2 + the weapon's Quality** on the target's defeat track: ${res.score}.` : `A miss: the defender banks the shortfall (${res.shortfall}) as Momentum — for an NPC, that goes to Threat.`}`, { rules: ["attack-hit-score"] });
-    await ctx.screen.tap("atk-apply");
-    await P(ctx).waitForTimeout(200);
-    c = await corin();
+    // Corin first does something else (he draws his blade and moves) and keeps the initiative for 2.
     const before = await F.pools3(ctx);
     const con = await ctx.screen.read("conflict");
     await ctx.screen.check("fighter-keep", true, { where: { id: c.id } });
@@ -670,7 +658,23 @@ async function fight(ctx, me) {
     const k2 = await ctx.screen.read("fighter-keep", { id: c.id });
     await ctx.verify(me, "keep-initiative-twice", k2 && !k2.disabled ? [{ type: "rules", message: "Keep the Initiative can be ticked again right after keeping it" }] : []);
     await F.verify(ctx, me, "turn-passing", ref.turnPassed({ sideBefore: con.side, actorSide: c.side, kept: true, sideAfter: con2.side }));
-    await snap(ctx, "Keep the Initiative", "After a turn the initiative passes to the other side — unless you **Keep the Initiative** for 2 Momentum (or 2 Threat to the GM if the pool is short). Then an ally acts next at +1 Difficulty, or, solo, Corin's side goes again. Never twice in a row.", { rules: ["keep-initiative-cost", "turn-passing"] });
+    await snap(ctx, "Keep the Initiative", "One action per turn: Corin draws and closes in (**Take turn**). After a turn the initiative passes to the other side — unless you **Keep the Initiative** for 2 Momentum (or 2 Threat to the GM if the pool is short). Then an ally acts next at +1 Difficulty, or, solo, Corin's side goes again. Never twice in a row.", { rules: ["keep-initiative-cost", "turn-passing"] });
+    c = await corin();
+    await ctx.screen.tap("fighter-attack", { where: { id: c.id } });
+    await ctx.screen.waitFor("atk-def-roll", null, 1500);
+    await ctx.screen.tap("atk-def-roll");
+    await P(ctx).waitForTimeout(150);
+    await snap(ctx, "Attack: the defender rolls first", "An attack is an opposed test. The **defender rolls first**; their successes (+1 per defensive asset in their zone) are the attacker's Difficulty.", { rules: ["opposed-test", "attack-defence-assets"] });
+    await ctx.screen.tap("atk-roll");
+    await P(ctx).waitForTimeout(150);
+    const def = await ctx.screen.read("atk-def"), atk = await ctx.screen.read("atk-atk"), res = await ctx.screen.read("atk-resolve");
+    await F.verify(ctx, me, ["opposed-test", res.hit === "yes" && "attack-hit-score"], ref.attack({ def, atk, res: { ...res, quality: 0 } }));
+    await snap(ctx, "Attack: Corin rolls", `Then the attacker rolls; a **tie goes to the attacker**. ${res.hit === "yes" ? `A hit scores **2 + the weapon's Quality** on the target's defeat track: ${res.score}.` : `A miss: the defender banks the shortfall (${res.shortfall}) as Momentum — for an NPC, that goes to Threat.`} Applying it ends Corin's turn.`, { rules: ["attack-hit-score"] });
+    const con3 = await ctx.screen.read("conflict");
+    await ctx.screen.tap("atk-apply");
+    await P(ctx).waitForTimeout(200);
+    const con4 = await ctx.screen.read("conflict");
+    await F.verify(ctx, me, "turn-passing", ref.turnPassed({ sideBefore: con3.side, actorSide: c.side, kept: false, sideAfter: con4.side }));
   });
   await ctx.act(me, "takes an extra action", async () => {
     const c = await corin();
@@ -696,16 +700,9 @@ async function fight(ctx, me) {
         if (lastSide) await F.verify(ctx, me, "round-opener", ref.newRound({ lastActorSide: lastSide, sideAfter: c3.side }));
         continue;
       }
-      if (actor.npc === "yes") await F.attackOnce(ctx, me, actor, {});
-      else {   // Corin presses the attack until he is out
-        await F.attackOnce(ctx, me, actor, {});
-      }
-      const me2 = (await fighters()).find((f) => f.id === actor.id);
-      if (me2 && me2.defeated !== "yes") {
-        await ctx.screen.tap("fighter-turn", { where: { id: actor.id } });
-        await P(ctx).waitForTimeout(120);
-        lastSide = actor.side;
-      }
+      // Corin presses the attack until he is out; applying an attack ends the turn.
+      await F.attackOnce(ctx, me, actor, {});
+      lastSide = actor.side;
       if ((await npc()).defeated === "yes") break;
     }
     let c = await corin();
@@ -773,6 +770,7 @@ async function fight(ctx, me) {
 // ----- 14. Long efforts -----
 async function tasks(ctx, me) {
   chapter(ctx, "Long efforts", "Some things take more than one roll: recovery, riding a sandworm, a siege. These are **extended tasks**.");
+  const hero = () => charById(ctx, me.mem.heroId);
   await ctx.act(me, "works on the recovery task", async () => {
     await go(ctx, "#/tasks");
     await snap(ctx, "Tasks", "Each task has a requirement. Every passed test scores **2 points + the Quality of an asset that helps**; Momentum can add points, a complication can take some away. Several characters can work on the same task. Corin's recovery needs 4.", { rules: ["extended-task"] });
@@ -799,6 +797,13 @@ async function tasks(ctx, me) {
       const reqs = starters.map((x) => num(x.req)).sort((a, b) => a - b);
       await ctx.verify(me, "sandworm-riding", reqs.join() === "4,8,12,16" ? [] : [{ type: "rules", message: `Sandworm riding requirements ${reqs.join(" / ")}, the rules say 4 / 8 / 12 / 16` }]);
     }
+    await go(ctx, "#/sheet");
+    await ctx.screen.tap("sheet-tab", { where: { tab: "overview" } });
+    await P(ctx).locator("[data-bot=defeat-clear]").scrollIntoViewIfNeeded().catch(() => null);
+    await ctx.screen.tap("defeat-clear");
+    await P(ctx).waitForTimeout(150);
+    await ctx.verify(me, "defeat-recovery", (await hero()).state.defeated ? [{ type: "rules", message: "Clear defeat left the character defeated" }] : []);
+    await go(ctx, "#/tasks");
     await snap(ctx, "Done, and the starters", "Two passed tests and Corin is back on his feet. With no open tasks the screen offers starters, including the book's **sandworm rides**: Juvenile 4, Adult 8, Large Adult 12, Shai-Hulud 16.", { rules: ["sandworm-riding"] });
   });
 }

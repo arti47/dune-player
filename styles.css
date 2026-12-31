@@ -1827,3 +1827,7 @@ body.simple .screen-lead.start-here { display: block; }   /* kept in Simple mode
 .tcard-stat { min-width: 0; }
 .ritual-why { margin: var(--sp-2) 0; }
 .ritual-why .link-btn { display: block; min-height: 44px; text-align: left; }
+
+/* Succeed at a cost: the ⓘ sits beside the label, not inside it (test 2026-12-31 R1). */
+.sac-row { display: flex; align-items: center; gap: var(--sp-2); }
+.sac-row .toggle-row { flex: 1; min-width: 0; }

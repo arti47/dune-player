@@ -91,6 +91,8 @@ export const ORACLE = {
     note: 'Chaos rises when events run away from you and falls when you stay in control. It steers the scene check and the oracle odds.',
     sceneNote: 'Roll d10 against Chaos: higher than Chaos = the scene runs as you framed it. Equal or lower = odd is interrupted, even is altered.',
     endNote: 'In control at the end of the scene → Chaos −1. Not in control → Chaos +1.',
+    short: 'how likely the scene goes off script, 1 calm to 9 wild',
+    butNote: '“but…” means yes or no, with a twist: add one small trouble or catch to the answer.',
     outcomes: {
       expected: { label: 'As expected', desc: 'Play the scene the way you framed it.' },
       altered: { label: 'Altered', desc: 'Something about the framing is wrong — change one detail before you play it.' },

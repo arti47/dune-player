@@ -8,13 +8,13 @@
 // roller.js, scene/adventure ends through combat.runLifecycle; Chaos/oracle/scene check are the
 // Journal's homebrew solo tools, shown only with solo play on.
 
-import { el, dN, callName } from './core.js';
+import { el, dN, callName, placeName } from './core.js';
 import { icon, sceneBand } from './icons.js';
 import { medallion } from './crests.js';
 import { poolsHeader, openSheetTab } from './sheet.js';
 import { openRollRitual } from './ritual.js';
 import { withSpark } from './spark.js';
-import { hookToScene, seedFromHook, resolvedThreadFor, addThreadPrompt, threadChips, castChips, threadReviewBlock, applyThreadReview, addNpcToScene } from './cast.js';
+import { hookToScene, seedFromHook, resolvedThreadFor, addThreadPrompt, threadChips, castChips, threadReviewBlock, applyThreadReview, addNpcToScene, reviewLines } from './cast.js';
 import { runLifecycle, LIFECYCLE_RULES } from './combat.js';
 import { askOracle, answerText, yesChanceFor, sceneCheck, chaosAfterScene, rollEvent, eventLine, threadsCard, contactsCard } from './journal.js';
 import { hookCard, npcCard, rollStoryHook } from './gm.js';
@@ -138,14 +138,21 @@ function sceneOf(it) { return it.kind === 'roll' ? it.r.sceneId : it.kind === 'e
 /** A draft opening from the scene keywords, for the player to edit. Pure (exported for tests).
  *  Joins: where you are → who is there → what you want → what is in the way. */
 export function openingDraft({ where = '', who = '', stakes = '', hazard = '' } = {}, name = 'You') {
-  const the = (t) => (/^(the|a|an)\s/i.test(t) ? t.replace(/^(The|A|An)\s/, (m) => m.toLowerCase()) : `the ${t}`);
   // "in the ornithopter" / "at dawn…": no "at the" in front (understanding test: "arrives at the in the…").
-  const place = (t) => (/^(in|inside|at|on|onto|near|outside|by|under|beside|aboard|within|into)\s/i.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : `at ${the(t)}`);
+  const place = (t) => (/^(in|inside|at|on|onto|near|outside|by|under|beside|aboard|within|into)\s/i.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : `at ${placeName(t)}`);
   const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   const out = [];
   if (where.trim()) out.push(`${name} arrives ${place(where.trim())}.`);
   if (who.trim()) out.push(`${who.trim()} ${isPlural(who) ? 'are' : 'is'} here.`);
-  if (stakes.trim()) out.push(`${name} means to ${lower1(stakes.trim())}.`);
+  // The stakes as typed may be a verb ("find the saboteur"), an -ing word ("learning who…") or a
+  // thing ("the Duke's message"): each gets its own joining words (test 2026-12-31 R12).
+  if (stakes.trim()) {
+    const st = stakes.trim(); const first = st.split(/\s+/)[0];
+    out.push(/ing$/i.test(first) ? `${name} is set on ${lower1(st)}.`
+      : /^(the|a|an|his|her|their|its|my|our|your)$/i.test(first) || /^[A-Z]/.test(first) && !/^(Break|Solve|Investigate|Cause|Rescue|Find|Get|Stop|Save|Protect|Learn|Steal|Escape|Win|Keep|Reach|Deliver|Discover|Expose|Recover|Kill|Capture|Warn|Convince|Earn|Prove)$/.test(first)
+        ? `${name} is after ${st.replace(/^(The|A|An|His|Her|Their|Its|My|Our|Your)\s/, (m) => m.toLowerCase())}.`
+        : `${name} means to ${lower1(st)}.`);
+  }
   if (hazard.trim()) out.push(`In the way: ${lower1(hazard.trim())}.`);
   return out.join(' ');
 }
@@ -157,6 +164,14 @@ export function isPlural(who = '') {
   const last = (t.split(/\s+/).pop() || '');
   return /[^s]s$/i.test(last) || /^(people|men|women|children|folk|crowd of)$/i.test(last);
 }
+
+const K_SCENE_DRAFT = 'imperium.sceneDraft';
+function loadSceneDraft() { try { return JSON.parse(localStorage.getItem(K_SCENE_DRAFT) || '{}') || {}; } catch { return {}; } }
+function saveSceneDraft(boxes) {
+  const d = Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.value]));
+  try { localStorage.setItem(K_SCENE_DRAFT, JSON.stringify(d)); } catch { /* convenience only */ }
+}
+function clearSceneDraft() { localStorage.removeItem(K_SCENE_DRAFT); }
 
 /** A text box that wraps and grows with its text, so long Story Hook lines show in full. */
 function growBox(label, ph, rows = 1) {
@@ -207,6 +222,10 @@ function newSceneCard(c, rerender) {
   const stakes = growBox('What is at stake?', 'e.g. the Duke’s message');
   const hazard = growBox('What is in the way?', 'e.g. a storm, a rival, a locked door (optional)');
   const opening = growBox(S.opening, 'e.g. Night. I reach the manor; its guard captain watches the gate…', 3);
+  // Words typed here survive a reload (test 2026-12-31 R4).
+  const boxes = { where, who, stakes, hazard, opening };
+  const draftNow = loadSceneDraft();
+  Object.entries(boxes).forEach(([k, b]) => { if (draftNow[k]) b.value = draftNow[k]; b.addEventListener('input', () => saveSceneDraft(boxes)); });
   // Start from a Story Hook (Core book): fills the four fields (the Hazard goes in "in the way"), and
   // on Begin seeds a thread (Plot + Goal), the Character as an NPC and the Location as a place.
   let hook = null;
@@ -241,6 +260,7 @@ function newSceneCard(c, rerender) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const s = hook ? hookToScene(hook) : null;
     const threadId = hook && stakes.value.trim() === s.stakes ? seedFromHook(hook, { reopen }) : null;
+    clearSceneDraft();
     beginScene({ where: where.value.trim(), who: who.value.trim(), stakes: stakes.value.trim(), hazard: hazard.value.trim(), threadId });
     if (opening.value.trim()) appendFeed({ kind: 'frame', text: opening.value.trim() });
     if (check) sceneCheckLine();
@@ -254,9 +274,10 @@ function newSceneCard(c, rerender) {
     el('h2', { class: 'scene-title' }, 'Set the scene'),
     step(1, 'The keywords'),
     el('div', { class: 'cta-row' }, el('button', { class: 'chip on', 'data-bot': 'scene-hook', onclick: fromHook }, icon('d20', { size: 14 }), 'Start from a Story Hook')),
+    // The goal first, then the details (lesson A1; test 2026-12-31 R24).
+    lab('What is at stake?'), withSpark(stakes, 'stakes', {}, 'Roll what is at stake'),
     lab('Where are you?'), withSpark(where, 'where', {}, 'Roll a place'),
     lab('Who is here?'), withSpark(who, 'who', {}, 'Roll who is here'),
-    lab('What is at stake?'), withSpark(stakes, 'stakes', {}, 'Roll what is at stake'),
     lab('What is in the way? (optional)'), withSpark(hazard, 'hazard', {}, 'Roll what is in the way'),
     el('p', { class: 'small muted spark-note' }, 'Each die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.'),
     step(2, S.opening),
@@ -269,7 +290,7 @@ function newSceneCard(c, rerender) {
     Settings.journal()
       ? el('div', { class: 'cta-row' }, el('button', { class: 'btn', 'data-bot': 'scene-begin-check', onclick: begin(true) }, icon('flag', { size: 18 }), ' Begin scene'))
       : el('div', { class: 'cta-row' }, el('button', { class: 'btn', 'data-bot': 'scene-begin', onclick: begin(false) }, icon('flag', { size: 18 }), ' Begin scene')),
-    Settings.journal() ? el('p', { class: 'small muted' }, `${S.soloBegin} Chaos ${getJournal().chaos}.`) : null,
+    Settings.journal() ? el('p', { class: 'small muted' }, `${S.soloBegin} Chaos ${getJournal().chaos} (${ORACLE.chaos.short}).`) : null,
     Settings.journal() ? el('button', { class: 'link-btn small', 'data-bot': 'scene-begin', onclick: begin(false) }, S.skipCheck) : null);
 }
 
@@ -377,6 +398,8 @@ function lineBody(it, rerender, narrateFor, compFor = null) {
   if (it.kind === 'oracle') {
     return [el('p', { class: 'story-sys' }, icon('oracle', { size: 14 }), ` ${it.question ? `“${it.question}” — ` : 'Oracle — '}`,
       el('strong', { class: it.yes ? 'yes' : 'no' }, it.answer)),
+    // A "but…" answer says how to read it (test 2026-12-31 R19).
+    /but…/.test(it.answer || '') ? el('p', { class: 'small story-sub' }, ORACLE.chaos.butNote) : null,
     el('p', { class: 'small muted story-sub' }, `${it.tierLabel} ${it.chance}% · rolled ${it.roll} (Yes needed ${it.chance} or less) · homebrew oracle`)];
   }
   if (it.kind === 'check') {
@@ -406,7 +429,7 @@ export function alteredIdeas(ctx = {}, n = 3, rng = Math.random) {
   const pool = [...ORACLE.altered.ideas];
   const where = String(ctx.where || '').trim();
   const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You')
-    .replace(/\{where\}/g, where ? (/^the\s/i.test(where) ? where.replace(/^The\s/, 'the ') : `the ${where}`) : 'this place')
+    .replace(/\{where\}/g, placeName(where))
     .replace(/\{who\}/g, ctx.who || 'Someone here');
   const out = [];
   while (out.length < n && pool.length) out.push(fill(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
@@ -432,7 +455,7 @@ export function interruptedIdeas(ctx = {}, ev = null, n = 3, rng = Math.random) 
   const threadish = ev && /^Thread/.test(ev.focus);
   const subject = (ev && ev.subject) || (threadish ? (ctx.thread || ctx.stakes || 'what you came for') : (ctx.who || 'someone from your past'));
   const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You').replace(/\{subject\}/g, subject)
-    .replace(/\{where\}/g, where ? (/^the\s/i.test(where) ? where.replace(/^The\s/, 'the ') : `the ${where}`) : 'this place')
+    .replace(/\{where\}/g, placeName(where))
     .replace(/\{who\}/g, ctx.who || 'Someone here');
   const out = [];
   while (out.length < n && pool.length) out.push(fill(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
@@ -482,15 +505,21 @@ function rollLine(r, rerender, narrateFor, compFor = null) {
   const passed = /^Success|Automatic success/.test(r.note || '');
   const who = r.characterName || 'You';
   const verb = (HELP.verbs || {})[r.skill];
-  const did = r.action ? `tried to ${r.action}` : `${verb ? verb.toLowerCase() : 'tested'} (${SKILL_NAME[r.skill] || r.skill} + ${driveName(r.drive)})`;
-  const facts = [`${r.successes} success${r.successes === 1 ? '' : 'es'}`, isNovice() ? `each die ${r.tn} or under succeeds` : `TN ${r.tn}`,
+  // "Paul tried to figure out (…)", not "Paul figure out (…)" (test 2026-12-31 R23).
+  const did = r.action ? `tried to ${r.action}` : verb ? `tried to ${verb.toLowerCase()} (${SKILL_NAME[r.skill] || r.skill} + ${driveName(r.drive)})` : `tested ${SKILL_NAME[r.skill] || r.skill} + ${driveName(r.drive)}`;
+  // The story says how the roll got there: a cost paid, a Determination re-roll (test 2026-12-31 R15),
+  // and what the number means (R18).
+  const atCost = r.succeedAtCost || /succeed at a cost/.test(r.note || '');
+  const rerolled = r.reRolls || /re-rolled with Determination/.test(r.note || '');
+  const facts = [`${r.successes} success${r.successes === 1 ? '' : 'es'}`, `dice ${r.tn} or under succeed`,
+    rerolled ? 're-rolled with Determination' : null,
     r.momentumDelta ? `${r.momentumDelta > 0 ? '+' : ''}${r.momentumDelta} Momentum` : null,
     r.threatDelta ? `${r.threatDelta > 0 ? '+' : ''}${r.threatDelta} Threat` : null,
     r.complications ? `${r.complications} complication${r.complications === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ');
   const out = [
     el('p', { class: 'story-roll' },
       el('span', { class: 'story-verdict ' + (passed ? 'ok' : 'bad') }, passed ? '✓' : '✗'),
-      el('span', {}, el('strong', {}, who), ` ${did} — `, el('strong', { class: passed ? 'yes' : 'no' }, passed ? 'success' : 'failure'), '.')),
+      el('span', {}, el('strong', {}, who), ` ${did} — `, el('strong', { class: passed ? 'yes' : 'no' }, atCost ? 'success, at a cost' : passed ? 'success' : 'failure'), '.')),
     el('div', { class: 'story-sub fi-dice-row' },
       el('span', { class: 'fi-dice' }, ...(r.dice || []).map((v) => el('span', { class: 'fi-die' + (v === 1 ? ' crit' : v >= 20 ? ' comp' : v <= r.tn ? ' hit' : '') }, String(v)))),
       el('span', { class: 'small muted' }, facts)),
@@ -599,7 +628,10 @@ function skillGuide(c) {
 // ----- choices: what do you do? -----
 const SKILL_ICO = { battle: 'swords', communicate: 'group', discipline: 'shield', move: 'up', understand: 'compass' };
 function choices(c, rerender) {
-  const verb = (s) => el('button', { class: 'verb', 'aria-label': `${HELP.verbs[s.id]} — ${s.name} ${c.skills[s.id]}`, 'data-bot': 'verb', 'data-bot-skill': s.id, 'data-bot-rating': c.skills[s.id],
+  // A defeated character is out of the scene: no rolls until Resist Defeat, recovery or the next
+  // scene (test 2026-12-31 R8). The buttons stay in place, switched off, with the reason above them.
+  const out = !!(c.state && c.state.defeated);
+  const verb = (s) => el('button', { class: 'verb', disabled: out ? '' : null, 'aria-label': `${HELP.verbs[s.id]} — ${s.name} ${c.skills[s.id]}`, 'data-bot': 'verb', 'data-bot-skill': s.id, 'data-bot-rating': c.skills[s.id],
     onclick: () => openRollRitual(c, rerender, { skill: s.id, verb: HELP.verbs[s.id] }) },
     icon(SKILL_ICO[s.id] || 'd20', { size: 20 }), el('span', { class: 'verb-name' }, HELP.verbs[s.id]),
     el('span', { class: 'verb-num num' }, String(c.skills[s.id])));
@@ -607,6 +639,7 @@ function choices(c, rerender) {
   const go = (id) => () => { location.hash = `#/${id}`; };
   return el('nav', { class: 'choice-dock', 'aria-label': 'What do you do?' },
     el('p', { class: 'choice-q' }, 'What do you do?'),
+    out ? el('p', { class: 'small choice-out', 'data-bot': 'choice-out' }, `${callName(c.identity.name) || 'Your character'} is out of this scene, so can’t roll. Open the sheet to Resist Defeat or start a recovery — or, when they are back (a later scene), tap Clear defeat there.`) : null,
     el('div', { class: 'verbs' }, ...DATA.skills.map(verb)),
     el('div', { class: 'choice-more' },
       chip('pencil', 'Write', () => noteSheet(c, rerender)),
@@ -628,12 +661,28 @@ function recapList(r) {
     el('li', {}, el('strong', { class: 'num' }, `+${r.momentum}`), el('span', {}, 'Momentum earned')),
     el('li', {}, el('strong', { class: 'num' }, String(r.scenes)), el('span', {}, 'scenes ended')));
 }
+/** After a couple of sessions, ask once whether the help level still fits (lesson G1; test
+ *  2026-12-31 R22). Answered or dismissed → never asked again. */
+function levelCheck(items, rerender) {
+  const sessions = items.filter((it) => it.kind === 'session').length;
+  if (Settings.get('levelChecked') || sessions < 2) return null;
+  const cur = Settings.level();
+  const pick = (lv) => () => { Settings.set('level', lv); Settings.set('levelChecked', true); showToast(`Help level: ${LEVEL_NAMES[lv]}`); rerender(); };
+  return el('div', { class: 'level-check', 'data-bot': 'level-check' },
+    el('p', { class: 'small' }, el('strong', {}, 'Is the help still right for you? '), `Now: ${LEVEL_NAMES[cur]}. You can change this any time in Settings.`),
+    el('div', { class: 'cta-row' },
+      ...['novice', 'player', 'veteran'].map((lv) => el('button', { class: 'chip' + (lv === cur ? ' on' : ''), onclick: pick(lv) }, LEVEL_NAMES[lv])),
+      el('button', { class: 'link-btn small', onclick: () => { Settings.set('levelChecked', true); rerender(); } }, 'Don’t ask again')));
+}
+const LEVEL_NAMES = { novice: 'Novice — more help', player: 'Player', veteran: 'Veteran — less help' };
+
 function beginCard(items, rerender) {
   return el('section', { class: 'card begin-card' },
     el('p', { class: 'eyebrow' }, 'Welcome back'),
     el('h3', {}, 'Last time'),
     recapList(sessionRecap(items)),
     el('p', { class: 'small' }, HELP.scene.welcomeNext),
+    levelCheck(items, rerender),
     el('div', { class: 'cta-row' },
       el('button', { class: 'btn', 'data-bot': 'begin-session', onclick: () => { appendFeed({ kind: 'session' }); rerender(); } }, icon('star', { size: 18 }), ' Begin session'),
       el('button', { class: 'chip', onclick: () => { welcomedBack = true; rerender(); } }, 'Not now')));
@@ -669,6 +718,10 @@ function endSheetFor(kind, rerender) {
       first: () => { if (review) undoReview = applyThreadReview(review); },
       before: () => { if (closesScene) { endCurrentScene(); if (askControl) setChaos(chaosAfterScene(before, inControl)); } },
       undo: () => { if (scene) updateScene(scene.id, { ended: false, endTs: null }); if (askControl) setChaos(before); undoReview(); },
+      extra: () => [
+        ...(askControl ? [`Chaos ${before} → ${chaosAfterScene(before, inControl)} (${inControl ? 'things went your way' : 'things went wrong'})`] : []),
+        ...(review ? reviewLines(review) : []),
+      ],
     });
   };
   const close = modal([el('div', { class: 'end-sheet', 'data-bot': 'end-sheet', 'data-bot-kind': kind },

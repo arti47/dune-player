@@ -123,7 +123,7 @@ module.exports = {
       } },
     { id: "learn-dice", goal: "Take the first tutorial lesson", budget: { taps: 12, seconds: 45 },
       async run(u) {
-        if (u.attempt > 1 && !(await u.sees("Learn to play"))) await prepTile(u, "Tutorial");
+        if (u.attempt > 1 && !(await u.sees("Learn to play"))) await prepTile(u, "Learn to play");
         else await u.tap("Learn to play");
         if (await u.sees("Thufir Hawat")) await u.tap("Thufir Hawat");   // the pick is remembered after the first time
         if (await u.sees("Start")) await u.tap("Start");

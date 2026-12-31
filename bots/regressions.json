@@ -1,5 +1,81 @@
 {
- "run": [],
+ "run": [
+  {
+   "id": "r001",
+   "key": "solo@868688921",
+   "mode": "solo",
+   "seed": 868688921,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Take an action: \"verb\" {\"skill\":\"battle\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"move\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"communicate\"} — disabled"
+   ],
+   "added": "2026-12-31"
+  },
+  {
+   "id": "r002",
+   "key": "p2-gm@868696840",
+   "mode": "p2-gm",
+   "seed": 868696840,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Take an action: \"verb\" {\"skill\":\"understand\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"discipline\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"communicate\"} — disabled"
+   ],
+   "added": "2026-12-31"
+  },
+  {
+   "id": "r003",
+   "key": "p3-gm@868704759",
+   "mode": "p3-gm",
+   "seed": 868704759,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Take an action: \"verb\" {\"skill\":\"battle\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"move\"} — disabled",
+    "stall: Take an action: \"verb\" {\"skill\":\"communicate\"} — disabled"
+   ],
+   "added": "2026-12-31"
+  },
+  {
+   "id": "r004",
+   "key": "p3-co@868720597",
+   "mode": "p3-co",
+   "seed": 868720597,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Take an action: \"verb\" {\"skill\":\"communicate\"} — disabled",
+    "stall: tests understand at Difficulty 2: page.waitForTimeout: Target page, context or browser has been closed",
+    "stall: takes the device: page.waitForTimeout: Target page, context or browser has been closed"
+   ],
+   "added": "2026-12-31"
+  },
+  {
+   "id": "r005",
+   "key": "walkthrough@868744354",
+   "mode": "walkthrough",
+   "seed": 868744354,
+   "opts": {
+    "sessions": 3
+   },
+   "found": [
+    "stall: Walkthrough: could not switch on tg-journal",
+    "stall: Walkthrough: could not switch on tg-oracle",
+    "stall: Walkthrough: could not switch on tg-gmScreen"
+   ],
+   "added": "2026-12-31"
+  }
+ ],
  "explore": [
   {
    "id": "x001",

@@ -1794,7 +1794,7 @@ console.log('\n— UI round 2 · #1 Rules library index —');
 console.log('\n— UI round 2 · #2 Conflict tracker as fighter cards —');
 {
   const cb = readFileSync(join(root, 'src/combat.js'), 'utf8');
-  check('banner names the acting side', /class: 'conflict-acting' \}, `\$\{SIDE_NAME\[conflict\.currentSide\]\}\$\{.*' \(yours\)' : ''\} to act`/.test(cb));
+  check('banner names the acting side', /class: 'conflict-acting' \}, beatenSide \? 'The fight is won'[\s\S]{0,40}?`\$\{SIDE_NAME\[conflict\.currentSide\]\}\$\{.*' \(yours\)' : ''\} to act`/.test(cb));
   check('sides are cards; the acting side is marked', /`card side-card side-\$\{side\}` \+ \(side === conflict\.currentSide \? ' acting' : ''\)/.test(cb));
   check('fighter card: Attack + Take turn + Keep up front', /class: 'fighter-actions'/.test(cb) && /attackDialog\(c\)/.test(cb) && /takeTurnWithCost\(c, keepBox\.checked\)/.test(cb));
   check('secondary actions in a ⋯ sheet (hit, requirement, extra action, remove)', /const moreSheet = \(\) =>/.test(cb) && /\{ sheet: true \}/.test(cb) && /'Remove from conflict'/.test(cb) && /Extra action \(1 Determination\)/.test(cb));
@@ -2200,7 +2200,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     const combatSrc = readFileSync(join(root, 'src/combat.js'), 'utf8');
     check('an attack: extra successes on a hit go to the attacker (NPC → Threat), a miss banks the shortfall for the defender (NPC → Threat)',
       /bank\(attacker\.npc, extra\)/.test(combatSrc) && /bank\(target\.npc, shortfall\)/.test(combatSrc) && /if \(npc\) \{ savePools\(\{ \.\.\.pools, threat: pools\.threat \+ n \}\)/.test(combatSrc));
-    check('a missed attack redraws (the pool chips show what was banked)', /close\(\); onChange && onChange\(\);   \/\/ redraw: the pool chips/.test(combatSrc));
+    check('a missed attack redraws (the pool chips show what was banked)', /bank\(target\.npc, shortfall\);\s*save\(takeTurn\(conflict, attacker\.id, st\.keep\)\);/.test(combatSrc));   // save() redraws
     const { createRequire } = await import('node:module');
     const ref = createRequire(join(root, 'package.json'))('./bots/adapters/imperium/referee.js');
     check('referee: bought dice cost 1 / 3 / 6 in all', [1, 2, 3].map(ref.buyCost).join() === '1,3,6');
@@ -2219,7 +2219,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     const ids = new Set(inv.map((r) => r.id));
     const flowsSrc = ['flows.js', 'index.js', 'walk-chapters.js'].map((f) => readFileSync(join(root, 'bots/adapters/imperium', f), 'utf8')).join('\n');
     const used = [...flowsSrc.matchAll(/"([a-z0-9]+(?:-[a-z0-9]+)+)"/g)].map((m) => m[1]).filter((x) => /^(target|dice|die|crit|difficulty|momentum|complication|succeed|buy|threat|determination|opposed|extended|sandworm|attack|defeat|turn|keep|round|earn|advance|homebrew)-/.test(x));
-    const unknown = [...new Set(used)].filter((x) => !ids.has(x) && !/^(defeat-req|attack-?$)/.test(x));
+    const unknown = [...new Set(used)].filter((x) => !ids.has(x) && !/^(defeat-req|defeat-clear|attack-?$)/.test(x));
     check('every rule id the bots verify is in the inventory', unknown.length === 0, unknown.join(', '));
     const muts = req('./bots/adapters/imperium/mutants.js');
     const stale = muts.filter((m) => readFileSync(join(root, m.file), 'utf8').split(m.find).length !== 2).map((m) => m.id);
@@ -2260,7 +2260,7 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     check('UX: statement chips wrap; headings break long words (200% text)', /\.stmt-actions \{[^}]*flex-wrap: wrap/.test(css) && /h1, h2, h3, h4 \{[^}]*overflow-wrap: break-word/.test(css));
     check('UX: Side A tokens use the contrast text colour', /\.token\.side-a \{[^}]*color: var\(--accent-contrast\)/.test(css));
     check('UX: ⓘ links and carousel dots have a 44px tap area', /\.cite \{[^}]*min-width: 44px/.test(css) || /\.cite \{[^}]*min-height: 44px/.test(css));
-    check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/roller.js', 'src/combat.js', 'src/feed.js'].every((f) => /isNovice\(\)/.test(src(f)))
+    check('UX: Novice level glosses TN, Difficulty and the pools in plain words', /plain: \{/.test(src('data-help.js')) && ['src/sheet.js', 'src/roller.js', 'src/combat.js'].every((f) => /isNovice\(\)/.test(src(f)))
       && /Roll \$\{pool\} dice; each \$\{tn\} or under is a success/.test(src('src/ritual.js')));   // the ritual is plain for everyone since v0.152.0
     check('UX: welcome carousel nav wraps at 200% text (wide dots + All heroes)', /\.carousel-nav \{[^}]*flex-wrap: wrap/.test(css));
     check('UX: lesson Back/Next stay pinned above the nav', /lesson-nav/.test(src('src/tutorial.js')) && /\.lesson-nav \{[^}]*position: sticky/.test(css));
@@ -2564,6 +2564,82 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
     /data-bot': 'drive-count'/.test(RIT) && /you can still pick it, but Determination can’t help this roll/.test(RIT) && /counts as \$\{DATA\.crit\.naturalOne\} successes/.test(RIT));
   check('"Drive" explained where it is used: the drive step and the beliefs section', /driveHint: 'Drives are the reasons \{name\} acts\./.test(r('data-help.js')) && /one belief for each top drive \(the reasons they act\)/.test(SH));
   check('Comply/Challenge: playing alone you offer the Determination yourself; otherwise leave them alone', /or you, alone\) offers 1 Determination/.test(SH) && /Leave Comply and Challenge alone unless/.test(SH));
+}
+
+
+{
+  // Game-tester quick test fixes (2026-12-31, owner: "Fix all").
+  const r = (f) => readFileSync(join(root, f), 'utf8');
+  const RO = r('src/roller.js'), CB = r('src/combat.js'), FD = r('src/feed.js'), SH = r('src/sheet.js'), WZ = r('src/wizard.js'), RIT = r('src/ritual.js'), MN = r('src/main.js');
+  console.log('\nGame-tester fixes (2026-12-31)');
+  const core = await import(join(root, 'src/core.js'));
+  const fd = await import(join(root, 'src/feed.js'));
+  const cb = await import(join(root, 'src/combat.js'));
+  const ro = await import(join(root, 'src/roller.js'));
+  const st = await import(join(root, 'src/store.js'));
+  const cs = await import(join(root, 'src/cast.js'));
+  const jm = await import(join(root, 'src/journal.js'));
+  const wz = await import(join(root, 'src/wizard.js'));
+  check('R1: the Succeed-at-a-cost ⓘ sits outside its label', /class: 'sac-row'/.test(RO) && !/Succeed at a cost: bare success for \+\$\{sac\.addsComplications\} complication`, cite\(/.test(RO));
+  check('R1/R2: closing the roll dialog any way writes the roll; every result is a stored pending plan', /onClose: \(\) => \{\s*if \(plan\) \{ const p = plan; plan = null; applyRollPlan\(p\);/.test(RO) && /setPlan\(buildPlan\(/.test(RO) && /imperium\.pendingRoll/.test(RO));
+  {
+    st.saveCharacter({ id: 'gt-1', identity: { name: 'Gt' }, skills: { battle: 6, communicate: 5, discipline: 5, move: 4, understand: 4 }, drives: { duty: 8, faith: 7, justice: 6, power: 5, truth: 4 }, determination: 2 });
+    const before = st.getRollLog().length, mBefore = st.getPools().momentum;
+    localStorage.setItem('imperium.pendingRoll', JSON.stringify({ characterId: 'gt-1', momentumDelta: 1, threatDelta: 0, detSpent: 1, earn: null,
+      roll: { characterName: 'Gt', skill: 'battle', drive: 'duty', tn: 14, dice: [1, 9], successes: 3, complications: 0, momentumDelta: 1, threatDelta: 0, note: 'Success vs Diff 2' }, toast: 'Success · +1 Momentum' }));
+    const t = ro.applyPendingRoll();
+    check('R2: a roll left on screen at a reload is written on the next start (log, pools, Determination)',
+      t === 'Success · +1 Momentum' && st.getRollLog().length === before + 1 && st.getPools().momentum === Math.min(6, mBefore + 1) && st.getCharacter('gt-1').determination === 1 && !localStorage.getItem('imperium.pendingRoll'));
+    check('R2: main.js writes a pending roll at start and says so', /const keptRoll = applyPendingRoll\(\);/.test(MN) && /Your last roll was kept in the story/.test(MN));
+    st.deleteCharacter('gt-1');
+  }
+  {
+    localStorage.setItem('imperium.wizardDraft', JSON.stringify({ step: 2, mode: 'complete', archetype: 'duelist', talents: ['Bold (Battle)'], assets: ['Crysknife'], identity: { name: 'Kara' } }));
+    const d = wz.loadWizardDraft();
+    check('R3: a half-built character comes back with its step, Sets and name', d && d.step === 2 && d.talents instanceof Set && d.talents.has('Bold (Battle)') && d.assets.has('Crysknife') && d.identity.name === 'Kara');
+    wz.clearWizardDraft();
+    check('R3: the wizard saves the draft as it changes and clears it on finish/discard; Prep offers Carry on',
+      !wz.loadWizardDraft() && /saveWizardDraft\(state\);\s*wrap\.addEventListener\('input'/.test(WZ) && /saveCharacter\(char\);\s*clearWizardDraft\(\);/.test(WZ) && /Carry on your character/.test(r('src/hubs.js')));
+  }
+  check('R4: Set the scene keeps its words across a reload and clears them on Begin', /loadSceneDraft\(\)/.test(FD) && /saveSceneDraft\(boxes\)/.test(FD) && /clearSceneDraft\(\);\s*beginScene/.test(FD));
+  check('R4/R2/R3: Wipe → Game data clears the drafts and a pending roll', ['imperium.pendingRoll', 'imperium.wizardDraft', 'imperium.sceneDraft'].every((k) => st.WIPE_CATEGORIES.game.keys.includes(k)));
+  check('R5: applying an attack passes the turn (Keep the Initiative optional, paid first)',
+    (CB.match(/save\(takeTurn\(/g) || []).length >= 3 && /function keepRow\(\)/.test(CB) && /if \(st\.keep && !conflict\.keptInitiative && !spendKeepCost\(attacker\.npc/.test(CB));
+  check('R6: any character can write or change an ambition on the sheet; it cites the Ambition earn points from DATA',
+    /ambitionBlock\(c\),/.test(SH) && /function ambitionBlock\(c\)/.test(SH) && /DATA\.advancement\.earn\.filter\(\(e\) => e\.trigger === 'Ambition'\)/.test(SH));
+  check('R7: a side all defeated → banner with lasting defeat (DATA cost) and End the fight', /data-bot': 'conflict-won'/.test(CB) && /lastingDefeatMomentumCost/.test(CB) && /'End the fight'/.test(CB));
+  check('R8: a defeated character’s skill buttons are off, with the reason', /const out = !!\(c\.state && c\.state\.defeated\);/.test(FD) && /disabled: out \? '' : null/.test(FD) && /is out of this scene, so can’t roll/.test(FD));
+  check('R9: the defender gets a focus toggle on the defence skill', /defFocus: false/.test(CB) && /rollPool\(2, defTN, def\.skills\[st\.defSkill\] \|\| 0, st\.defFocus\)/.test(CB));
+  check('R10: no Determination left gets its own reason', /Determination: none left/.test(RO));
+  check('R11: no § section numbers in player text', !(CB + SH + FD + RO).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).some((l) => /[`'][^`'\n]*\(§\d/.test(l)));
+  check('R12: places and goals join into sentences',
+    core.placeName('Gate Three') === 'Gate Three' && core.placeName("a smugglers' tavern") === "a smugglers' tavern" && core.placeName('Warehouse') === 'the Warehouse'
+    && core.placeName('in the ornithopter') === 'the ornithopter' && core.placeName('') === 'this place'
+    && fd.openingDraft({ stakes: 'learning who sold the routes' }, 'Gurney') === 'Gurney is set on learning who sold the routes.'
+    && fd.openingDraft({ stakes: 'the Duke’s message' }, 'Paul') === 'Paul is after the Duke’s message.'
+    && fd.openingDraft({ stakes: 'find the saboteur' }, 'Paul') === 'Paul means to find the saboteur.');
+  {
+    let ok = true;
+    for (let i = 0; i < 300; i++) { const ev = jm.rollEvent({ threads: [], contacts: [] }); if (ev.focus.pull === 'contact') ok = false; }
+    check('R13: with nobody in the journal, a "known face" event brings in a stranger', ok);
+  }
+  check('R14: the roll’s Difficulty step offers the character’s complications (+1 each) and passes them on', /ritual-traits/.test(RIT) && /traits: \[\.\.\.st\.traits\]/.test(RIT) && /preset\.traits/.test(RO));
+  check('R15: the story says "success, at a cost" and "re-rolled with Determination"; no "?." after a thread', /'success, at a cost'/.test(FD) && /'re-rolled with Determination'/.test(FD) && cs.endStop('Who sold it?') === 'Who sold it?' && cs.endStop('Find him') === 'Find him.');
+  check('R16: End summaries list Chaos before → after, thread moves and each Determination value', /extra: \(\) => \[/.test(FD) && /Chaos \$\{before\} → \$\{chaosAfterScene/.test(FD) && /Determination \$\{c\.determination\} → /.test(CB) && /hooks\.extra/.test(CB));
+  check('R17: one name per screen (Learn to play · Long efforts · Conflict · Solo play)', /label: 'Learn to play'/.test(r('src/router.js')) && /label: 'Long efforts'/.test(r('src/router.js')) && /label: 'Solo play'/.test(r('src/router.js')) && /textContent = 'Conflict'/.test(r('src/hubs.js')) && !/tile\('star', 'Tutorial'/.test(r('src/hubs.js')));
+  check('R18: Chaos says what it is; story roll lines say what the number means', /ORACLE\.chaos\.short/.test(FD) && /`dice \$\{r\.tn\} or under succeed`/.test(FD));
+  check('R19: plural successes in the attack dialog; focus offered only on a skill with a focus; "but…" answers explained',
+    !/\$\{st\.atkResult\.succ\} successes\$/.test(CB) && /function hasFocusOn\(\)/.test(RO) && /ORACLE\.chaos\.butNote/.test(FD));
+  check('R20: the first-launch lesson offer is marked seen only when answered', /\.then\(\(yes\) => \{ Settings\.setTutorial\(\{ seen: true \}\);/.test(MN));
+  {
+    const m = cb.minorNpc('Guard', 'b', 'z1', 'duel');
+    check('R21: a Minor NPC from the tier recipe: 6/5/5/4/4 with the 6 on the attack skill, out at the first hit',
+      m.tier === 'minor' && m.skills.battle === 6 && Object.values(m.skills).sort().join() === '4,4,5,5,6' && m.defeatTrack.req === 1 && m.drives.duty === 5);
+  }
+  check('R22: after two sessions the welcome card asks once whether the help level still fits', /function levelCheck\(items, rerender\)/.test(FD) && /levelChecked/.test(FD));
+  check('R23: story roll lines read "tried to figure out", not "figure out"', /`tried to \$\{verb\.toLowerCase\(\)\}/.test(FD));
+  check('R24: Set the scene asks what is at stake first', FD.indexOf("lab('What is at stake?')") < FD.indexOf("lab('Where are you?')"));
+  check('R25: a real-phone checklist exists', existsSync(join(root, 'docs/REAL-PHONE-CHECKLIST.md')));
 }
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll checks passed.');

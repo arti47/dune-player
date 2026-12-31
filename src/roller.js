@@ -19,7 +19,7 @@
 
 import { el, rollD20s, clamp } from './core.js';
 import { modal, showToast, rollHaptic } from './ui.js';
-import { getPools, savePools, saveCharacter, appendRoll, getHouse, listCharacters } from './store.js';
+import { getPools, savePools, saveCharacter, appendRoll, getHouse, listCharacters, getCharacter } from './store.js';
 import { targetNumber, clampMomentum, clampDetermination } from './derived.js';
 import { cite } from './cite.js';
 import { help, isNovice } from './help.js';
@@ -125,7 +125,8 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     compRange: 'normal',       // GM-set complication range (Normal 20 … Treacherous 16–20)
     succeedAtCost: false,       // after a failed roll: take a complication for a bare success
     autoOne: false,            // spend 1 Determination for one automatic 1 (crit)
-    appliedTraits: new Set(),  // trait indices applied to this test (Difficulty modifiers)
+    // trait indices applied to this test (Difficulty modifiers); the roll ritual can preset them (R14)
+    appliedTraits: new Set((Array.isArray(preset.traits) ? preset.traits : []).filter((i) => Number.isInteger(i) && (character.traits || [])[i])),
     voice: 0,                  // auto-successes bought with Threat (Voice-style talent)
     mentatAutoOne: false,      // one die auto-counts as 1 (Mentat Discipline-style talent)
     talentDiffs: new Set(),    // idxs of applied difficultyDelta talents (Nimble, Ransack…)
@@ -147,7 +148,14 @@ export function openRollDialog(character, onDone = null, preset = {}) {
   const container = el('div', {});
   // Native replaceChildren stringifies a null arg into a "null" text node — filter them out.
   const setUI = (...kids) => container.replaceChildren(...kids.filter((k) => k != null));
-  const close = modal(container, { labelledBy: 'roll-title', onClose: () => onDone && onDone() });
+  // A roll is never thrown away (test 2026-12-31 R1/R2): every result on screen is kept as a
+  // pending plan (also in localStorage, so a reload keeps it). Apply writes it; closing the dialog
+  // any other way — Escape, the backdrop, a rules link — writes it too.
+  let plan = null;
+  const close = modal(container, { labelledBy: 'roll-title', onClose: () => {
+    if (plan) { const p = plan; plan = null; applyRollPlan(p); showToast(`Roll kept in the story: ${p.toast}`); }
+    if (onDone) onDone();
+  } });
   render();
   // The roll ritual (feed.js) has already chosen skill, drive, Difficulty and focus: go straight to the dice.
   if (preset.autoRoll) doRoll();
@@ -160,6 +168,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       : targetNumber(character, cfg.skill, cfg.drive);
   }
   function render() { result ? renderResult() : renderConfig(); }
+  function hasFocusOn() { return (character.focuses || []).some((f) => f.skill === cfg.skill); }
   // GM-set complication range → the die value at/above which a complication occurs (Normal = 20).
   function compThreshold() { return (DATA.complications.ranges.find((r) => r.id === cfg.compRange) || { threshold: 20 }).threshold; }
 
@@ -348,6 +357,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         el('span', {}, `${cp.name}: preset Understand test (Difficulty ${cp.auto.difficulty}) — 1 prediction, +1 per 2 Momentum`), box);
     })() : null;
 
+    if (!hasFocusOn()) cfg.focus = false;
     const focusBox = el('input', { type: 'checkbox', id: 'roll-focus' });
     focusBox.checked = cfg.focus;
     focusBox.addEventListener('change', () => { cfg.focus = focusBox.checked; });
@@ -482,7 +492,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
           el('div', { class: 'stepper' }, buyDec, el('span', { class: 'stat-val' }, String(cfg.bought)), buyInc)),
         cfg.bought ? el('div', { class: 'field' }, el('span', {}, `Cost: ${cost} ${cfg.buyWith === 'momentum' ? 'Momentum' : 'Threat'}`), buyWithSel) : null,
         el('label', { class: 'toggle-row', for: 'roll-auto1' },
-          el('span', {}, eligible ? 'Spend 1 Determination: one automatic 1' : 'Determination: needs an unchallenged statement on this drive'),
+          el('span', {}, eligible ? 'Spend 1 Determination: one automatic 1' : character.determination < 1 ? 'Determination: none left (it comes back at the next adventure)' : 'Determination: needs an unchallenged statement on this drive'),
           detBox),
         traitSection,
         talentSection,
@@ -521,7 +531,8 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         const tot = traitDelta() + talentDiffDelta();
         return el('p', {}, el('span', { class: 'pill' }, `Effective Difficulty ${effDiff()} (${tot > 0 ? '+' : ''}${tot})`));
       })() : null,
-      el('label', { class: 'toggle-row', for: 'roll-focus' }, el('span', {}, `Applicable focus (crit on ≤ ${skillRating()})`), focusBox),
+      // Only offered when the character has a focus on this skill (test 2026-12-31 R19).
+      hasFocusOn() ? el('label', { class: 'toggle-row', for: 'roll-focus' }, el('span', {}, `Focus applies (${(character.focuses || []).filter((f) => f.skill === cfg.skill).map((f) => f.name).join(', ')}): each die ${skillRating()} or under counts as ${DATA.crit.naturalOne}`), focusBox) : null,
       advNode,
       el('div', { class: 'modal-actions sticky-actions' },
         el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
@@ -645,8 +656,11 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         const box = el('input', { type: 'checkbox', id: 'roll-sac', 'data-bot': 'roll-sac' });
         box.checked = cfg.succeedAtCost;
         box.addEventListener('change', () => { cfg.succeedAtCost = box.checked; render(); });
-        return el('label', { class: 'toggle-row', for: 'roll-sac' },
-          el('span', {}, `Succeed at a cost: bare success for +${sac.addsComplications} complication`, cite('Skill test basics', close)), box);
+        // The ⓘ sits outside the label: tapping the words only ticks the box (test 2026-12-31 R1).
+        return el('div', { class: 'sac-row' },
+          el('label', { class: 'toggle-row', for: 'roll-sac' },
+            el('span', {}, `Succeed at a cost: bare success for +${sac.addsComplications} complication`), box),
+          cite('Skill test basics', close));
       })() : null,
       anyReroll ? el('p', { class: 'small muted' }, canReRoll
         ? `Tap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (${detLeft} left${freeRerolls.length ? '; or a free talent re-roll' : ''}).`
@@ -665,8 +679,9 @@ export function openRollDialog(character, onDone = null, preset = {}) {
           result.talentRerolls.add(idx);
           render();
         } }, `Re-roll one · ${def.name}${t.skill ? ` (${SKILLS.find((s) => s.id === t.skill)?.name})` : ''}`)),
-        el('button', { class: 'btn apply-btn', 'data-bot': 'roll-apply', onclick: () => commit({ successes, complications, passed, momentum, opposedShortfall, predictions, assistSuccesses, succeedAtCost: sacOn }) }, 'Apply result')),
+        el('button', { class: 'btn apply-btn', 'data-bot': 'roll-apply', onclick: () => commit() }, 'Apply result')),
     );
+    setPlan(buildPlan({ successes, complications, passed, momentum, opposedShortfall, predictions, assistSuccesses, succeedAtCost: sacOn }));
     // Roll feel (round 2 #6): bring the verdict into view and buzz once per new set of dice
     // (a re-roll buzzes again; toggling options on the same dice does not).
     verdict.scrollIntoView({ block: 'nearest' });
@@ -688,24 +703,27 @@ export function openRollDialog(character, onDone = null, preset = {}) {
         el('span', { class: 'pill' }, '+0 Momentum'),
         el('span', { class: 'pill' }, '−1 Determination')),
       el('div', { class: 'modal-actions' },
-        el('button', { class: 'btn', 'data-bot': 'roll-apply', onclick: () => commitAuto() }, 'Apply result')),
-    );    if (result.feltKey !== 'auto') { result.feltKey = 'auto'; rollHaptic({ passed: true }); }
+        el('button', { class: 'btn', 'data-bot': 'roll-apply', onclick: () => commit() }, 'Apply result')),
+    );
+    setPlan({
+      characterId: character.id, momentumDelta: 0, threatDelta: 0, detSpent: 1, earn: null,
+      roll: { by: character.owner || null, characterName: character.identity.name || 'Unnamed', action: preset.action || '',
+        skill: cfg.skill, drive: cfg.drive, tn: tn(), dice: [], successes: effDiff(), complications: 0, momentumDelta: 0, threatDelta: 0,
+        note: `Automatic success · ${coolTalent()?.name || 'Cool Under Pressure'} · 1 Determination` },
+      toast: 'Automatic success',
+    });
+    if (result.feltKey !== 'auto') { result.feltKey = 'auto'; rollHaptic({ passed: true }); }
   }
 
-  function commitAuto() {
-    saveCharacter({ ...character, determination: clampDetermination(character.determination - 1) });
-    appendRoll({
-      by: character.owner || null, characterName: character.identity.name || 'Unnamed', action: preset.action || '',
-      skill: cfg.skill, drive: cfg.drive, tn: tn(), dice: [],
-      successes: effDiff(), complications: 0, momentumDelta: 0, threatDelta: 0,
-      note: `Automatic success · ${coolTalent()?.name || 'Cool Under Pressure'} · 1 Determination`,
-    });
-    showToast('Automatic success');
+  function setPlan(p) { plan = p; savePendingRoll(p); }
+  function commit() {
+    const p = plan; plan = null;
+    if (p) { applyRollPlan(p); showToast(p.toast); }
     close();
   }
 
-  function commit({ successes, complications, passed, momentum, opposedShortfall = 0, predictions = 0, assistSuccesses = 0, succeedAtCost = false }) {
-    const pools = getPools();
+  /** Everything Apply will do, as plain data (so it can wait in storage across a reload). */
+  function buildPlan({ successes, complications, passed, momentum, opposedShortfall = 0, predictions = 0, assistSuccesses = 0, succeedAtCost = false }) {
     const cost = buyCost(cfg.bought);
     let momentumDelta = 0, threatDelta = 0;
     if (cfg.bought) { if (cfg.buyWith === 'momentum') momentumDelta -= cost; else threatDelta += cost; }
@@ -716,25 +734,10 @@ export function openRollDialog(character, onDone = null, preset = {}) {
     if (predictions > 1) momentumDelta -= 2 * cfg.predExtra;      // Calculated Prediction: 2 Momentum per extra
     const detSpent = (cfg.autoOne ? 1 : 0) + result.reRolls;
     const diffUsed = diffTalents().filter(({ idx }) => cfg.talentDiffs.has(idx)).map(({ def }) => def.name);
-
-    savePools({
-      momentum: clampMomentum(pools.momentum + momentumDelta),
-      threat: Math.max(0, pools.threat + threatDelta),
-    });
     // Link roll → advancement (§3.10 "Failure"): failing a test at the listed Difficulty or higher
     // earns the point automatically (a succeed-at-a-cost result is a success, so it doesn't).
     const fail = DATA.advancement.earn.find((e) => e.trigger === 'Failure' && e.minDifficulty != null);
     const earnFail = fail && !passed && effDiff() >= fail.minDifficulty;
-    if (detSpent || earnFail) {
-      const fresh = { ...character, determination: clampDetermination(character.determination - detSpent) };
-      if (earnFail) {
-        const adv = fresh.advancement || { points: 0, log: [] };
-        fresh.advancement = { ...adv, points: (adv.points || 0) + fail.points,
-          log: [...(adv.log || []), `${new Date().toISOString().slice(0, 10)} · Earned +${fail.points} (${fail.trigger})`] };
-      }
-      saveCharacter(fresh);
-    }
-
     const extras = [
       succeedAtCost ? 'succeed at a cost' : null,
       cfg.compRange !== 'normal' ? `${DATA.complications.ranges.find((r) => r.id === cfg.compRange).name} range` : null,
@@ -744,6 +747,7 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       assistSuccesses ? `+${assistSuccesses} from ${cfg.assists.length} assist${cfg.assists.length === 1 ? '' : 's'}` : null,
       predictions ? `${predictions} prediction${predictions === 1 ? '' : 's'} (${calcPredTalent()?.name || 'Calculated Prediction'})` : null,
       detSpent ? `${detSpent} Determination` : null,
+      result.reRolls ? `re-rolled with Determination${result.reRolls > 1 ? ` ×${result.reRolls}` : ''}` : null,
       cfg.voice ? `${voiceTalent()?.name || 'Voice'} +${cfg.voice}` : null,
       cfg.otherMemory && autoSuccessTalent() ? `${autoSuccessTalent().name} +${autoSuccessTalent().auto.count}` : null,
       cfg.mentatAutoOne ? (autoOneTalent()?.name || 'auto-1') : null,
@@ -751,13 +755,45 @@ export function openRollDialog(character, onDone = null, preset = {}) {
       result.talentRerolls.size ? `talent re-roll ×${result.talentRerolls.size}` : null,
       cfg.appliedTraits.size ? `${cfg.appliedTraits.size} trait${cfg.appliedTraits.size === 1 ? '' : 's'}` : null,
     ].filter(Boolean);
-    appendRoll({
-      by: character.owner || null, characterName: character.identity.name || 'Unnamed', action: preset.action || '',
-      skill: cfg.skill, drive: cfg.drive, tn: tn(), dice: result.values.slice(),
-      successes, complications, momentumDelta, threatDelta,
-      note: `${passed ? 'Success' : 'Failure'} vs Diff ${effDiff()}${extras.length ? ` · ${extras.join(' · ')}` : ''}`,
-    });
-    showToast(passed ? `Success · +${momentum} Momentum` : earnFail ? `Failed · +${fail.points} advancement (${fail.trigger})` : 'Failed');
-    close();
+    return {
+      characterId: character.id, momentumDelta, threatDelta, detSpent,
+      earn: earnFail ? { points: fail.points, trigger: fail.trigger } : null,
+      roll: {
+        by: character.owner || null, characterName: character.identity.name || 'Unnamed', action: preset.action || '',
+        skill: cfg.skill, drive: cfg.drive, tn: tn(), dice: result.values.slice(),
+        successes, complications, momentumDelta, threatDelta, succeedAtCost, reRolls: result.reRolls,
+        note: `${passed ? 'Success' : 'Failure'} vs Diff ${effDiff()}${extras.length ? ` · ${extras.join(' · ')}` : ''}`,
+      },
+      toast: passed ? `Success · +${momentum} Momentum` : earnFail ? `Failed · +${fail.points} advancement (${fail.trigger})` : 'Failed',
+    };
   }
+}
+
+// ---------- pending roll (never lose a rolled result) ----------
+const K_PENDING = 'imperium.pendingRoll';
+function savePendingRoll(p) { try { localStorage.setItem(K_PENDING, JSON.stringify(p)); } catch { /* storage full: keep in memory */ } }
+/** Write a roll plan: pools, the character's Determination / advancement, and the roll log. */
+export function applyRollPlan(p) {
+  localStorage.removeItem(K_PENDING);
+  const pools = getPools();
+  savePools({ momentum: clampMomentum(pools.momentum + p.momentumDelta), threat: Math.max(0, pools.threat + p.threatDelta) });
+  const ch = getCharacter(p.characterId);
+  if (ch && (p.detSpent || p.earn)) {
+    const fresh = { ...ch, determination: clampDetermination(ch.determination - p.detSpent) };
+    if (p.earn) {
+      const adv = fresh.advancement || { points: 0, log: [] };
+      fresh.advancement = { ...adv, points: (adv.points || 0) + p.earn.points,
+        log: [...(adv.log || []), `${new Date().toISOString().slice(0, 10)} · Earned +${p.earn.points} (${p.earn.trigger})`] };
+    }
+    saveCharacter(fresh);
+  }
+  appendRoll(p.roll);
+}
+/** On boot: a roll left on screen when the page closed is written now. Returns its toast, or null. */
+export function applyPendingRoll() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(K_PENDING) || 'null'); } catch { p = null; }
+  if (!p || !p.roll) { localStorage.removeItem(K_PENDING); return null; }
+  applyRollPlan(p);
+  return p.toast;
 }

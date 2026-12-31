@@ -98,12 +98,17 @@ export function openRollRitual(c, onDone = null, opts = {}) {
 
   function stepDifficulty() {
     const sk = c.skills[st.skill], tn = sk + c.drives[st.drive];
+    // The character's complications (negative traits) are offered here, where Difficulty is set
+    // (test 2026-12-31 R14: a new complication was only under More options). Each one that fits adds 1.
+    if (!st.traits) st.traits = new Set();
+    const negs = (c.traits || []).map((t, i) => ({ t, i })).filter(({ t }) => t.negative);
+    const need = Math.min(DATA.difficulty.length - 1, st.difficulty + [...st.traits].filter((i) => (c.traits[i] || {}).negative).length);
     const fs = focusesFor(st.skill);
     const d = DATA.difficulty[st.difficulty];
     const pool = DATA.dicePool.base;
     const roll = (auto) => () => {
       close();
-      openRollDialog(c, onDone, { skill: st.skill, drive: st.drive, difficulty: st.difficulty, focus: st.focus, autoRoll: auto, action: st.action.trim() });
+      openRollDialog(c, onDone, { skill: st.skill, drive: st.drive, difficulty: st.difficulty, focus: st.focus, autoRoll: auto, action: st.action.trim(), traits: [...st.traits] });
     };
     return [head('How hard is it?', 2),
       el('div', { class: 'ritual-diff', role: 'radiogroup', 'aria-label': 'Difficulty' }, ...DATA.difficulty.map((x) =>
@@ -112,6 +117,10 @@ export function openRollRitual(c, onDone = null, opts = {}) {
           onclick: () => { st.difficulty = x.value; draw(); } }, String(x.value)))),
       el('p', { class: 'small muted', 'data-bot': 'diff-who' }, fill(Settings.journal() ? HELP.scene.soloDifficulty : HELP.scene.gmDifficulty)),
       el('p', { class: 'ritual-diff-name' }, el('strong', {}, d.name), el('span', { class: 'small muted' }, ` — ${d.example}`)),
+      negs.length ? el('div', { class: 'ritual-traits', 'data-bot': 'ritual-traits' },
+        el('p', { class: 'small' }, el('strong', {}, `${first}’s complications`), ' — tap one if it makes this harder (+1 Difficulty):'),
+        ...negs.map(({ t, i }) => el('button', { class: 'chip wrap-chip' + (st.traits.has(i) ? ' on' : ''), 'aria-pressed': st.traits.has(i) ? 'true' : 'false', 'data-bot': 'ritual-trait', 'data-bot-index': i,
+          onclick: () => { st.traits.has(i) ? st.traits.delete(i) : st.traits.add(i); draw(); } }, t.name))) : null,
       fs.length ? el('button', { class: 'ritual-focus' + (st.focus ? ' on' : ''), 'aria-pressed': st.focus ? 'true' : 'false', 'data-bot': 'ritual-focus', 'data-bot-on': st.focus ? 'yes' : 'no',
         onclick: () => { st.focus = !st.focus; draw(); } },
         icon(st.focus ? 'check' : 'target', { size: 16 }),
@@ -121,7 +130,7 @@ export function openRollRitual(c, onDone = null, opts = {}) {
       whyLine(),
       el('div', { class: 'ritual-sum' },
         el('span', {}, `${skillLabel(st.skill)} ${sk} + ${driveName(st.drive)} ${c.drives[st.drive]}`),
-        el('strong', { class: 'num gloss', 'data-bot': 'ritual-sum' }, `Roll ${pool} dice; each ${tn} or under is a success; you need ${st.difficulty}`)),
+        el('strong', { class: 'num gloss', 'data-bot': 'ritual-sum' }, `Roll ${pool} dice; each ${tn} or under is a success; you need ${need}`)),
       el('button', { class: 'btn ritual-go', 'data-bot': 'ritual-go', onclick: roll(true) }, icon('d20', { size: 24 }), ' Roll'),
       el('div', { class: 'ritual-foot' }, back(),
         el('button', { class: 'chip', 'data-bot': 'ritual-more', onclick: roll(false) }, icon('plus', { size: 14 }), 'More options'))];

@@ -264,7 +264,7 @@ function sheetBody(c) {
         creationInPlaySection(c),
         statementsSection(c),
         renderDefeat(c, refresh),
-        id.ambition ? el('div', {}, el('h3', { class: 'sub' }, 'Ambition'), el('p', { class: 'small' }, id.ambition)) : null,
+        ambitionBlock(c),
         id.appearance || id.relationships
           ? el('div', {}, el('h3', { class: 'sub' }, 'Details'),
               id.appearance ? el('p', { class: 'small' }, el('strong', {}, 'Appearance: '), id.appearance) : null,
@@ -485,7 +485,7 @@ function recoverStatementDialog(c, driveId) {
   const close = modal([
     el('h2', {}, 'Recover a statement', cite('Drive statements')),
     el('p', { class: 'small' }, el('strong', {}, `${driveName(driveId)}: `), c.driveStatements[driveId].text),
-    el('p', { class: 'small muted' }, 'Recover on reflection (a scene where no Determination was spent or gained) or between adventures (§3.8). Choose one:'),
+    el('p', { class: 'small muted' }, 'Recover on reflection (a scene where no Determination was spent or gained) or between adventures. Choose one:'),
     ...options,
     el('div', { class: 'modal-actions' },
       el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel')),
@@ -667,7 +667,7 @@ function addAssetDialog(c) {
       el('div', {}, el('div', {}, 'Tangible'),
         el('div', { class: 'small muted' }, 'A physical item vs. an intangible asset (contact, favour).')),
       tangible),
-    el('p', { class: 'small muted' }, 'New assets start at Quality 0 and non-permanent (§3.11).'),
+    el('p', { class: 'small muted' }, 'New assets start at Quality 0 and non-permanent.'),
     el('div', { class: 'modal-actions' },
       el('button', { class: 'btn secondary', onclick: () => close() }, 'Cancel'),
       el('button', { class: 'btn', onclick: save }, 'Add')),
@@ -1134,4 +1134,28 @@ function notesSection(c) {
   ta.value = c.notes || '';
   ta.addEventListener('change', () => { saveCharacter({ ...c, notes: ta.value }); });
   return el('div', {}, el('h3', { class: 'sub' }, 'Notes'), ta);
+}
+
+/** Ambition on the sheet for every character (test 2026-12-31 R6: ready-made characters had none and
+ *  no way to write one, so the Ambition advancement trigger could never be used). Creation-in-Play
+ *  characters still define it through their define option until they are complete. */
+function ambitionBlock(c) {
+  const id = c.identity;
+  const inPlay = c.creationInPlay && c.creationInPlay.active && !c.creationInPlay.complete;
+  if (inPlay && !id.ambition) return null;
+  const top = Object.keys(c.drives || {}).sort((a, b) => c.drives[b] - c.drives[a])[0];
+  const ideas = DATA.creationGuidance.ambitionByDrive[top] || '';
+  const earn = DATA.advancement.earn.filter((e) => e.trigger === 'Ambition').map((e) => e.points);
+  const write = () => promptModal(`${id.ambition ? 'Change' : 'Write'} ${id.name || 'your character'}’s ambition — a short phrase for the long-term goal, from the top drive (${driveName(top)}). Ideas: ${ideas}`,
+    { value: id.ambition || '' }).then((txt) => {
+    if (txt == null) return;
+    saveCharacter({ ...c, identity: { ...id, ambition: txt.trim() } });
+    showToast(txt.trim() ? 'Ambition saved' : 'Ambition cleared');
+    refresh();
+  });
+  return el('div', { class: 'ambition-block', 'data-bot': 'ambition' },
+    el('div', { class: 'section-head' }, el('h3', { class: 'sub' }, 'Ambition'),
+      inPlay ? null : actionChip('pencil', id.ambition ? 'Change' : 'Write one', write, { aria: 'Write the ambition' })),
+    el('p', { class: 'small' + (id.ambition ? '' : ' muted') }, id.ambition || 'None yet.'),
+    el('p', { class: 'small muted' }, `Steps toward it earn advancement points (${earn.join(' or ')}, on the Advancement tab). ${DATA.creationGuidance.ambitionChangeRule}`));
 }

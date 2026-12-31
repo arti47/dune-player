@@ -27,9 +27,16 @@ const archetypeById = (id) => allArchetypes().find((a) => a.id === id) || null;
 const factionById = (id) => allFactionTemplates().find((f) => f.id === id) || null;
 
 // ---------- Entry points ----------
-export function startCharacterWizard() {
+export async function startCharacterWizard() {
   const screen = qs('#screen');
-  const state = freshState();
+  let state = freshState();
+  // A character half-built when the page closed can be carried on (test 2026-12-31 R3).
+  const draft = loadWizardDraft();
+  if (draft) {
+    const carry = await confirmModal(`Carry on with the character you were building${draft.identity?.name ? ` (${draft.identity.name})` : ''}? You had reached step ${draft.step + 1}.`,
+      { okLabel: 'Carry on', cancelLabel: 'Start again' });
+    if (carry) { state = draft; state.random = false; } else clearWizardDraft();
+  }
   const rerender = () => {
     screen.replaceChildren(renderWizard(state, rerender));
     screen.scrollTop = 0;
@@ -51,6 +58,23 @@ export function startRandomCharacter() {
   state.reroll = () => { Object.assign(state, rollRandomState()); rerender(); };
   rerender();
 }
+
+// ---------- Wizard draft (kept across a reload) ----------
+const K_WIZ = 'imperium.wizardDraft';
+function saveWizardDraft(state) {
+  try {
+    localStorage.setItem(K_WIZ, JSON.stringify({ ...state, reroll: undefined, talents: [...state.talents], assets: [...state.assets] }));
+  } catch { /* storage full: the draft is a convenience */ }
+}
+/** The saved half-built character, or null. Sets come back as Sets. */
+export function loadWizardDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(K_WIZ) || 'null');
+    if (!d || typeof d.step !== 'number') return null;
+    return { ...freshState(), ...d, talents: new Set(d.talents || []), assets: new Set(d.assets || []) };
+  } catch { return null; }
+}
+export function clearWizardDraft() { localStorage.removeItem(K_WIZ); }
 
 /** Roll a complete state that passes every step's validator (retries on the rare dead end). */
 export function rollRandomState(rng = Math.random) {
@@ -272,12 +296,16 @@ function renderWizard(state, rerender) {
   } }, isLast ? finishLabel : 'Next');
 
   wrap.append(el('div', { class: 'wizard-nav' }, back, next));
+  // Keep the draft as it changes — typed words included — so a reload loses nothing.
+  saveWizardDraft(state);
+  wrap.addEventListener('input', () => saveWizardDraft(state));
+  wrap.addEventListener('change', () => saveWizardDraft(state));
   return wrap;
 }
 
 async function cancelWizard(rerender) {
   const ok = await confirmModal('Discard this character and leave the wizard?', { okLabel: 'Discard' });
-  if (ok) location.hash = '#/home';
+  if (ok) { clearWizardDraft(); location.hash = '#/home'; }
 }
 
 // ---------- Final step: Review (round 2 #3) ----------
@@ -1095,6 +1123,7 @@ function goToScreen(id) {
 function finish(state) {
   const char = state.mode === 'inPlay' ? buildCharacterInPlay(state) : buildCharacter(state);
   saveCharacter(char);
+  clearWizardDraft();
   setCurrentCharacterId(char.id);
   // If they claimed a House role, record it on the shared House too (ruling #4: local player acts as GM/Ruler).
   if (state.houseRole) {

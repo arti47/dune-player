@@ -10,7 +10,7 @@ import { Settings } from './settings.js';
 import { listCharacters, currentCharacterId, getHouse, getConflict } from './store.js';
 import { poolsHeader } from './sheet.js';
 import { renderLifecycle, renderTasks, renderConflict } from './combat.js';
-import { startCharacterWizard, openPregenPicker, startRandomCharacter, startHouseWizard } from './wizard.js';
+import { startCharacterWizard, openPregenPicker, startRandomCharacter, startHouseWizard, loadWizardDraft } from './wizard.js';
 import { medallion } from './crests.js';
 import { houseBanner } from './banner.js';
 import { openRollRitual } from './ritual.js';
@@ -66,7 +66,7 @@ export function renderConflictSeg(root, rerender) {
   const live = !!(c && c.active);
   document.body.classList.toggle('battle', live);
   if (live) {
-    const t = document.querySelector('#app-screen'); if (t) t.textContent = 'Battle';
+    const t = document.querySelector('#app-screen'); if (t) t.textContent = 'Conflict';
     setSwipe(null);   // the section bar is hidden, so swiping to other sections is off too
   }
   root.append(backToStory());
@@ -93,7 +93,7 @@ export function renderPrep(root, rerender) {
         el('span', { class: 'small muted' }, 'Open the sheet')),
       el('span', { class: 'more-chev', 'aria-hidden': 'true' }, '›')) : '',
     el('div', { class: 'prep-grid' }, ...[
-      tile('plus', 'New character', 'Step-by-step wizard', startCharacterWizard),
+      (() => { const d = loadWizardDraft(); const t = tile('plus', d ? 'Carry on your character' : 'New character', d ? `You were on step ${d.step + 1}${d.identity?.name ? ` · ${d.identity.name}` : ''}` : 'Step-by-step wizard', startCharacterWizard); t.dataset.botTile = 'New character'; return t; })(),
       tile('star', 'Play an iconic', 'Ready-made characters', openPregenPicker),
       tile('d20', 'Random', 'A ready-to-play character, picked at random', startRandomCharacter),
       house
@@ -102,7 +102,7 @@ export function renderPrep(root, rerender) {
       Settings.gmScreen() ? tile('gm', 'GM screen', 'Threat, party, tables, NPCs', go('gm')) : null,
       tile('rules', 'Rules library', 'Search any rule', go('rules')),
       tile('play', 'How to play', 'Start, sustain, end well', go('play')),
-      tile('star', 'Tutorial', 'Learn the dice by doing', go('tutorial')),
+      tile('star', 'Learn to play', 'Learn the dice by doing', go('tutorial')),
       tile('settings', 'Settings', 'Theme, books, backup', go('settings')),
     ].filter(Boolean)));
 }

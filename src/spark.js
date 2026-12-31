@@ -9,7 +9,7 @@
 // have written your own text, the roll appears under the field as a suggestion with Use / Add /
 // another roll, so your writing is never overwritten.
 
-import { el } from './core.js';
+import { el, placeName } from './core.js';
 import { icon } from './icons.js';
 import { DATA } from '../data.js';
 import { ORACLE } from '../data-oracle.js';
@@ -41,7 +41,7 @@ export function outcomeIdea(ctx = {}, rng = Math.random) {
   const p = pick(list, rng);
   const where = String(ctx.where || '').trim();
   const fill = (t) => t.replace(/\{name\}/g, ctx.name || 'You')
-    .replace(/\{where\}/g, where ? (/^the\s/i.test(where) ? where.replace(/^The\s/, 'the ') : `the ${where}`) : 'this place')
+    .replace(/\{where\}/g, placeName(where))
     .replace(/\{who\}/g, ctx.who || 'someone');
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   return { text: cap(fill(p.a)), note: fill(p.q) };

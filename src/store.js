@@ -297,7 +297,7 @@ export function removeFeed(id) { writeJSON(K_FEED, getFeed().filter((e) => e.id 
 // Category → localStorage keys. The device id is never wiped (it's an identity, not data).
 export const WIPE_CATEGORIES = {
   game: { label: 'Game data', desc: 'Characters, House, Momentum/Threat pools, roll log, story feed, extended tasks, conflict tracker.',
-    keys: [K_CHARS, K_CURRENT, K_HOUSE, K_POOLS, K_ROLLLOG, K_TASKS, K_CONFLICT, K_FEED, K_STORY] },
+    keys: [K_CHARS, K_CURRENT, K_HOUSE, K_POOLS, K_ROLLLOG, K_TASKS, K_CONFLICT, K_FEED, K_STORY, 'imperium.pendingRoll', 'imperium.wizardDraft', 'imperium.sceneDraft'] },
   journal: { label: 'Solo Journal', desc: 'Entries, threads, NPCs & places, scene pad, Chaos Factor.', keys: [K_JOURNAL] },
   campaign: { label: 'Campaign membership', desc: 'Forget the campaign on this device. The cloud copy is untouched.', keys: [K_CAMPAIGN] },
   settings: { label: 'Settings & progress', desc: 'Theme, toggles, tutorial progress, How to play ticks and your recorded taps.', keys: ['imperium.settings', 'imperium.taplog'] },

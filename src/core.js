@@ -1,7 +1,7 @@
 // core.js — foundational constants, DOM/util helpers, raw d20 functions. No imports.
 
 export const APP_NAME = 'Imperium Player';
-export const APP_VERSION = '0.155.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
+export const APP_VERSION = '0.156.0';   // keep equal to service-worker.js CACHE_VERSION (npm test checks)
 
 // ---------- DOM helpers ----------
 export const qs = (sel, root = document) => root.querySelector(sel);
@@ -46,6 +46,20 @@ export function uid() {
 /** The name to use in a sentence: titles skipped, known short forms kept ("Duke Leto Atreides" →
  *  "Leto", "Dr. Wellington Yueh" → "Yueh"). Used by the story, the roll steps and the hero picker. */
 const KNOWN_AS = { 'Dr. Wellington Yueh': 'Yueh', 'Glossu Rabban (the Beast)': 'Rabban', 'Count Hasimir Fenring': 'Fenring' };
+/** A place written for "at …" sentences: "the warehouse", "a smugglers' tavern", "Gate Three"
+ *  (a numbered name takes no "the"), "this place" when empty.
+ *  A leading "in/at/on…" is dropped ("in the ornithopter" → "the ornithopter"). Test 2026-12-31 R12. */
+export function placeName(where = '') {
+  let t = String(where).trim();
+  if (!t) return 'this place';
+  t = t.replace(/^(in|inside|at|on|onto|near|outside|by|under|beside|aboard|within|into)\s+/i, '');
+  if (/^(the|a|an)\s/i.test(t)) return t.replace(/^(the|a|an)\s/i, (m) => m.toLowerCase());
+  // A numbered name ("Gate Three", "Sietch 9", "Pier IV") is a proper name: no "the".
+  const words = t.split(',')[0].trim().split(/\s+/);
+  if (words.length >= 2 && /^[A-Z]/.test(words[0]) && /^(\d+|[IVX]+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve)$/.test(words[words.length - 1])) return t;
+  return `the ${t}`;
+}
+
 export function callName(n) {
   const name = String(n || '').trim();
   if (!name) return 'You';

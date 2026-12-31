@@ -130,10 +130,22 @@ const DRIVE_PREF = { fighter: "top", caster: "statement", cautious: "statement",
 async function pools3(ctx) { return { momentum: await pool(ctx, "momentum"), threat: await pool(ctx, "threat"), determination: await pool(ctx, "determination") }; }
 const ledger = (bot) => (bot.mem.adv = bot.mem.adv || { earned: 0, seen: null });
 
+// A defeated character can't roll (v0.156.0): the bot brings them back from the sheet (Clear defeat,
+// as a player does in a later scene), then plays on.
+async function backFromDefeat(ctx, bot) {
+  if (!(await ctx.need(bot, "open-sheet", null, "Out of the scene — open the sheet:"))) return;
+  await ctx.screen.tap("sheet-tab", { where: { tab: "overview" } });
+  if (!(await ctx.screen.waitFor("defeat-clear", null, 1200))) { await ctx.find("stall", "Defeated, but the sheet offers no way back", "", bot); return; }
+  await ctx.need(bot, "defeat-clear", null, "They are back — Clear defeat:");
+  await wait(ctx, 150);
+  story(ctx, "fight", `${bot.mem.name} is back on their feet`);
+}
+
 // One skill test: verb → drive → Difficulty → Roll (or More options: buy dice, Determination
 // auto-1) → referee → maybe a Determination re-roll → Apply → pools + story checked.
 async function test(ctx, bot, skill, difficulty, { extras = false } = {}) {
   if (!(await toPlay(ctx, bot)) || !(await ctx.screen.has("scene"))) return null;
+  if (await ctx.screen.has("choice-out")) { await backFromDefeat(ctx, bot); if (!(await toPlay(ctx, bot)) || await ctx.screen.has("choice-out")) return null; }
   const before = await pools3(ctx);
   if (!(await ctx.need(bot, "verb", { where: { skill } }, "Take an action:"))) return null;
   if (!(await ctx.screen.waitFor("ritual-drive", null, 1500))) { await ctx.find("stall", "The roll did not reach the drive step", "", bot); return null; }
@@ -439,10 +451,15 @@ async function fight(ctx, bot, gm) {
       const foes = fs.filter((f) => f.side !== side && f.defeated !== "yes");
       if (!actor || !foes.length) break;
       const who = actor.npc === "yes" ? (gm || bot) : bot;
-      await attackOnce(ctx, who, actor, { checkReq: first && round === 0 && actor.npc === "yes" });
+      // v0.156.0: an attack is the fighter's action, so applying it passes the turn. Now and then a
+      // PC does something else instead (Take turn, sometimes keeping the initiative).
+      if (actor.npc === "no" && ctx.rng.chance(0.15)) { if (await takeTurn(ctx, who, actor)) lastActorSide = actor.side; }
+      else {
+        const res = await attackOnce(ctx, who, actor, { checkReq: first && round === 0 && actor.npc === "yes" });
+        const c2 = await ctx.screen.read("conflict");
+        if (res && c2) { await verify(ctx, who, "turn-passing", ref.turnPassed({ sideBefore: c.side, actorSide: actor.side, kept: false, sideAfter: c2.side })); lastActorSide = actor.side; }
+      }
       const fs2 = await fighters(ctx);
-      const me2 = fs2.find((f) => f.id === actor.id);
-      if (me2 && me2.defeated !== "yes") { await takeTurn(ctx, who, me2); lastActorSide = me2.side; }
       if (!fs2.some((f) => f.side === "a" && f.defeated !== "yes") || !fs2.some((f) => f.side === "b" && f.defeated !== "yes")) { round = 9; break; }
     }
     if (round > 8) break;

@@ -144,19 +144,19 @@ Status: ✅ fixed (version) · ⏳ open.
 
 | # | Problem (the user's words where there were any) | Solution | Status |
 |---|---|---|---|
-| 1 | Tapping the ⓘ inside a result's tick-box label left the dialog and threw away the roll | — | ⏳ |
-| 2 | A roll result was lost on reload before "Apply result" (dice set in code) | — | ⏳ |
-| 3 | The character wizard was lost on reload (back to the menu, no draft) | — | ⏳ |
-| 4 | Words typed in Set the scene were lost on reload | — | ⏳ |
-| 5 | After an attack the same fighter still had the turn | — | ⏳ |
-| 6 | Ready-made characters had no goal (ambition) and no way to write one, so solo play earned almost no upgrades | — | ⏳ |
-| 7 | A won fight didn't say it was over; End conflict hidden under ⋯ | — | ⏳ |
-| 8 | A defeated character could still roll every skill (simulated) | — | ⏳ |
-| 9 | One screen, several names (Tutorial / Learn to play; Long effort / Tasks / Extended tasks; Conflict / Fight / Battle) | — | ⏳ |
-| 10 | "Chaos 5" and "TN 12" shown without saying what the number is | — | ⏳ |
-| 11 | Set the scene asks for the stakes after where and who | — | ⏳ |
-| 12 | No real-phone checklist before release | — | ⏳ |
-| 13 | The experience level is asked once and never checked again | — | ⏳ |
+| 1 | Tapping the ⓘ inside a result's tick-box label left the dialog and threw away the roll | The ⓘ moved beside the label; closing the dialog any way writes the roll | ✅ v0.156.0 |
+| 2 | A roll result was lost on reload before "Apply result" (dice set in code) | Each result is a stored pending plan; the next start writes it | ✅ v0.156.0 |
+| 3 | The character wizard was lost on reload (back to the menu, no draft) | Wizard draft kept; Prep offers Carry on | ✅ v0.156.0 |
+| 4 | Words typed in Set the scene were lost on reload | The boxes are saved as you type | ✅ v0.156.0 |
+| 5 | After an attack the same fighter still had the turn | Applying an attack ends the turn; Keep the Initiative offered there | ✅ v0.156.0 |
+| 6 | Ready-made characters had no goal (ambition) and no way to write one, so solo play earned almost no upgrades | Any character can write or change its ambition on the sheet | ✅ v0.156.0 |
+| 7 | A won fight didn't say it was over; End conflict hidden under ⋯ | "The fight is won" + Make it lasting + End the fight | ✅ v0.156.0 |
+| 8 | A defeated character could still roll every skill (simulated) | Skill buttons off, with the reason and the way back | ✅ v0.156.0 |
+| 9 | One screen, several names (Tutorial / Learn to play; Long effort / Tasks / Extended tasks; Conflict / Fight / Battle) | One name each: Learn to play, Long efforts, Conflict, Solo play | ✅ v0.156.0 |
+| 10 | "Chaos 5" and "TN 12" shown without saying what the number is | "Chaos 5 (how likely… 1 calm to 9 wild)"; "dice 12 or under succeed" | ✅ v0.156.0 |
+| 11 | Set the scene asks for the stakes after where and who | Stakes asked first | ✅ v0.156.0 |
+| 12 | No real-phone checklist before release | docs/REAL-PHONE-CHECKLIST.md | ✅ v0.156.0 |
+| 13 | The experience level is asked once and never checked again | Asked once after two sessions | ✅ v0.156.0 |
 
 ---
 

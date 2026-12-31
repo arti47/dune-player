@@ -2,7 +2,8 @@
 
 import { qs } from './core.js';
 import { Settings } from './settings.js';
-import { showActionToast, confirmModal, initGhostTapGuard } from './ui.js';
+import { showActionToast, confirmModal, initGhostTapGuard, showToast } from './ui.js';
+import { applyPendingRoll } from './roller.js';
 import { initRouter } from './router.js';
 import { initSwipe } from './swipe.js';
 import { initSync } from './sync.js';
@@ -74,18 +75,21 @@ function initServiceWorker() {
 // (no saved characters, tutorial never seen). Either choice marks it seen so it never nags.
 function maybeOfferTutorial() {
   if (Settings.tutorial().seen || listCharacters().length) return;
-  Settings.setTutorial({ seen: true });
+  // Marked seen only once answered: a reload before answering asks again (test 2026-12-31 R20).
   confirmModal('New to this game? A short, hands-on lesson shows how the dice work. You can skip it and start playing.',
     { okLabel: 'Learn to play', cancelLabel: 'Maybe later' })
-    .then((yes) => { if (yes) location.hash = '#/tutorial'; });
+    .then((yes) => { Settings.setTutorial({ seen: true }); if (yes) location.hash = '#/tutorial'; });
 }
 
 initTapLog();
 applyTheme();
+// A roll left on screen when the page closed is written now, never lost (test 2026-12-31 R2).
+const keptRoll = applyPendingRoll();
 initThemeButton();
 initServiceWorker();
 initSync();
 initSwipe();
 initGhostTapGuard();
 initRouter();
+if (keptRoll) showToast(`Your last roll was kept in the story: ${keptRoll}`);
 maybeOfferTutorial();

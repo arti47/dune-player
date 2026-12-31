@@ -79,7 +79,7 @@ export function endScene() {
     pools.momentum === newMomentum ? `Momentum ${newMomentum} (already empty, nothing lost)` : `Momentum ${pools.momentum} → ${newMomentum}`,
     tempExpired ? `${tempExpired} temporary asset${tempExpired === 1 ? '' : 's'} expired` : 'No temporary assets to expire',
     resistReset ? `Resist Defeat reset for ${resistReset} character${resistReset === 1 ? '' : 's'}` : null,
-    challengedRemaining ? `Reminder: ${challengedRemaining} challenged statement${challengedRemaining === 1 ? '' : 's'} may recover on reflection (§3.8)` : null,
+    challengedRemaining ? `Reminder: ${challengedRemaining} challenged statement${challengedRemaining === 1 ? '' : 's'} may recover on reflection` : null,
   ].filter(Boolean);
   return { summary, undo: () => restore(snap) };
 }
@@ -88,6 +88,7 @@ export function endScene() {
 export function endAdventure() {
   const snap = snapshot();
   let recovered = 0, tempExpired = 0;
+  const detLines = [];
   for (const c of listCharacters()) {
     const stmts = { ...(c.driveStatements || {}) };
     let rec = 0;
@@ -97,13 +98,14 @@ export function endAdventure() {
     recovered += rec;
     saveCharacter({
       ...c, driveStatements: stmts, assets: kept,
-      determination: startAdventureDetermination(c),
+      determination: (detLines.push(`${c.identity.name || 'Unnamed'}: Determination ${c.determination} → ${startAdventureDetermination(c)}`), startAdventureDetermination(c)),
       state: { ...c.state, resistUsedThisScene: false },
       advancement: { ...c.advancement, advancesPurchasedThisAdventure: 0 },
     });
   }
   const summary = [
-    `Determination reset to start (cap ${DATA.determination.cap})`,
+    // Each character's new value, not just "reset" (test 2026-12-31 R16).
+    ...(detLines.length ? detLines : [`Determination reset to start (cap ${DATA.determination.cap})`]),
     recovered ? `${recovered} challenged statement${recovered === 1 ? '' : 's'} recovered` : 'No challenged statements to recover',
     'Advance-purchase gate reset',
     tempExpired ? `${tempExpired} temporary asset${tempExpired === 1 ? '' : 's'} expired` : null,
@@ -146,7 +148,8 @@ export async function runLifecycle(kind, onChange, hooks = {}) {
   // adventure with a scene open closes the scene first, under the same summary and Undo.
   if (!hooks.confirmed && !await confirmModal(confirmMsg, { okLabel: label })) return false;
   const parts = [...(hooks.withScene ? [endScene()] : []), applyFn()];
-  const summary = parts.flatMap((p) => p.summary);
+  // `hooks.extra()`: the caller's own changes (Chaos, threads) listed in the same summary (R16).
+  const summary = [...parts.flatMap((p) => p.summary), ...(hooks.extra ? hooks.extra() : [])];
   const undo = () => [...parts].reverse().forEach((p) => p.undo());
   // Story feed: the scene/adventure end posts a divider (inside the scene it closes); Undo takes it back out.
   if (hooks.first) hooks.first();   // lines that belong inside the closing scene (e.g. thread changes)
@@ -165,7 +168,7 @@ export function renderLifecycle(onChange) {
   return el('section', { class: 'card' },
     el('h2', { class: 'sec' }, 'Scene & adventure', cite('Scene & adventure lifecycle')),
     help('lifecycle'),
-    el('p', { class: 'small muted' }, 'End-of-scene and end-of-adventure bookkeeping (§3.17). Each shows what changed with one-step Undo.'),
+    el('p', { class: 'small muted' }, 'End-of-scene and end-of-adventure bookkeeping. Each shows what changed with one-step Undo.'),
     el('div', { class: 'cta-row' },
       control('scene'),
       control('adventure')));
@@ -258,7 +261,8 @@ function taskRow(task, onChange) {
 export function renderTasks(onChange) {
   const tasks = getTasks();
   return el('section', { class: 'card' },
-    el('h2', { class: 'sec' }, 'Extended tasks', cite('Extended tasks')),
+    el('h2', { class: 'sec' }, 'Long efforts', cite('Extended tasks')),
+    el('p', { class: 'small muted' }, 'The rulebook calls these extended tasks.'),
     help('tasks'),
     el('p', { class: 'small muted' }, `For something that takes several rolls — riding a sandworm, a recovery, a project. Each passed roll adds ${DATA.defeat.pointsPerHitBase} points (more with a useful asset); fill the bar to finish.`),
     el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: () => newTaskDialog(onChange) }, '+ New task')),
@@ -368,7 +372,7 @@ export function renderDefeat(character, onChange) {
     }
     if (st.stabilized) guided.push(el('p', { class: 'small muted' }, DATA.defeat.recovery.lasting.outcome));
     guided.push(el('button', { class: 'btn secondary', 'data-bot': 'recovery', onclick: startRecovery }, `Start recovery — someone on ${who}’s side brings ${who} back (${DATA.defeat.recovery.normal.requirementBase} + weapon Quality points)`));
-    guided.push(el('button', { class: 'chip wrap-chip', onclick: () => save({ defeated: false, lastingDefeat: false, stabilized: false, painAwarded: false, defeatTrack: { ...track, progress: 0 } }) }, `Clear defeat — ${who} is back (recovered, or a new scene)`));
+    guided.push(el('button', { class: 'chip wrap-chip', 'data-bot': 'defeat-clear', onclick: () => save({ defeated: false, lastingDefeat: false, stabilized: false, painAwarded: false, defeatTrack: { ...track, progress: 0 } }) }, `Clear defeat — ${who} is back (recovered, or a new scene)`));
   }
 
   // Audit 2: just the bar + actions; the formula lives in the "?" sheet. Folds to one line while
@@ -381,7 +385,7 @@ export function renderDefeat(character, onChange) {
       // The count sits on its own line (it overlapped the ⓘ and ? in the heading — understanding test).
       el('span', { class: 'defeat-sum num' + (defeated ? ' danger-text' : '') }, `${track.progress} / ${track.req || '—'}${defeated ? ' · Defeated' : ''}`),
       helpFrom(HELP.defeat, 'How to use', () => el('p', { class: 'small muted' },
-        'Track = defender skill + defensive asset Quality; each hit scores 2 + attacker asset Quality (§3.7).'))),
+        'Track = defender skill + defensive asset Quality; each hit scores 2 + attacker asset Quality.'))),
     el('div', { class: 'task-bar defeat-bar' }, el('div', { class: 'task-fill' + (defeated ? ' danger' : ''), style: `width:${pct}%` })),
     // Once defeated the hit controls are done with; hiding them shortens the box (round 2 readers).
     defeated ? null : el('div', { class: 'task-foot' },
@@ -420,6 +424,16 @@ export function npcCombatant(n, side, zoneId) {
   return { id: uid(), name: n.name, side, zoneId, npc: true, tier: n.tier,
     skills: { ...n.skills }, drives: { ...n.drives }, focuses: (n.focuses || []).map((f) => ({ ...f })),
     actedThisRound: false, defeated: false, defeatTrack: { req: npcDefaultReq(n.tier), progress: 0 } };
+}
+/** A Minor NPC from the tier recipe: skills 6/5/5/4/4 (the 6 on the conflict's attack skill), one
+ *  Drive at its typical value, defeated by the first hit. Pure (exported for tests). */
+export function minorNpc(name, side, zoneId, conflictTypeId) {
+  const r = NPCS.tierRecipes.minor;
+  const t = DATA.conflictTypes.find((x) => x.id === conflictTypeId) || {};
+  const order = [t.attackSkill || 'battle', ...DATA.skills.map((x) => x.id).filter((id) => id !== (t.attackSkill || 'battle'))];
+  const skills = Object.fromEntries(order.map((id, i) => [id, r.skills[i]]));
+  return { id: uid(), name, side, zoneId, npc: true, tier: 'minor', skills, drives: { duty: r.drive.typical }, focuses: [],
+    actedThisRound: false, defeated: false, defeatTrack: { req: npcDefaultReq('minor'), progress: 0 } };
 }
 /** Fight an NPC from the scene: join the live conflict on Side B, or start one of `typeId` with
  *  `me` on Side A. Returns the conflict to save. */
@@ -528,16 +542,39 @@ export function renderConflict(onChange) {
   const typeDef = DATA.conflictTypes.find((t) => t.id === conflict.type) || {};
   const zoneName = (id) => (conflict.zones.find((z) => z.id === id) || {}).name || '—';
 
+  const beatenSide = ['a', 'b'].find((sd) => { const m = conflict.combatants.filter((x) => x.side === sd); return m.length && m.every((x) => x.defeated); });
   // Header: type · round · whose initiative.
   const header = el('div', { class: 'conflict-banner', 'data-bot': 'conflict', 'data-bot-type': conflict.type, 'data-bot-round': conflict.round,
       'data-bot-side': conflict.currentSide, 'data-bot-kept': conflict.keptInitiative ? 'yes' : 'no' },
     el('div', { class: 'conflict-turn' },
       el('span', { class: 'eyebrow' }, `${typeDef.name || conflict.type} · Round ${conflict.round}`),
-      el('strong', { class: 'conflict-acting' }, `${SIDE_NAME[conflict.currentSide]}${conflict.combatants.some((m) => m.side === conflict.currentSide && !m.npc) ? ' (yours)' : ''} to act`),
+      el('strong', { class: 'conflict-acting' }, beatenSide ? 'The fight is won'
+        : `${SIDE_NAME[conflict.currentSide]}${conflict.combatants.some((m) => m.side === conflict.currentSide && !m.npc) ? ' (yours)' : ''} to act`),
       conflict.keptInitiative ? el('span', { class: 'pill danger-pill' }, 'kept — ally +1 Difficulty') : null),
     // Who should act now, as a button that brings their Attack into view (understanding test: beginners
     // pressed Roll or Next round instead of Attack).
     (() => {
+      // One side all defeated: say so, offer a lasting defeat and the way out (test 2026-12-31 R7).
+      const beaten = beatenSide;
+      if (beaten) {
+        const winners = conflict.combatants.filter((x) => x.side !== beaten && !x.defeated);
+        const winnerNpc = winners.length && winners.every((x) => x.npc);
+        const cost = DATA.defeat.lastingDefeatMomentumCost;
+        const pay = winnerNpc ? 'Threat' : 'Momentum';
+        return el('div', { class: 'conflict-next conflict-won', 'data-bot': 'conflict-won', 'data-bot-beaten': beaten },
+          el('p', {}, el('strong', {}, `${SIDE_NAME[beaten]} is defeated.`), ` They are out of the fight, not dead. To make it lasting (${(typeDef.lastingDefeat || 'death or ruin').toLowerCase()}), the winners pay ${cost} ${pay}.`),
+          conflict.lastingDone ? el('p', { class: 'small' }, 'Lasting defeat paid.') : el('button', { class: 'chip wrap-chip', 'data-bot': 'conflict-lasting', onclick: () => {
+            const pools = getPools();
+            if (winnerNpc) { if (pools.threat < cost) { showToast(`Not enough Threat (needs ${cost}).`); return; } savePools({ ...pools, threat: pools.threat - cost }); }
+            else { if (pools.momentum < cost) { showToast(`Not enough Momentum (needs ${cost}).`); return; } savePools({ ...pools, momentum: pools.momentum - cost }); }
+            appendFeed({ kind: 'combat', text: `The defeat of ${SIDE_NAME[beaten]} is lasting: ${(typeDef.lastingDefeat || 'death or ruin').toLowerCase()}.` });
+            save({ ...conflict, lastingDone: true });
+          } }, `Make it lasting (${cost} ${pay})`),
+          el('button', { class: 'btn', 'data-bot': 'conflict-finish', onclick: () => {
+            appendFeed({ kind: 'combat', text: 'The fight is over.' });
+            save(null);
+          } }, 'End the fight'));
+      }
       const nx = conflict.combatants.find((x) => x.side === conflict.currentSide && !x.actedThisRound && !x.defeated);
       if (!nx) return el('p', { class: 'small' }, 'Everyone on this side has acted: tap Next round.');
       // Opens the attack straight away (retry: "tap Attack on Paul" read as attacking Paul, and the
@@ -651,7 +688,7 @@ export function renderConflict(onChange) {
         c.defeated ? el('span', { class: 'tag danger-tag' }, 'defeated') : null,
         el('button', { class: 'more-btn', 'aria-label': `More actions for ${c.name}`, onclick: moreSheet }, icon('more', { size: 20 }))),
       el('div', { class: 'combatant-ctl' }, el('span', { class: 'small muted' }, 'Zone'), zoneSel),
-      el('div', { class: 'fighter-track', title: 'Hits taken / requirement to be defeated (§3.7)' },
+      el('div', { class: 'fighter-track', title: 'Hits taken / requirement to be defeated' },
         el('div', { class: 'task-bar defeat-bar' }, el('div', { class: 'task-fill' + (c.defeated ? ' danger' : ''), style: `width:${pct}%` })),
         el('span', { class: 'small muted' }, `Defeat ${track.progress} / ${track.req || '—'}`)),
       el('div', { class: 'fighter-actions' },
@@ -691,6 +728,7 @@ export function renderConflict(onChange) {
       atkFocus: false,
       defSkill: (typeDef.defendSkills || ['discipline'])[0],
       defAssets: 0,
+      defFocus: false,   // a defender with a focus on the defence skill crits on dice ≤ that skill (R9)
       defResult: null,   // { succ, comp }
       atkResult: null,   // { succ, comp }
       quality: 0,
@@ -708,6 +746,8 @@ export function renderConflict(onChange) {
       const defTN = (def.skills[st.defSkill] || 0) + (defDrive ? def.drives[defDrive] : 0);
       const difficulty = (st.defResult ? st.defResult.succ : 0) + st.defAssets;
       const atkHasFocus = (atk.focuses || []).some((f) => f.skill === atkSkill);
+      const defFocuses = (def.focuses || []).filter((f) => f.skill === st.defSkill);
+      if (!defFocuses.length) st.defFocus = false;
 
       const targetSel = el('select', { 'aria-label': 'Target', 'data-bot': 'atk-target' },
         ...targets.map((t) => el('option', { value: t.id, selected: t.id === st.targetId ? '' : null }, t.name)));
@@ -716,6 +756,12 @@ export function renderConflict(onChange) {
       const defSkillSel = el('select', { 'aria-label': 'Defence skill' },
         ...(typeDef.defendSkills || ['discipline']).map((s) => el('option', { value: s, selected: s === st.defSkill ? '' : null }, capOf(s))));
       defSkillSel.addEventListener('change', () => { st.defSkill = defSkillSel.value; st.defResult = null; render(); });
+      const defFocusRow = defFocuses.length ? (() => {
+        const box = el('input', { type: 'checkbox', id: 'def-focus', 'data-bot': 'atk-def-focus' }); box.checked = st.defFocus;
+        box.addEventListener('change', () => { st.defFocus = box.checked; st.defResult = null; render(); });
+        return el('label', { class: 'toggle-row', for: 'def-focus' },
+          el('span', {}, `Focus applies (${defFocuses.map((f) => f.name).join(', ')}): each die ${def.skills[st.defSkill] || 0} or under counts as ${DATA.crit.naturalOne}`), box);
+      })() : null;
 
       // Filter nullish so a `? … : null` branch can't leave a stray "null" text node.
       wrap.replaceChildren(...[
@@ -730,11 +776,12 @@ export function renderConflict(onChange) {
         el('p', { class: 'small muted' + (isNovice() ? ' gloss' : '') }, `Defence pool: ${capOf(st.defSkill)} ${def.skills[st.defSkill] || 0} + ${defDrive ? driveName(defDrive) : '—'} ${defDrive ? def.drives[defDrive] : 0} = TN ${defTN}${isNovice() ? ` (${HELP.plain.tn})` : ''}`),
         el('div', { class: 'stat-row' }, el('span', { class: 'stat-name small' }, 'Defensive assets in zone (+1 Diff each)'),
           stepper(st.defAssets, (v) => { st.defAssets = v; render(); }, { min: 0, max: 6, label: 'defensive assets', bot: 'atk-assets' })),
+        defFocusRow,
         el('div', { class: 'cta-row' },
-          el('button', { class: 'btn' + (st.defResult ? ' secondary' : ''), 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, false); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
+          el('button', { class: 'btn' + (st.defResult ? ' secondary' : ''), 'data-bot': 'atk-def-roll', onclick: () => { const dice = rollPool(2, defTN, def.skills[st.defSkill] || 0, st.defFocus); st.defResult = { succ: sumSucc(dice), comp: countComp(dice), dice: dice.map((d) => d.value) }; render(); } }, 'Roll defender'),
           st.defResult ? el('span', { class: 'small', 'data-bot': 'atk-def', 'data-bot-dice': st.defResult.dice.join(','), 'data-bot-tn': defTN,
             'data-bot-rating': def.skills[st.defSkill] || 0, 'data-bot-successes': st.defResult.succ, 'data-bot-assets': st.defAssets, 'data-bot-diff': difficulty,
-            'data-bot-npc': target.npc ? 'yes' : 'no' }, `[${st.defResult.dice.join(', ')}] → ${st.defResult.succ} successes${st.defResult.comp ? ` · ${st.defResult.comp} comp` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
+            'data-bot-npc': target.npc ? 'yes' : 'no' }, `[${st.defResult.dice.join(', ')}] → ${st.defResult.succ} success${st.defResult.succ === 1 ? '' : 'es'}${st.defResult.comp ? ` · ${st.defResult.comp} complication${st.defResult.comp === 1 ? '' : 's'} (a 20: trouble for the defender, the GM's to describe)` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
         el('p', {}, el('span', { class: 'pill' + (isNovice() ? ' gloss' : '') }, `Attacker Difficulty: ${difficulty}${isNovice() ? ` (${HELP.plain.difficulty})` : ''}`)),
 
         // --- Attacker rolls ---
@@ -750,7 +797,7 @@ export function renderConflict(onChange) {
         atkHasFocus ? (() => {
           const box = el('input', { type: 'checkbox', id: 'atk-focus' }); box.checked = st.atkFocus;
           box.addEventListener('change', () => { st.atkFocus = box.checked; st.atkResult = null; render(); });
-          return el('label', { class: 'toggle-row', for: 'atk-focus' }, el('span', {}, `Applicable focus (crit on ≤ ${atk.skills[atkSkill]})`), box);
+          return el('label', { class: 'toggle-row', for: 'atk-focus' }, el('span', {}, `Focus applies (${(atk.focuses || []).filter((f) => f.skill === atkSkill).map((f) => f.name).join(', ')}): each die ${atk.skills[atkSkill]} or under counts as ${DATA.crit.naturalOne}`), box);
         })() : null,
         el('div', { class: 'cta-row' },
           el('button', { class: 'btn' + (st.defResult && !st.atkResult ? '' : ' secondary'), 'data-bot': 'atk-roll', disabled: st.defResult ? null : '', onclick: () => {
@@ -760,12 +807,22 @@ export function renderConflict(onChange) {
           } }, 'Roll attack'),
           st.atkResult ? el('span', { class: 'small', 'data-bot': 'atk-atk', 'data-bot-dice': st.atkResult.dice.join(','), 'data-bot-tn': atkTN,
             'data-bot-rating': atk.skills[atkSkill] || 0, 'data-bot-focus': st.atkFocus ? 'yes' : 'no', 'data-bot-successes': st.atkResult.succ,
-            'data-bot-npc': attacker.npc ? 'yes' : 'no' }, `[${st.atkResult.dice.join(', ')}] → ${st.atkResult.succ} successes${st.atkResult.comp ? ` · ${st.atkResult.comp} comp` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
+            'data-bot-npc': attacker.npc ? 'yes' : 'no' }, `[${st.atkResult.dice.join(', ')}] → ${st.atkResult.succ} success${st.atkResult.succ === 1 ? '' : 'es'}${st.atkResult.comp ? ` · ${st.atkResult.comp} complication${st.atkResult.comp === 1 ? '' : 's'}` : ''}`) : el('span', { class: 'small muted' }, 'not rolled')),
 
         // --- Resolve ---
         st.atkResult ? resolveBlock(target, difficulty) : null,
         el('div', { class: 'modal-actions' }, el('button', { class: 'btn secondary', onclick: () => close() }, 'Close')),
       ].filter((k) => k != null));
+    }
+
+    /** Applying the attack ends the turn; Keep the Initiative lets an ally act next instead. */
+    function keepRow() {
+      const box = el('input', { type: 'checkbox', id: 'atk-keep', 'data-bot': 'atk-keep' });
+      box.checked = !!st.keep; box.disabled = conflict.keptInitiative;
+      box.addEventListener('change', () => { st.keep = box.checked; });
+      return el('label', { class: 'toggle-row', for: 'atk-keep' },
+        el('span', {}, conflict.keptInitiative ? 'The turn passes to the other side (the Initiative was kept last turn).'
+          : `The turn then passes to the other side. Keep the Initiative instead (${DATA.initiative.keepInitiativeCost} ${attacker.npc ? 'Threat' : 'Momentum'}; an ally acts next at +${DATA.initiative.keepInitiativePenalty} Difficulty)`), box);
     }
 
     function resolveBlock(target, difficulty) {
@@ -788,13 +845,16 @@ export function renderConflict(onChange) {
             stepper(st.quality, (v) => { st.quality = v; render(); }, { min: 0, max: 5, label: 'asset quality' })),
           el('p', { class: 'small muted' }, `Scores ${DATA.defeat.pointsPerHitBase} + ${st.quality} = ${DATA.defeat.pointsPerHitBase + st.quality} onto ${target.name}’s defeat track.`
             + (extra ? ` ${extra} extra success${extra === 1 ? '' : 'es'} → +${extra} ${attacker.npc ? 'Threat (NPC Momentum)' : 'Momentum'}.` : '')),
+          keepRow(),
           el('button', { class: 'btn', 'data-bot': 'atk-apply', onclick: () => {
             const score = DATA.defeat.pointsPerHitBase + st.quality;
             const track = target.defeatTrack || { req: 0, progress: 0 };
             const progress = track.progress + score;
             const defeated = track.req >= 1 && progress >= track.req;
+            // The attack was this fighter's action: the turn passes (test 2026-12-31 R5; §3.12 one action per turn).
+            if (st.keep && !conflict.keptInitiative && !spendKeepCost(attacker.npc, 'Keep the Initiative')) return;
             const gained = bank(attacker.npc, extra);
-            save({ ...conflict, combatants: conflict.combatants.map((x) => x.id === target.id ? { ...x, defeatTrack: { ...track, progress }, defeated } : x) });
+            save(takeTurn({ ...conflict, combatants: conflict.combatants.map((x) => x.id === target.id ? { ...x, defeatTrack: { ...track, progress }, defeated } : x) }, attacker.id, st.keep));
             showToast(`${target.name} hit for ${score}${defeated ? ' — DEFEATED' : ` (${progress}/${track.req})`}${gained}`);
             // Scene story line (2026-10-13): the fight writes itself into the current scene.
             appendFeed({ kind: 'combat', text: `${attacker.name} hit ${target.name} for ${score}${defeated ? ' — defeated' : ` (${progress}/${track.req})`}.` });
@@ -802,13 +862,16 @@ export function renderConflict(onChange) {
           } }, `Apply hit (+${DATA.defeat.pointsPerHitBase + st.quality})`));
       } else {
         box.append(
-          el('p', { class: 'small muted' }, `Failed attack — the defender banks the shortfall (${shortfall}) as Momentum (§3.7)${target.npc ? '; an NPC has no Momentum pool, so it goes to Threat' : ''}.`),
+          el('p', { class: 'small muted' }, `Missed — the defender's side gains the shortfall (${shortfall}) as Momentum${target.npc ? '; an NPC has no Momentum pool, so it goes to Threat' : ''}.`),
+          keepRow(),
           el('button', { class: 'btn secondary', 'data-bot': 'atk-apply', onclick: () => {
+            if (st.keep && !conflict.keptInitiative && !spendKeepCost(attacker.npc, 'Keep the Initiative')) return;
             bank(target.npc, shortfall);
+            save(takeTurn(conflict, attacker.id, st.keep));
             const what = target.npc ? 'Threat' : 'Momentum';
             showToast(`Defender gains ${shortfall} ${what}`);
             appendFeed({ kind: 'combat', text: `${attacker.name} attacked ${target.name} and missed — ${target.npc ? 'the GM gains' : `${target.name}'s side banks`} ${shortfall} ${what}.` });
-            close(); onChange && onChange();   // redraw: the pool chips show the banked Momentum/Threat
+            close();
           } }, `Bank ${shortfall} ${target.npc ? 'Threat' : 'Momentum'}`));
       }
       return box;
@@ -854,6 +917,10 @@ export function renderConflict(onChange) {
         actedThisRound: false, defeated: false, defeatTrack: { req: npcDefaultReq(n.tier), progress: 0 } });
     };
     const commit = (combatant) => { save({ ...conflict, combatants: [...conflict.combatants, combatant] }); close(); };
+    // A Minor NPC (guard, thug, servant) built from the book's Minor recipe: out at the first hit
+    // (test 2026-12-31 R21; NPCS.tierRecipes.minor, DATA.defeat.minorNpcsDefeatedInstantly).
+    const minorName = el('input', { type: 'text', value: '', placeholder: 'e.g. Guard, Thug, Servant', 'aria-label': 'Minor NPC name', 'data-bot': 'minor-name' });
+    const addMinor = () => commit(minorNpc(minorName.value.trim() || 'Minor NPC', side, zoneSel.value, conflict.type));
 
     const close = modal([
       el('h2', {}, `Add to ${SIDE_NAME[side]}`),
@@ -862,6 +929,8 @@ export function renderConflict(onChange) {
       el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: addPc }, 'Add PC')),
       el('div', { class: 'field' }, el('span', {}, 'NPC compendium'), npcSel),
       el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', onclick: addNpc }, 'Add NPC')),
+      el('div', { class: 'field' }, el('span', {}, 'Minor NPC (out at the first hit)'), minorName),
+      el('div', { class: 'cta-row' }, el('button', { class: 'btn secondary', 'data-bot': 'add-minor', onclick: addMinor }, 'Add Minor NPC')),
       el('div', { class: 'modal-actions' }, el('button', { class: 'btn', onclick: () => close() }, 'Done')),
     ]);
   }

@@ -129,7 +129,9 @@ const wordFrom = (id) => {
 /** Roll a full random event: focus + whatever it pulls from the journal + two meaning words. */
 export function rollEvent(j) {
   const roll = dN(100);
-  const focus = focusForRoll(roll);
+  let focus = focusForRoll(roll);
+  // Nobody in the journal yet: a "known face" event brings in someone new instead (test 2026-12-31 R13).
+  if (focus.pull === 'contact' && !(j.contacts || []).length) focus = ORACLE.eventFocus.find((e) => e.label === 'A stranger arrives') || focus;
   let subject = null;
   if (focus.pull === 'thread') subject = (pick(j.threads.filter((t) => t.status !== 'resolved')) || {}).title || null;
   if (focus.pull === 'contact') subject = (pick(j.contacts) || {}).name || null;
