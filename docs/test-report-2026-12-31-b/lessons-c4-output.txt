@@ -1,0 +1,9 @@
+New session offered 1
+New session offered 1
+session dividers 2
+G level check shown true Is the help still right for you? Now: Player. You can change this any time in Settings.  Novice — more help Player Veteran — less help Don’t ask again
+attack yes
+B fight won block true Side B is defeated. They are out of the fight, not dead. To make it lasting (death or maiming), the winners pay 2 Momentum.  Make it lasting (2 Momentum)End the fight
+B filled buttons after the win [ 'End the fight', 'Next round' ]
+B side tags after the win [ 'Side A | YOURS | 1 | Add', 'Side B | 1 | TO ACT | Add' ]
+page errors []

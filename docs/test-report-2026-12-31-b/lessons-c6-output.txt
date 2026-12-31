@@ -1,0 +1,2 @@
+checkboxes 6 without a name 0
+[{"name":"Focus applies (Persuasion): each die 6 or under co","visible":true},{"name":"Spend 1 Determination: one automatic 1","visible":true},{"name":"Consortpositive","visible":true},{"name":"Bene Gesseritpositive","visible":true},{"name":"Dedicatedpositive","visible":true},{"name":"Devotedpositive","visible":true}]

@@ -1,0 +1,35 @@
+A first screen text "WELCOME TO IMPERIUM PLAYER\n\nTELL A STORY TOGETHER\n\nYou play one character in the Imperium. Say what they do; roll when it is risky.\n\nStart"
+B1 filled buttons — welcome ["Start","Learn to play"]
+B1 filled buttons — mode question []
+A set-the-scene text "PAUL ATREIDES\nSession 1 · Scene 1\nTable\nMOMENTUM\n0\nspare successes, shared\nTHREAT\n0\ntrouble that can be spent against you\nDETERMINATION\n1\nre-rolls from your beliefs\n\nSCENE 1\n\nSET THE SCENE\n\n1\nThe keywords\n\nStart from a Story Hook\nWhat is at stake?\nWhere are you?\nWho is here?\nWhat is in the way? (optional)\n\nEach die rolls an idea from the book’s Story Hook table. Tap it again to add homebrew words.\n\n2\nOpening — what do you expect to happen?\n\nJoin the keywords: where you are → who is there → what you want → what is in the way.\n\nJoin them for me\n\n3\nBegin\n\n Begin scene\n\nBegin scene rolls the scene check: does it go as your opening expects? (homebrew solo tool) Chaos 5 (how likely the scene goes off script, 1 calm to 9 wild).\n\nBegin without a check"
+B1 filled buttons — set the scene ["Begin scene"]
+A boxes with an idea die [{"box":"What is at stake?","die":true},{"box":"Where are you?","die":true},{"box":"Who is here?","die":true},{"box":"What is in the way?","die":true},{"box":"Opening — what do you expect to happen?","die":true}]
+E1 inputs under 16px — set scene []
+C7 Where box after reload "The spice silo, at dawn"
+B1 filled buttons — open scene []
+D2 twin buttons — open scene []
+B1 filled buttons — ritual skill/drive step []
+B2 roll result buttons ["18","19","Re-roll selected","Apply result"]
+B4 words before first button — roll result 9
+F3 roll result text "FAILUREⓘ\n\nUnderstand + Duty · TN 12 · Difficulty 1\n\n18\n19\n\n0 successes — you needed 1. 18 and 19 are over 12, so they miss.\n\n0\nof 1\nShort by 1\n\n0 successesfailed\n\nSucceed at a cost: bare success for +1 complication\nⓘ\n\nTap the dice you want to roll again, then Re-roll selected — 1 Determination re-rolls them all (1 left).\n\nRe-roll selected\nApply result"
+C2 roll saved after Apply (rollLog length) 1
+B1 filled buttons — after roll ["Add"]
+B4 words before first button — end menu 3
+B4 words before first button — end sheet 25
+C3 End sheet closed with Escape (after picking in-control): unchanged true
+B6 screen with a lasting-defeated character (simulated) "PAUL ATREIDES\nSession 1 · Scene 1\nTable\nMOMENTUM\n0\nspare successes, shared\nTHREAT\n0\ntrouble that can be spent against you\nDETERMINATION\n1\nre-rolls from your beliefs\nDefeated\n\nSCENE 1\n\nChaos 5\nTHE SPICE SILO, AT DAWN\n\nAt stake: Find the saboteur\n\nHERE\nGurney Halleck\nSomeone\nTHREADS\n?\nWhen to add a thread\nThread\nEdit\nStory so far\nThreads & people\n\nPaul arrives at the spice silo, at dawn. Gurney Halleck is here. Paul means to find the saboteur.\n\n Scene check: As expected — Play the scene the way you framed it.\n\nd10 9 vs Chaos 5 · homebrew solo tool\n\n✗\nPaul Atreides tried to figure out (Understand + Duty) — failure.\n\n18\n19\n0 successes · dice 12 or under succeed\nAdd\n1\nDecide\n2\nRoll or Write\n3\nSay"
+B6 verbs still enabled [false,false,false,false,false]
+C1 wizard after reload: text "PREP\nYOUR CHARACTER\nPaul Atreides\nOpen the sheet\n›\nCarry on your character\nYou were on step 1\nPlay an iconic\nReady-made characters\nRandom\nA ready-to-play character, picked at random\nCreate a House\nYour group’s home base\nRules library\nSearch any rule\nHow to play\nStart, sustain, end well\nLearn to play"
+C1 typed name kept false
+G3 tutorial screen "Rules\nHow to play\nLearn to play\nLEARN TO PLAY\n\nPick a hero for the lessons. Your own game and characters stay as they are.\n\n?\nHow the tutorial works\n\nA short tour of the game. You roll real dice rules, but the dice are set so each example works. Nothing here changes your saved characters.\n\nDuke Leto"
+E3 320px home: overflow / hidden shown / small inputs [0,[],0]
+E3 320px prep: overflow / hidden shown / small inputs [0,[],0]
+E3 320px sheet: overflow / hidden shown / small inputs [0,[],0]
+E3 320px rules: overflow / hidden shown / small inputs [0,[],0]
+E3 320px settings: overflow / hidden shown / small inputs [0,[],0]
+E3 320px tasks: overflow / hidden shown / small inputs [0,[],0]
+E3 320px conflict: overflow / hidden shown / small inputs [0,[],0]
+E3 320px tutorial: overflow / hidden shown / small inputs [0,[],0]
+G3 tutorial visit left data unchanged true
+page errors []
+EXIT 0

@@ -1,0 +1,4 @@
+before STEP 3 OF 9  1 2 3 4 5 6 7 8 9 SKILLS  Archetype set your base skills. Add 5 fre
+dialog Carry on with the character you were building? You had reached step 3.  Start again Carry on
+after STEP 3 OF 9  1 2 3 4 5 6 7 8 9 SKILLS  Archetype set your base skills. Add 5 fre | Duelist shown: false
+page errors []

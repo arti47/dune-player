@@ -1,0 +1,36 @@
+
+> imperium-player@0.1.0 bots:ux
+> play-bots ux
+
+✓ Total newbie · Open the app, pick a hero, start a scene, make your first roll and carry on: 11 taps, 7.3s, ease 100, 0 fail / 0 warn
+✓ Total newbie · Start a scene and write a line in the story: 9 taps, 5.9s, ease 100, 0 fail / 0 warn
+✓ Total newbie · Start a scene, then end it and see what changed: 12 taps, 7.7s, ease 100, 0 fail / 0 warn
+✓ Total newbie · Bring a Sardaukar into the scene, fight them, and attack once: 16 taps, 10.3s, ease 97, 0 fail / 5 warn
+✓ Total newbie · Look up what Momentum is: 3 taps, 2.3s, ease 100, 0 fail / 0 warn
+✓ Total newbie · Take the first tutorial lesson: 8 taps, 4.8s, ease 99, 0 fail / 3 warn
+✓ Total newbie · Roll a random character, look it over, and keep it: 5 taps, 3.3s, ease 99, 0 fail / 2 warn
+✓ Impatient tapper · Open the app, pick a hero, start a scene, make your first roll and carry on: 11 taps, 4.5s, ease 100, 0 fail / 0 warn
+✓ Impatient tapper · Start a scene and write a line in the story: 9 taps, 3.7s, ease 100, 0 fail / 0 warn
+✓ Impatient tapper · Start a scene, then end it and see what changed: 12 taps, 4.8s, ease 100, 0 fail / 0 warn
+✓ Impatient tapper · Bring a Sardaukar into the scene, fight them, and attack once: 16 taps, 6.4s, ease 99, 0 fail / 3 warn
+✓ Impatient tapper · Look up what Momentum is: 3 taps, 1.3s, ease 100, 0 fail / 0 warn
+✓ Impatient tapper · Take the first tutorial lesson: 8 taps, 3.1s, ease 100, 0 fail / 0 warn
+✓ Impatient tapper · Roll a random character, look it over, and keep it: 5 taps, 2.1s, ease 100, 0 fail / 0 warn
+✓ Rules veteran · Open the app, pick a hero, start a scene, make your first roll and carry on: 10 taps, 6.3s, ease 99, 0 fail / 1 warn
+✓ Rules veteran · Start a scene and write a line in the story: 9 taps, 5.7s, ease 100, 0 fail / 0 warn
+✓ Rules veteran · Start a scene, then end it and see what changed: 12 taps, 7.3s, ease 100, 0 fail / 0 warn
+✓ Rules veteran · Bring a Sardaukar into the scene, fight them, and attack once: 16 taps, 9.9s, ease 99, 0 fail / 3 warn
+✓ Rules veteran · Look up what Momentum is: 3 taps, 2s, ease 100, 0 fail / 0 warn
+✓ Rules veteran · Take the first tutorial lesson: 8 taps, 4.9s, ease 100, 0 fail / 0 warn
+✓ Rules veteran · Roll a random character, look it over, and keep it: 5 taps, 3.3s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Open the app, pick a hero, start a scene, make your first roll and carry on: 11 taps, 7.1s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Start a scene and write a line in the story: 9 taps, 5.8s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Start a scene, then end it and see what changed: 12 taps, 7.5s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Bring a Sardaukar into the scene, fight them, and attack once: 16 taps, 10.1s, ease 99, 0 fail / 3 warn
+✓ Large text (200%) · Look up what Momentum is: 3 taps, 2.1s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Take the first tutorial lesson: 8 taps, 4.8s, ease 100, 0 fail / 0 warn
+✓ Large text (200%) · Roll a random character, look it over, and keep it: 5 taps, 3.3s, ease 99, 0 fail / 1 warn
+
+Ease 100/100 · 0 fail · 21 warn · 0 budget(s) broken
+Report: bots/reports/ux/index.html
+EXIT 0

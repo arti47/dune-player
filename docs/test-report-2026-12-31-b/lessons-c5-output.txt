@@ -1,0 +1,11 @@
+C typed words kept anywhere after reload false
+C Write box after reopening ""
+D sheet tabs [
+  'Overview',
+  'Stats',
+  'Traits & assets',
+  'Advancement',
+  'Notes & log'
+]
+D Delete character found on tab Notes & log
+page errors []

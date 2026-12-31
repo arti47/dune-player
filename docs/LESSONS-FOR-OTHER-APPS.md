@@ -2,7 +2,7 @@
 
 A shared list that travels from app to app with `play-together-prompt.md` and the play-bots **game-tester**. The newest copy ships in play-bots (`templates/docs/`); `play-bots init` puts it in a project's `docs/` if it has none, and the tester merges new patterns in before each run. Each app played adds its lessons, so problems people catch (and bots miss) improve every app.
 
-**Apps so far:** Dragonbane player (coached games 2026-12-26 → 2026-12-30, the testing-guide checklist run and the bot checks) · Imperium Player (game-tester quick run 2026-12-31).
+**Apps so far:** Dragonbane player (coached games 2026-12-26 → 2026-12-30, the testing-guide checklist run and the bot checks) · Imperium Player (game-tester quick runs 2026-12-31, two).
 
 Each problem is written so it can be looked for in **any** app, not only the one it was found in.
 
@@ -157,6 +157,13 @@ Status: ✅ fixed (version) · ⏳ open.
 | 11 | Set the scene asks for the stakes after where and who | Stakes asked first | ✅ v0.156.0 |
 | 12 | No real-phone checklist before release | docs/REAL-PHONE-CHECKLIST.md | ✅ v0.156.0 |
 | 13 | The experience level is asked once and never checked again | Asked once after two sessions | ✅ v0.156.0 |
+| 14 | (second run, v0.156.0) Closing the attack dialog after rolling wrote nothing: a free re-roll in every fight | — | ⏳ |
+| 15 | After a win two filled buttons (End the fight, Next round), and the beaten side still said "To act" | — | ⏳ |
+| 16 | Words typed in the Write dialog were lost on reload | — | ⏳ |
+| 17 | Delete character only at the bottom of the fifth sheet card, not in the Characters list | — | ⏳ |
+| 18 | A person in the scene ("Captain Ruel") became their stat block's name ("House Soldier") in the fight | — | ⏳ |
+| 19 | When your own side lost, the screen pushed "End the fight"; Resist Defeat was two screens away | — | ⏳ |
+| 20 | Rules in data the engine never used: a talent's free die (Subtle Step), "advances between adventures only", complications in attacks | — | ⏳ |
 
 ---
 

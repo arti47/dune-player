@@ -1,0 +1,4 @@
+points 6
+types [ 'skill', 'focus', 'talent', 'assetPermanent', 'assetQuality' ]
+Buy advance enabled mid-adventure true | cost Cost 4 of 6 points
+purchased this adventure 1 | story lines with End adventure 0

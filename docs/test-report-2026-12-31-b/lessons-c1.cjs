@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => {
+  const br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route(/gstatic\.com/, (r) => r.abort()); const p = await ctx.newPage();
+  await p.goto('http://localhost:8417/index.html'); await p.waitForTimeout(700);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.evaluate(() => { location.hash = '#/prep'; }); await p.waitForTimeout(400);
+  await p.click('[data-bot="prep-tile"][data-bot-tile="New character"]'); await p.waitForTimeout(400);
+  await p.click('text=Next'); await p.waitForTimeout(400);
+  const cards = await p.$$('.wizard .option-card, .wizard button.opt');
+  console.log('step2 heading', await p.evaluate(() => document.querySelector('.wizard h2, .wizard h1')?.textContent));
+  const c = await p.$$('.wizard [role=radio], .wizard .option-card'); if (c[0]) await c[0].click(); await p.waitForTimeout(300);
+  await p.click('text=Next'); await p.waitForTimeout(400);
+  console.log('before reload', await p.evaluate(() => document.querySelector('.wizard')?.innerText.slice(0, 60)));
+  await p.screenshot({ path: 'c1-step3.png' });
+  await p.reload(); await p.waitForTimeout(900);
+  console.log('after reload', await p.evaluate(() => (document.querySelector('.wizard')?.innerText || 'NO WIZARD: ' + document.querySelector('#screen').innerText).slice(0, 80)));
+  console.log('draft keys', await p.evaluate(() => Object.keys(localStorage).filter((k) => /draft|wizard/i.test(k))));
+  await p.screenshot({ path: 'c1-after.png' }); await br.close();
+})();

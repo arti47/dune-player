@@ -1,0 +1,21 @@
+step2 heading Archetype
+before reload STEP 3 OF 9
+
+1
+2
+3
+4
+5
+6
+7
+8
+9
+SKILLS
+
+Archetype set your ba
+after reload NO WIZARD: Carry on your character
+You were on step 3
+Play an iconic
+Ready-made 
+draft keys [ 'imperium.wizardDraft' ]
+EXIT 0

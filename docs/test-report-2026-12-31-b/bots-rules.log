@@ -1,0 +1,17 @@
+
+> imperium-player@0.1.0 bots:rules
+> play-bots rules
+
+… dice (3 checks × 600 rolls)
+… 19 worked examples and edge cases
+… random states
+… planted changes to the game's numbers
+
+0 fail · 0 warn
+
+Rules coverage: 15 of 73 rules checked in this run (21%) · 48 checked but not exercised · 6 manual · 4 gaps
+    not exercised: succeed-at-cost, buy-dice-threat, threat-start, determination-cap, determination-gate, determination-auto1, determination-reroll, determination-start, determination-declaration, determination-extra-action, determination-earn, statement-recovery … +36
+    gaps: defeat-minor-npc, advance-asset-permanent, asset-cap, supporting-characters
+    57 rules cite no page number
+Report: bots/reports/rules/index.html
+EXIT 0

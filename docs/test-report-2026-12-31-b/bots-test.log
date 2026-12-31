@@ -1,0 +1,997 @@
+
+> imperium-player@0.1.0 test
+> node tests/run.mjs
+
+— File presence —
+  ✓ index.html
+  ✓ styles.css
+  ✓ manifest.json
+  ✓ service-worker.js
+  ✓ icon.svg
+  ✓ data.js
+  ✓ data-npcs.js
+  ✓ data-pregens.js
+  ✓ data-sand-and-dust.js
+  ✓ data-great-game.js
+  ✓ data-power-and-pawns.js
+  ✓ data-masters-of-dune.js
+  ✓ data-fall-of-imperium.js
+  ✓ firebase-config.js
+  ✓ database.rules.json
+  ✓ README.md
+  ✓ CLAUDE.md
+  ✓ src/core.js
+  ✓ src/ui.js
+  ✓ src/rules.js
+  ✓ src/derived.js
+  ✓ src/settings.js
+  ✓ src/store.js
+  ✓ src/sync.js
+  ✓ src/wizard.js
+  ✓ src/roller.js
+  ✓ src/cite.js
+  ✓ src/content.js
+  ✓ src/sheet.js
+  ✓ src/combat.js
+  ✓ src/gm.js
+  ✓ src/house.js
+  ✓ src/tutorial.js
+  ✓ src/screens.js
+  ✓ src/router.js
+  ✓ src/main.js
+  ✓ src/hubs.js
+  ✓ src/feed.js
+  ✓ src/ritual.js
+  ✓ src/palette.js
+— Service worker cache discipline —
+  ✓ CACHE_VERSION present
+  ✓ SW shell lists index.html
+  ✓ SW shell lists styles.css
+  ✓ SW shell lists manifest.json
+  ✓ SW shell lists icon.svg
+  ✓ SW shell lists data.js
+  ✓ SW shell lists data-npcs.js
+  ✓ SW shell lists data-pregens.js
+  ✓ SW shell lists data-sand-and-dust.js
+  ✓ SW shell lists data-great-game.js
+  ✓ SW shell lists data-power-and-pawns.js
+  ✓ SW shell lists data-masters-of-dune.js
+  ✓ SW shell lists data-fall-of-imperium.js
+  ✓ SW shell lists firebase-config.js
+  ✓ SW shell lists src/core.js
+  ✓ SW shell lists src/ui.js
+  ✓ SW shell lists src/rules.js
+  ✓ SW shell lists src/derived.js
+  ✓ SW shell lists src/settings.js
+  ✓ SW shell lists src/store.js
+  ✓ SW shell lists src/sync.js
+  ✓ SW shell lists src/wizard.js
+  ✓ SW shell lists src/roller.js
+  ✓ SW shell lists src/cite.js
+  ✓ SW shell lists src/content.js
+  ✓ SW shell lists src/sheet.js
+  ✓ SW shell lists src/combat.js
+  ✓ SW shell lists src/gm.js
+  ✓ SW shell lists src/house.js
+  ✓ SW shell lists src/tutorial.js
+  ✓ SW shell lists src/screens.js
+  ✓ SW shell lists src/router.js
+  ✓ SW shell lists src/main.js
+  ✓ SW shell lists src/hubs.js
+  ✓ SW shell lists src/feed.js
+  ✓ SW shell lists src/ritual.js
+  ✓ SW shell lists src/palette.js
+  ✓ SW install has no auto skipWaiting (waits for the update prompt)
+  ✓ main.js drives the update prompt (SKIP_WAITING message + controllerchange reload)
+  ✓ modal() names the dialog: role=dialog + aria-modal + aria-labelledby from heading fallback
+  ✓ confirmModal + promptModal pass labelledBy from their message; prompt input is aria-labelledby
+  ✓ hidden file inputs carry an aria-label (MD import + JSON backup import)
+— Data invariants (ledger 0a) —
+  ✓ 5 skills
+  ✓ 5 drives
+  ✓ Every skill has a substantive description (≥40 chars)
+  ✓ Discipline description covers authority over others (not just self-control)
+  ✓ Every drive has a substantive description (≥40 chars)
+  ✓ Power drive description names the ego
+  ✓ Focus examples: battle 13
+  ✓ Focus examples: communicate 19
+  ✓ Focus examples: discipline 9
+  ✓ Focus examples: move 14
+  ✓ Focus examples: understand 27
+  ✓ Difficulty ladder 0–5
+  ✓ Dice pool 2 base / 5 max / buy 1,2,3
+  ✓ Momentum cap 6, decay 1/scene
+  ✓ Momentum spends ≥ 9
+  ✓ Threat spends ≥ 7
+  ✓ Threat: starts at 2 per player + 5 generation rules (3 player, 2 GM), each well-formed
+  ✓ Determination: start 1, cap 3, 4 spends
+  ✓ Complication buy-off = 2 Threat
+  ✓ Opposed test: defender first, tie to active
+  ✓ Extended task base 2 points
+  ✓ 5 conflict types
+  ✓ Conflict attack skills duel/skirmish/warfare=battle, espionage=move, intrigue=communicate
+  ✓ Asset cap 5, created-in-play Quality 0
+  ✓ Advancement: max 1/adventure, drives never by points
+  ✓ Advancement earn triggers named (Pain/Failure/Peril/Ambition/Impressing the Group)
+  ✓ Advancement: Peril earns at GM spending 4+ Threat at once (p.138 main text, not the p.139 sidebar)
+  ✓ House enemy Hatred d20: Dislike 1–5 / Rival 6–10 / Loathing 11–15 / Kanly 16–20
+  ✓ House enemy Reason d20: 10 rows Competition→No Reason on 2-wide ranges
+  ✓ Supporting characters: minor skills 6/5/5/4/4, drive 4–8 typ 5; notable skills 7/6/5/5/4, drives 7&6
+  ✓ Supporting characters: 5 uncontrolled actions incl. Sacrifice; notable limit 5/adventure
+  ✓ Sandworm riding 4/8/12/16
+  ✓ Lifecycle: scene end includes momentum decay
+— Data invariants (ledger 0b) —
+  ✓ 20 archetypes (incl. Smuggler + Strategist, added from owner’s book)
+  ✓ Smuggler = Move/Battle (Pilot, Unobtrusive · Subtle Step); Strategist = Understand/Battle (Kanly, Strategy · Master-at-Arms)
+  ✓ Every archetype has primary+secondary skill ids
+  ✓ Every archetype suggests ≥1 focus and ≥1 talent
+  ✓ Every archetype has a description + drive suggestions (valid drive ids)
+  ✓ Every faction suggested-archetype now resolves to a real archetype
+  ✓ Every archetype supplies exactly 2 suggested focuses + a talent + 2 drive suggestions (wizard pre-fill)
+  ✓ Every faction template has a description; faction intro present
+  ✓ 5 faction templates, each with trait + mandatory talents
+  ✓ Creation constants: 6/5/4 +5 cap 8; drives 8/7/6/5/4; 4 focuses; 3 talents; 3 assets
+— Data invariants (ledger 0c) —
+  ✓ 55 talents (real count)
+  ✓ Every talent has a name and effect
+  ✓ Every talent has an auto descriptor or explicit null
+  ✓ Faction talents: BG 4, Mentat 5, Suk 3, Guild 3, Fremen 1
+  ✓ Voice: max 3 auto-successes via Threat
+  ✓ Specialist: +2 cap, category-restricted, repeatable
+  ✓ Every archetype-suggested talent resolves to a catalog entry (after normalization)
+  ✓ Faction mandatory talents resolve to catalog entries (Foreknowledge = known gap)
+— Data invariants (ledger 0d: assets + wealth) —
+  ✓ 100 assets (Chapter 7 completeness pass)
+  ✓ Every asset: name, valid category, tangible ∈ {true,false,either}, numeric quality
+  ✓ Chapter 7 additions present (Lasgun/Maula Pistol/Kindjal/Heighliner/Truthsayer Drug/…)
+  ✓ Troop Quality ladder: Conscript 0 · Shield Infantry 1 · Specialist 2 · Elite 3 (3–4) · Fedaykin 4 · Sardaukar 4
+  ✓ Crysknife baseline Quality 1
+  ✓ Ornithopter flagged fast; shields flagged defensive
+  ✓ Every category has ≥1 asset
+  ✓ Wealth ladder tiers 0–5
+  ✓ Wealth: personal ornithopter at tier 4, ½-point over-buy rule
+— Data invariants (ledger 0d: core House scaffolding) —
+  ✓ 4 core House types
+  ✓ 9 core House domains
+  ✓ House scope note points numeric economy to The Great Game
+— Data invariants (ledger 0d: T18–T21 core House lists) —
+  ✓ Homeworld: 6 option categories, each non-empty
+  ✓ 13 House roles, each with id + name + duty, Ruler present
+  ✓ Enemy Hatred: 4 degrees on d20 covering 1–20; Dislike = +1 Difficulty
+  ✓ Enemy Reasons: 10 entries (incl. "No Reason" 19–20), full d20 coverage
+  ✓ House traits: 3 reputation examples + domain-trait note referencing domains
+  ✓ Enemy count tied to House type: Nascent 0 · Minor 1 · Major 2 · Great 3 (principal + host), with rival types
+— Data invariants (Great Game houseManagement subsystem: T16/T17 numeric) —
+  ✓ greatGame subsystem lists houseManagement
+  ✓ House skill arrays: Nascent 6/5/5/4/4 · Minor 7/6/6/5/4 · Major 8/7/6/5/4 · Great 9/8/7/6/5
+  ✓ Great Game keeps only the economy (no domainCounts / startingThreat / domainDetails here)
+  ✓ Skill-array keys match the 4 core House type ids
+  ✓ Subtype income: Machinery P 12R/32W, Expertise P 6R/44W, Workers P 8R/40W
+  ✓ Category modifiers: societal P −3R/+8W, tangible P +3R/−6W
+  ✓ Modifier groups partition all 9 core domains, disjoint
+  ✓ Income minimum floor 2R/10W
+  ✓ Income formula sample: Military(tangible) primary Machinery = 15R/26W; floor applies to Understanding(societal) secondary = 2R/26W
+  ✓ Every asset subtype has primary + secondary income (default subtype always yields income)
+— Great Game example Houses of the Landsraad (crunch-only reference) —
+  ✓ 18 example Houses extracted
+  ✓ Every example House has 2–3 traits, colors, crest, ≥1 primary + ≥1 secondary domain
+  ✓ Every domain entry uses a valid subtype + has a paraphrased note
+  ✓ type, when set, is one of the 4 core House types
+  ✓ Spot-check: Atreides Great, Honorable/Popular, pundi-rice primary Farming(produce)
+  ✓ Spot-check: Wydras 3 traits, Espionage(understanding) primary
+— Great Game House Management subsystem (T36) —
+  ✓ Session has the 6-step yearly loop (News→…→End of Year)
+  ✓ Starting status by type: Nascent 15 · Minor 25 · Major 45 · Great 65
+  ✓ 6 status levels, Respected has no modifier, Dangerous generates Threat
+  ✓ NPC House Hatred→Drive: Ambivalent 4 … Kanly 8
+  ✓ Space by type: Nascent 10 · Minor 35 · Major 60 · Great 100; primary 25 / secondary 10
+  ✓ Military Power ladder 0–5 with upkeep 0/5/10/20/30/50
+  ✓ Skill upkeep: 8→8W, 9→12W, 10→24W
+  ✓ 21 construction, 24 boon, 12 personal ventures
+  ✓ Ventures: 2/session, +3 unused, extra dice 5/10/15
+  ✓ Events by status: Dangerous Opp 1–8 / Crisis 13–20; Respected Crisis 16–20
+  ✓ 10 opportunities + ≥9 crises; Convenient Misfortune at 19–20
+  ✓ End-of-year Wealth theft: 1–7 none, 20 loses 20; ascension has 3 transitions
+  ✓ Income corroborated: Machinery P 12R/32W, Expertise P 6R/44W, floor 2R/10W
+— House Management tracker (src/house.js pure logic) —
+  ✓ domainIncome floors: societal secondary Understanding = 2R (3−1) / 26W (22+4)
+  ✓ domainIncome: tangible primary Machinery = 15R (12+3) / 26W (32−6)
+  ✓ resolveCategory tolerates non-canonical labels (Logistics→tangible, Farming/Industrial→tangible, Artistic→societal)
+  ✓ skillUpkeepFor ladder: 4→0, 6→2, 7→4, 8→8, 9→12, 10→24
+  ✓ statusLevel: Major 45→Respected, Major 75→Problematic, Great 95→Dangerous, Nascent 15→Weak (Minor band)
+  ✓ instantiateExampleHouse(Atreides): Great, skills 9/8/7/6/5, status 65, income treats domains
+  ✓ computeUpkeep sums skill upkeep + level costs (Atreides Great, default upkeep = 10 Life + skills)
+  ✓ normalizeHouse management defaults incomeCollected + upkeepPaid to false (once-per-year guards)
+  ✓ normalizeHouse preserves a set upkeepPaid flag
+— Core House domain detail + starting Threat (Core Rulebook House chapter) —
+  ✓ Core starting Threat per player: Nascent 0 · Minor 1 · Major 2 · Great 3
+  ✓ Core domain counts: Nascent 0/1 · Minor 1/1 · Major 1/2 · Great 2/3
+  ✓ Starting-Threat & domain-count keys match the 4 core House type ids
+  ✓ Core houseDomainDetails covers all 9 domains
+  ✓ Every domain has a description + an example list for all 5 subtypes
+  ✓ Core subtypeDefs describe all 5 subtypes; domainGuidance has intro/primary/secondary
+  ✓ Great Game subtypeIncome keys match the 5 core subtype ids
+  ✓ Core "Rival House enters" Threat spend describes the enemy-House appearance (in person or rumor)
+— Data invariants (ledger 0e: T27 NPC tier recipes) —
+  ✓ Tier recipes present for minor/notable/major
+  ✓ General: NPCs add/spend 3 Threat for a Determination effect, use Threat not Momentum
+  ✓ Minor: skills 6/5/5/4/4, single drive 4–8 (typ 5), 1 focus, 0–1 talent, one-hit defeat
+  ✓ Notable: skills 7/6/5/5/4, drives 7&6 rest 5, 1 statement, 3 focuses, 1–2 talents, extended-task defeat
+  ✓ Major: drives 8/7/6/5/4, skills base 4 + 11 free cap 8, 3–5 focuses, 2–4 talents
+— Data invariants (ledger 0e: T28 generic stat blocks + special abilities) —
+  ✓ 6 NPC special abilities incl. Proficiency & Additional Threat Option
+  ✓ 25 generic archetype stat blocks, unique ids
+  ✓ Every stat block: 5 skills (4–8), 5 drives (4–8), ≥1 trait, ≥1 focus, ≥1 talent
+  ✓ Every focus references a valid skill id
+  ✓ Every statement key is a valid drive id present on the block
+  ✓ Tier inference: skill-8 blocks are Major, others Notable (4 Majors: RevMother, Fremen Elder/Warrior, Sardaukar)
+  ✓ Sardaukar: Battle 8, Duty 8 statement, 5 signature assets
+  ✓ Merchant prints its assets (Information Network, Ornithopter, Warehouse) — retrieval-gap correction
+  ✓ T28 audit spot-checks vs owner transcriptions (2026-07-10): RevMother Understand 8/faith stmt · Water Seller Battle 2 · Fremen Warrior Battle 8/Faith 8 · Tleilaxu Master Justice 3/Understand 7 · Sardaukar Duty 8/Battle 8
+— Data invariants (ledger 0e: T29 iconic stat blocks) —
+  ✓ 12 iconics (incl. Paul, owner-transcribed), unique ids
+  ✓ All 12 iconics complete: full 5 skills + 5 drives (4–8), ≥1 statement, ≥1 talent
+  ✓ Rabban owner-transcribed stats: Battle 7 / Power 8 / 3 statements; Fenring: Move 8 / Power 8
+  ✓ Paul owner-transcribed stats: Truth 8, Battle 6, 7 focuses, Voice + Prana-Bindu Conditioning
+  ✓ Feyd owner-transcribed stats differ from Rabban (conflation resolved): Move 7, Comm 6, Understand 6, Short Blades
+  ✓ Merchant assets present (owner-confirmed): Information Network, Ornithopter, Warehouse
+  ✓ T29 iconic audit spot-checks: Leto/Gurney/Thufir/Duncan/Feyd/Fenring/Stilgar/Liet skills+drives+talents
+  ✓ Iconic statements/focuses reference valid drive/skill ids
+  ✓ Leto: Duty 8 with 3 statements; Duncan: Battle 8 & Discipline 8
+— Data invariants (ledger 0e: T30 iconic pregens) —
+  ✓ 12 pregens (all iconics complete: Paul/Rabban/Fenring/Feyd all included)
+  ✓ Every pregen: name, 5 skills, 5 drives, ≥1 statement, ≥1 talent, Determination 1 (PC rule)
+  ✓ Drive statements carry {text, challenged:false}; talents/traits carry source
+  ✓ Pregen round-trips through normalizeCharacter with a working target number
+— Data invariants (ledger 0e: T31 story hooks + T32 enemy generator) —
+  ✓ Story Hook Generator: d20, 5 columns × 5 entries, 5 ranges covering 1–20
+  ✓ Story hook index maps d20 → 0..4 (floor((roll−1)/4)); roll 20 → last entry
+  ✓ T32 enemy generator ready: houseEnemies is a rollable d20 table
+— Data invariants (ledger T39: creation guidance) —
+  ✓ Drive-statement examples for all 5 drives (≥6 each)
+  ✓ Drive-statement writing tips present
+  ✓ Ambition themes for all 5 drives
+  ✓ Appearance + relationship prompts present (6 each)
+  ✓ Ambition intro + change rule present; change rule cites the <6 threshold
+  ✓ Every focus example has a description
+— Data invariants (ledger T40: creation in play) —
+  ✓ Creation-in-play has all 7 define options
+  ✓ Define-option use counts: trait 1 · skills 3 · focuses 2 · talents 2 · drives 4 · ambition 1 · assets 2
+  ✓ Drive-importance table maps 1st–5th → 8/7/6/5/4 (matches the creation array)
+  ✓ Creation-in-play skill base = primary 7 / secondary 6 / rest 4 (distinct from planned 6/5)
+  ✓ Creation-in-play notes cover the Determination grant + no-challenge-until-complete rules
+— Creation rules from the Core Ch.3 text (focuses / talents / drive-ranking) —
+  ✓ Focus creation requires ≥1 on primary AND ≥1 on secondary
+  ✓ Bound talents carry a valid pick (skill/drive/assetCategory)
+  ✓ Bold is skill-bound · The Reason I Fight is drive-bound · Specialist is category-bound
+  ✓ Creation step notes cover skills/focuses/talents/drives
+  ✓ Focuses note states the secondary-skill requirement; talents note explains repeatable skill picks
+  ✓ Drive-ranking has all 10 unique pairs of the 5 drives
+  ✓ Each drive appears in exactly 4 comparisons
+  ✓ rankDrivesFromComparisons orders by wins (head-to-head tie-break)
+— Derived module invariants —
+  ✓ Target number = skill + drive (6+8=14)
+  ✓ Normalized character has all 5 skills ≥4
+  ✓ Determination clamps to cap 3
+  ✓ hasSupportingStatement: true only with an unchallenged statement
+  ✓ canSpendDetermination: needs Determination ≥1 AND a supporting statement (Declaration/Extra action §3.1)
+  ✓ STATEMENT_MIN_DRIVE is 6 (lowest statement-bearing creation rating)
+  ✓ recoverStatementByDriveShift: 8→7 swaps with 7→8, statement kept (≥6), no promotion
+  ✓ recoverStatementByDriveShift: 6→5 loses its statement; the promoted 5→6 drive needs one
+  ✓ recoverStatementByDriveShift: lowest drive has no −1/+1 route (null)
+  ✓ Asset cap: base 5; +2 with Specialist; +3 with Specialist+Improved Resources
+— House normalization (Phase 1 House wizard) —
+  ✓ normalizeHouse(null) → null
+  ✓ normalizeHouse back-fills homeworld/banner/arrays and preserves fields
+  ✓ normalizeHouse keeps Great Game numeric fields when present
+— Store JSON export/import (Phase 2) —
+  ✓ exportAll includes app tag + characters + pools
+  ✓ importAll rejects a foreign file
+  ✓ importAll round-trips characters + pools + normalizes
+— Phase 5 foundation: campaigns, roles, join codes (local-first) —
+  ✓ makeJoinCode → 3 distinct hyphenated words
+  ✓ deviceUid is stable across calls
+  ✓ createCampaign builds §7 shape (meta + members) with me as owner + GM
+  ✓ myRole/isGM/isOwner reflect membership
+  ✓ party() lists members with isMe/isOwner flags
+  ✓ setMyRole/DisplayName/Character patch my member (character name stored)
+  ✓ canManageParty true for the owner even as a player; party lists 2
+  ✓ renameMember (owner → other) updates the member
+  ✓ setMemberRole (owner → other) makes them GM
+  ✓ removeMember (owner → other) drops the member
+  ✓ a player cannot make themselves GM (setMyRole refuses)
+  ✓ exportAll carries the campaign; importAll restores it
+  ✓ leaveCampaign clears the local campaign + membership
+  ✓ rules: a player cannot make themselves GM
+  ✓ rules: a player may update their own entry as a player, or leave
+  ✓ rules: a new member may join as a player, not as GM
+  ✓ rules: the owner and a GM may make a member GM
+  ✓ rules: a GM keeps GM when updating their own entry
+  ✓ rules: a player cannot edit another member
+  ✓ rules: a role must be player or gm
+  ✓ rules: only a GM may write Threat
+  ✓ rules: only the campaign owner may point a join code at it
+  ✓ rules: a stranger cannot repoint or delete someone else's join code
+  ✓ cloudEnabled() reflects the FIREBASE_ENABLED flag
+  ✓ cloud mode: firebaseConfig includes a non-empty databaseURL
+  ✓ Firebase SDK is referenced only in cloud.js (isolated adapter)
+  ✓ sync.js loads cloud.js via dynamic import (local mode never statically imports Firebase)
+  ✓ cloud.js exports initCloud + joinByCode (the adapter surface)
+  ✓ joinByCode resolves via the joinCodes index (not a campaigns-collection query)
+  ✓ cloud.js migrates a pre-auth campaign uid (device id → auth uid) on connect
+  ✓ database.rules.json exposes joinCodes/{code} (authed read+write) for join lookup
+— Roll log: delete one / clear all —
+  ✓ appendRoll stacks newest-first
+  ✓ deleteRollAt removes exactly that entry
+  ✓ deleteRollAt ignores an out-of-range index
+  ✓ clearRollLog empties the log
+— Character Markdown export / import (round-trip + reject) —
+  ✓ characterToMarkdown renders readable headings + a data island
+  ✓ characterFromMarkdown round-trips the character losslessly
+  ✓ characterFromMarkdown rejects a Markdown file with no data island
+  ✓ importCharacterMarkdown saves under a fresh id (not the source id)
+— Dice engine invariants (roller: evaluateDice) —
+  ✓ Nat 1 crits (2 successes) even at low TN
+  ✓ Nat 20 = complication, 0 successes
+  ✓ Focus crits a die ≤ skill rating (5 ≤ 6 → 2 successes)
+  ✓ Success ≤ TN without focus crit is 1 success (12 ≤ 14, > skill 6)
+  ✓ Pool [1,20,5,12] focus tn14 skill6 → 5 successes, 1 complication
+  ✓ Without focus, a die ≤ skill but > … only crits on nat 1
+  ✓ Complication range: default (no threshold) fires only on 20
+  ✓ Complication range: Risky (threshold 19) fires on 19 and 20
+  ✓ Complication range: Treacherous (threshold 16) fires on 16–20
+  ✓ DATA.complications.ranges: Normal 20 … Treacherous 16, thresholds 20/19/18/17/16
+  ✓ DATA.complications.succeedAtCost: +1 complication for a 0-Momentum bare success
+  ✓ Roller wires complication range (compThreshold → evaluateDice) + succeed-at-a-cost (bare success = diff, 0 Momentum)
+— Talent automation descriptors (roller: difficultyDelta + rerollOne) —
+  ✓ Nimble: difficultyDelta −2 on move
+  ✓ Masterful Innuendo: difficultyDelta +1 on communicate
+  ✓ Ransack: difficultyDelta −1 on understand, costs +2 Threat
+  ✓ Constantly Watching: difficultyDelta −2, no skill restriction
+  ✓ Bold: rerollOne when dice bought with Threat, pick skill
+  ✓ Cautious: rerollOne when dice bought with Momentum, pick skill
+  ✓ Prana-Bindu Conditioning: rerollOne on move/discipline
+  ✓ The Reason I Fight: rerollOne on battle using picked drive
+  ✓ Other Memory: autoSuccesses count 3, no skill restriction
+  ✓ Cool Under Pressure: determinationAutoSucceed, 0 Momentum, pick skill
+  ✓ Calculated Prediction: testForPredictions, Understand D4, +1 per 2 Momentum
+— Phase 3 remaining: Architect mode, opposed/assist, T38 citations —
+  ✓ cite slug: title → stable rule id
+  ✓ Roller: Architect mode uses House skill + personal drive
+  ✓ Roller: opposed tie goes to active (successes >= Difficulty)
+  ✓ Roller: assist successes gated on leader ≥1 (leaderOwn)
+  ✓ Roller: opposed failure banks shortfall as defender Momentum
+  ✓ Roller: cites the rules library (T38)
+  ✓ Every cite() target (roller/combat/sheet) is a real rules card
+  ✓ T38 rules library covers every §3 mechanic
+— Phase 4: scene/adventure lifecycle engine (§3.17) —
+  ✓ endScene: Momentum decays by 1 (4→3)
+  ✓ endScene: temporary asset expired, permanent kept
+  ✓ endScene: Resist Defeat reset
+  ✓ endScene: challenged statement NOT auto-recovered at scene end
+  ✓ endScene undo: restores Momentum + temp asset + resist flag
+  ✓ endAdventure: Determination resets to start (1)
+  ✓ endAdventure: challenged statement recovers
+  ✓ endAdventure: advance-purchase gate resets
+  ✓ endAdventure: temporary asset expired
+  ✓ endAdventure undo: restores Determination + statement + gate
+  ✓ startAdventureDetermination: base 1, +1 with Unquestionable Loyalty (cap 3)
+— Phase 4: advancement cost formulas (§3.10) —
+  ✓ Skill advance: 10 + 1 per previous (0→10, 2→12)
+  ✓ Focus advance: number of focuses owned (0→0, 4→4)
+  ✓ Talent advance: 3 × talents owned (0→0, 2→6)
+  ✓ Asset permanent: flat 3
+  ✓ Asset Quality +1: 3 × current Quality (Q2→6)
+  ✓ Retrained cost halves, rounds up (12→6, 11→6)
+  ✓ Advancement calc numbers live in DATA (no hardcode)
+  ✓ normalizeCharacter back-fills advancement.skillsAdvanced []
+— Phase 4: extended tasks + defeat/recovery (§3.1/§3.7/§3.8) —
+  ✓ scoreExtendedTask: base 2 + Quality + Momentum − complication, floored
+  ✓ Defeat numbers in DATA: hit base 2, recovery base 4, resist 1 Momentum, lasting 2, stabilize Diff 2
+  ✓ normalizeCharacter back-fills state.stabilized = false
+  ✓ getTasks/saveTasks round-trips
+— Phase 4: local conflict helper (§3.12 initiative) —
+  ✓ opposingSide flips a↔b
+  ✓ defeatRequirementFor: duel → Battle rating; espionage → Discipline rating; unknown → 0
+  ✓ attackDialog replaceChildren is nullish-filtered (no stray "null")
+  ✓ startConflict: round 1, 2 zones, side A opens
+  ✓ takeTurn passes initiative to the opposing side + marks acted + records last actor
+  ✓ Keep the Initiative keeps the same side + sets keptInitiative
+  ✓ Keep the Initiative cannot be used twice in a row (passes instead)
+  ✓ nextRound: round+1, acted flags cleared, the OPPOSING side opens by default (§6)
+  ✓ nextRound(keepOpener=true): the last actor’s own side opens (paid 2)
+— Phase 2: Creation-in-Play interactive tracker (T40) —
+  ✓ normalizeCharacter back-fills creationInPlay (inactive, 7 used counters at 0)
+  ✓ normalizeCharacter merges partial creationInPlay.used without losing keys
+  ✓ creationInPlay options: all 7 known ids with positive uses
+  ✓ wizard stepsFor: complete mode = 8 rules steps + Review, inPlay mode = Concept+Archetype only
+  ✓ buildCharacterInPlay starts an incomplete, active creation-in-play character
+  ✓ buildCharacterInPlay: fixed faction grants trait + mandatory talent at creation
+— Phase 6: GM screen rollable-table helpers (§3.16) —
+  ✓ storyHookIndex maps d20 to 0–4 by 1–4/5–8/9–12/13–16/17–20
+  ✓ Every story-hook column has an entry for all 20 rolls
+  ✓ rowForRoll resolves Hatred degrees + all 20 Reason rolls
+  ✓ NPC compendium spans 25 archetypes + 12 iconics
+— Phase 6: expansion crunch merge + CHOAM (The Great Game, T33) —
+  ✓ data-great-game: 1 CHOAM faction template + 12 CHOAM talents (7 agent + 5 director) + focuses
+  ✓ CHOAM mandatory talent (Hand of CHOAM) exists in the CHOAM talent set
+  ✓ CHOAM suggested archetypes all resolve to real core archetypes
+  ✓ Master of Coin automates a conditional single-die re-roll (Understand/Communicate)
+  ✓ greatGame OFF: CHOAM faction + talents excluded from the effective set
+  ✓ greatGame ON: CHOAM faction + talents merged in; findTalent resolves CHOAM talents
+— Sand and Dust: Fremen + Spice (T33) —
+  ✓ 6 Fremen archetypes, all faction:fremen with primary/secondary skills
+  ✓ Fremen + Spice talents present (Crysknife Master, Water Wisdom, Spice Lore, Foresight)
+  ✓ 16 Fremen focuses with valid skill ids
+  ✓ Fremen life-events d20 table covers all 20 rolls
+  ✓ Spice asset + addiction trait present
+  ✓ sandAndDust OFF: Fremen archetypes + talents excluded
+  ✓ sandAndDust ON: Fremen archetype + talent + focus merged in
+— Power and Pawns: court factions + Guild + political + new drives (T33) —
+  ✓ 4 faction templates (Sardaukar, Face Dancer, Ginaz Cadet, Ginaz Swordmaster)
+  ✓ Face Dancer has TWO mode:all mandatory talents, both present in the talent set
+  ✓ Ginaz Cadet has no forced mandatory (empty options)
+  ✓ 6 Guild archetypes (faction:guildAgent) with valid skills
+  ✓ Talent set spans Sardaukar/FaceDancer/Mentat/Swordmaster/Suk/Guild/political (≥60), names unique
+  ✓ No Power-and-Pawns talent name collides with a core talent
+  ✓ 14 Guild focuses + 5 Suk assets + 6 new drives
+  ✓ powerAndPawns OFF: court factions + talents excluded
+  ✓ powerAndPawns ON: Sardaukar + Face Dancer factions, Guild archetypes, talents merged
+— The Great Game: CHOAM Director talents + planet generator (T33/T36) —
+  ✓ 5 CHOAM Director talents present (faction:choamAgent)
+  ✓ Planet generator: 4 d20 tables, each with 20 entries
+  ✓ No Great Game talent name collides with a core talent
+— Expansion NPC stat blocks (T35) —
+  ✓ Sand and Dust: 19 NPC stat blocks, all well-formed
+  ✓ Power and Pawns: 10 NPC stat blocks, all well-formed
+  ✓ Expansion NPC ids are unique
+  ✓ Spot-check: Fremen Infiltrator + Guild Navigator numbers
+  ✓ expansionNpcs OFF: no expansion NPCs when toggles off
+  ✓ expansionNpcs ON: 29 merged (19 S&D + 10 P&P), Fremen Infiltrator present
+— Alternative drives: merge + swapped-drive character integrity —
+  ✓ drives merge: standard 5 only when powerAndPawns off
+  ✓ drives merge: alternative drives appear when powerAndPawns on (Hate resolves + statements)
+  ✓ driveName falls back gracefully for an unknown id
+  ✓ normalizeCharacter preserves a swapped drive set (no re-added Duty)
+  ✓ target number works with a swapped-in drive (Battle 6 + Hate 8 = 14)
+— Onboarding tutorial (Phase 7: src/tutorial.js) —
+  ✓ Seven lessons defined (six core + gated solo); every one has id/title/summary
+  ✓ All lessons available with beats (core six + solo)
+  ✓ conflict + lifecycle lessons build well-formed beats (title + render fn each)
+  ✓ create lesson: 3 well-formed beats + hand-off finish (onFinish launches the real wizard, finishLabel set)
+  ✓ firstTest lesson builds 5 stepped beats from a pregen sandbox, each with a title + render fn
+  ✓ pools lesson builds 5 stepped beats (Momentum/Threat/Determination widgets)
+  ✓ drives lesson builds 5 stepped beats (challenge/recover widget)
+  ✓ tutorial.js uses the null-filtering setKids helper, not raw wrap.replaceChildren
+  ✓ Settings.tutorial() defaults to unseen / no lessons / no pregen
+  ✓ markLessonDone appends (dedups), setTutorial persists seen + pregenId, restartTutorial clears
+— Oracle idea generator (data-oracle.js) —
+  ✓ 4 tables, each 100 words
+  ✓ 400 words all distinct across tables
+  ✓ tables labeled Action/Descriptor/Event/Lore
+  ✓ every lore word has a gloss
+  ✓ every lore gloss is under 14 words
+  ✓ Meaning Tables button gated by Settings.oracle() in the Journal
+  ✓ meaning tables append the spark to the current scene notes
+— Visual layer: icons, dice, meters, fonts —
+  ✓ icon set covers every nav route + game concepts
+  ✓ icons are currentColor + aria-hidden unless labelled
+  ✓ nav uses SVG icons, no emoji glyphs
+  ✓ fonts self-hosted + cached offline
+  ✓ d20 dice + pip meters styled
+  ✓ all motion disabled under prefers-reduced-motion
+  ✓ meters used on pools (drawn objects), stats and chaos
+— Faction + archetype crests —
+  ✓ a bespoke crest for every core faction template
+  ✓ a bespoke crest for all 20 core archetypes
+  ✓ expansion ids fall back to a monogram, crests are labelled images
+  ✓ a bespoke crest for all 9 House domains and 13 House roles
+  ✓ domain/role crests wired into the House wizard, rules library and House tab
+  ✓ crests shown in the wizard and on the sheet
+— Final visual review guards —
+  ✓ floating Roll button hidden over dialogs and wizards
+  ✓ toggle-row selects size to content (labels keep their width)
+  ✓ sticky wizard bar has a solid backing and sits flush on the nav
+— Wipe data (pick categories, typed confirm) —
+  ✓ wiping one category removes only its keys
+  ✓ wiping all four clears every data key but keeps the device id
+  ✓ four wipe categories offered
+  ✓ wipe button arms only with a tick AND the typed word WIPE
+— Rules library card icons —
+  ✓ every rules-library card gets a specific icon (none fall back)
+  ✓ every icon the rules map names exists in the icon set
+— Roll result panel —
+  ✓ result shows a success/failure verdict bar carrying the dialog title
+  ✓ successes-vs-Difficulty ring + Momentum pips, decorative (pills stay the accessible record)
+  ✓ zero-success ring hides its arc (no stray round-cap dot)
+  ✓ citation glyph pinned to the system font (display font lacks ⓘ)
+— House banners —
+  ✓ every example House colour text resolves to at least one palette colour
+  ✓ two-colour Houses parse both, in written order; longest phrase wins
+  ✓ every example House crest text matches a bespoke emblem
+  ✓ banner on the Prep House tile and the House tab header
+  ✓ crest lookup is case-insensitive (example-House domains are capitalised)
+— How to play guide (start / sustain / end) —
+  ✓ guide covers the three phases in order
+  ✓ every guide step has a unique id, title and text
+  ✓ every action a step names is implemented in play.js
+  ✓ guide steps tick themselves from real evidence, not just manual marks
+  ✓ the guide performs the real end-of-scene/adventure work, not a copy
+  ✓ Play is a permanent nav route (never gated)
+  ✓ play-guide progress persists via Settings
+— Reachability: extracted content must have a UI path —
+  ✓ talent + asset catalogues are browsable in the rules library
+  ✓ a character can read their own talents and gear on the sheet
+  ✓ no user-facing DATA table is left without a UI path
+— Novice guidance: help on every surface —
+  ✓ every help entry has 3+ steps and a worked example
+  ✓ glossary covers the core jargon in plain language
+  ✓ every major surface renders its help
+  ✓ one shared help renderer; no per-screen copies of the help markup
+  ✓ help never renders inline open (it is a button that opens a sheet)
+  ✓ first-run welcome only shows on an empty install
+— Journal (solo-play log; store + gating) —
+  ✓ empty journal has the four sections
+  ✓ addJournalEntry prepends newest-first with id+ts
+  ✓ appendToSceneNotes appends to the scene pad (no new entry)
+  ✓ journal rides the JSON backup
+  ✓ importAll restores the journal
+  ✓ journal tab gated by Settings.journal()
+  ✓ yes/no oracle has 3 likelihood tiers with ascending Yes chance
+  ✓ sceneCheck: d10 above Chaos = as framed
+  ✓ sceneCheck: ≤ Chaos, odd interrupts / even alters
+  ✓ chaosAfterScene: in control −1, else +1, clamped 1–9
+  ✓ yesChanceFor: linear ±5 per Chaos step around the pivot, clamped
+  ✓ focusForRoll covers the whole d100 with a labeled focus
+  ✓ event focus pull targets are thread/contact/none
+  ✓ journal chaos persists + clamps via the store
+  ✓ help copy: overview + one entry per journal section, each with steps + example
+  ✓ every journal section renders its ? help
+  ✓ solo lesson is gated on the Journal toggle + menu lists only available lessons
+  ✓ S1: journal End scene also runs the §3.17 rules bundle, with one shared Undo
+  ✓ S2: dice reachable from the Journal + last roll pastes into scene notes
+  ✓ S2: rollLine renders a one-line summary of a roll-log entry
+  ✓ S3: pools header shown in the Journal, re-rendering the Journal not the Sheet
+  ✓ S5: GM material (hooks + NPC compendium) reusable outside the GM screen
+  ✓ S4: Home surfaces solo play and can enable it
+  ✓ S6: journal entries stamp the character who played the scene
+  ✓ end-of-scene Chaos prompt is 3-way (dismiss cannot silently move Chaos)
+  ✓ journal oracle: doubles (incl. 00/100) flagged as complication
+  ✓ journal oracle offers Add-to-scene + Log-as-entry
+
+— UI overhaul · Stage 1: five tabs + hubs —
+  ✓ nav is exactly Play · Prep · Library (Play/Prep split)
+  ✓ every legacy route id still routable (deep links, cite)
+  ✓ Play hub holds Now · Scene (hidden) · Tasks · Conflict · Journal
+  ✓ Library hub holds Rules · How to play · Tutorial
+  ✓ Character · House · GM · Settings · More light the Prep tab
+  ✓ hidden segments left out of the bar
+  ✓ hub tab opens the last-used segment
+  ✓ scene/tasks/conflict cards moved off the Character screen
+  ✓ hubs reuse the real combat renderers + pools header
+  ✓ hubs.js in the SW app shell
+
+— UI overhaul · Stage 2: Character screen + floating Roll —
+  ✓ Character sub-tabs: Overview · Stats · Traits & assets · Advancement · Notes & log
+  ✓ Overview is the default sub-tab
+  ✓ sub-tabs are an accessible tablist
+  ✓ roster + create/import/export moved into one Characters dialog
+  ✓ no inline Roll button on the Character screen (floating d20 instead)
+  ✓ floating Roll shows on the sheet + Play segments except Now, with a character
+  ✓ Meaning Tables no longer a global floating button
+
+— UI overhaul · Stage 3: Home dashboard + progressive roll dialog —
+  ✓ Now is the story feed: head with the character + pools when one exists
+  ✓ scene choices: five skill verbs (ritual) · Write · Ask (solo) · Long effort · Fight · End
+  ✓ End scene / End adventure share one confirm → apply → Undo path (with scene hooks)
+  ✓ roll dialog: advanced options collapsed in one group with an "N on" count
+  ✓ roll dialog: Roll/Cancel bar is sticky
+
+— UI overhaul · Stage 4: ? help sheets + collapsible Journal —
+  ✓ help is a "?" button opening a slide-up sheet
+  ✓ help docks into the heading it follows
+  ✓ help button inside a <summary> does not toggle it
+  ✓ sheet variant of modal opens at its top
+  ✓ no inline help accordions remain anywhere
+  ✓ Journal long-tail cards collapse (Entries, Threads, NPCs & places, Opposition)
+
+— UI overhaul · Stage 5: grouped Settings, heading chips, desktop layout —
+  ✓ Settings grouped: Appearance · Play features (open) · Expansions · Campaign · Backup · Learn · About (folded)
+  ✓ every toggle still offered in Settings (play + expansions cover TOGGLE_DEFS)
+  ✓ folding cards remember open state per key across re-renders
+  ✓ desktop (≥900px): nav becomes a left rail, content flows in two columns
+  ✓ desktop Character: controls left, open section right
+  ✓ section actions render as chips
+
+— UI round 2 · #1 Rules library index —
+  ✓ rules cards fold to one-line rows
+  ✓ rules grouped under headings (Start here · Dice & tests · Conflict & scenes · Growth & gear · Arrakis · House)
+  ✓ every rules card lands in a named group
+  ✓ search opens every match and restores hand-opened cards when cleared
+  ✓ a cite() deep link opens its card
+  ✓ only the search field pins
+
+— UI round 2 · #2 Conflict tracker as fighter cards —
+  ✓ banner names the acting side
+  ✓ sides are cards; the acting side is marked
+  ✓ fighter card: Attack + Take turn + Keep up front
+  ✓ secondary actions in a ⋯ sheet (hit, requirement, extra action, remove)
+  ✓ defeat shown as a bar on every fighter
+  ✓ zones fold away into one line
+
+— UI round 2 · #3 Wizard step names + review —
+  ✓ progress names the step ("Step N of M" + title)
+  ✓ progress dots are buttons that jump to any reached step
+  ✓ jumping forward re-validates each step on the way
+  ✓ review step summarises the same build the save uses, with Edit per section
+
+— UI round 2 #4: undo toasts —
+  ✓ ui.undoToast auto-dismisses and offers Undo
+  ✓ sheet: trait, asset and roll removals offer Undo
+  ✓ combat: removing a combatant offers Undo
+  ✓ journal: entry/thread/contact/scene-clear use Undo, no confirm dialogs
+  ✓ big actions keep their confirm (delete character, end conflict)
+  ✓ store.restoreRollLog exists
+
+— UI round 2 #5: swipe between sections —
+  ✓ swipe: left/right past threshold
+  ✓ swipe: short, slow or mostly-vertical gestures ignored
+  ✓ swipe: neighbours stop at the ends (no wrap)
+  ✓ router: clears swipe each render, Table segments opt in
+  ✓ sheet: sub-tabs swipe
+  ✓ swipe ignores fields, dialogs and sideways scrollers
+  ✓ swipe animation off under reduced motion
+  ✓ swipe.js in SW app shell
+
+— UI round 2 #6: roll feel —
+  ✓ haptic kind: complication > crit > success/failure
+  ✓ haptic patterns: success 1 pulse, failure 2, crit/complication distinct
+  ✓ haptics guarded by setting + vibrate support
+  ✓ haptics on by default (explicit false turns it off)
+  ✓ roller buzzes once per set of dice and scrolls the verdict into view
+  ✓ Settings has a Roll vibration toggle
+  ✓ bigger result + pop off under reduced motion
+
+— UI round 2 #7: type + spacing scale —
+  ✓ type + spacing tokens defined
+  ✓ every rem font size goes through a --fs token
+  ✓ every gap ≥4px goes through a --sp token (2–3px meter gaps exempt)
+  ✓ cards + screen gutter on the scale
+  ✓ stat chip labels fit (narrow padding, tight tracking)
+
+— UI round 2 #8: guided Table empty states —
+  ✓ starter copy present (scene steps, tasks, conflict)
+  ✓ starter copy carries no hard-coded rules numbers
+  ✓ task starters built from DATA (sandworm sizes + recovery base)
+  ✓ conflict start: one button per conflict type + "put me on Side A"
+  ✓ scene intro dismissible + null-safe append
+
+— UI round 2 #9: House yearly stepper —
+  ✓ step bar follows the book’s 6 steps
+  ✓ event column resolves every status level
+  ✓ event roll: opportunity / crisis / quiet by the status column
+  ✓ event crisis gap falls back to GM’s choice
+  ✓ normalize: step 0, no done steps, no event by default
+  ✓ end of year returns to step 1 and clears ticks
+
+— Home overhaul: session dashboard + first-run choices —
+  ✓ welcome: carousel ending in a one-tap hero pick + Build my own + quiet links
+  ✓ pools as tap-to-adjust chips opening a sheet (caps from DATA)
+  ✓ feed head live pills: defeat, conflict, open tasks
+  ✓ old explanation cards gone
+  ✓ first-run copy in data-help
+
+— Audit 2: UX/UI + visual polish —
+  ✓ app bar shows the screen name + a "?" slot; router sets both
+  ✓ title cards gone from Rules/GM/How to play/More/Journal/Settings
+  ✓ pool chips everywhere (Play feed, Character, Table, Journal, GM threat-first)
+  ✓ Roll FAB: pill at rest, shrinks while scrolling down
+  ✓ 3-tier buttons: outlined secondary, outlined destructive (filled only in dialog actions), chips
+  ✓ no underlined text-link actions left on the sheet, journal or conflict
+  ✓ assets: compact row, Quality badge, rider folds
+  ✓ defeat block folds when idle; formula moved into the help sheet
+  ✓ roll dialog: dice preview + 1–20 face gauge; result actions in a grid
+  ✓ verdict text white on darkened fills (contrast in both themes)
+  ✓ conflict: End conflict in a ⋯ sheet, Next round primary, side colours, VS, zone board
+  ✓ sandworm task bar: worm segments per requirement point
+  ✓ House hero + status meter; options sheet holds steppers + load/delete
+  ✓ GM party as cards with medallions
+  ✓ How to play: no strikethrough; Reset is a foot chip
+  ✓ rules groups carry colour bands + icons
+  ✓ graphics: medallion, radar compass, chaos dial, scene empty states
+  ✓ backdrop: layered dunes + sand grain; dark horizon glow
+  ✓ dice: crit burst + complication crack + readable misses
+  ✓ tabular numbers on counters
+  ✓ new app icon (night sky, moons, d20) + splash colours
+
+— Random character —
+  ✓ random character: 300 rolls all rules-legal and land on Review
+  ✓ random character: faction template only sometimes
+  ✓ random character: entry on wizard Step 1, Home first run and Characters dialog; Review re-roll
+  ✓ random character: homebrew name/personality tables labelled
+
+— Cross-links (2026-10-07) —
+  ✓ conflict hit pushes to the PC sheet (one defeat track)
+  ✓ sheet change (Resist Defeat) shows in the conflict
+  ✓ Failure trigger carries its Difficulty threshold in DATA
+  ✓ roll → advancement: failing at the threshold earns Failure automatically
+  ✓ defeat → advancement (Pain) once per defeat
+  ✓ links: rolls appear in the Play feed, recovery task → Tasks, PC fighter → sheet
+
+— Play/Prep split (2026-10-07) —
+  ✓ roll ritual: skill tiles → drives with statements + TN → Difficulty pips + focus
+  ✓ ritual hands off to the one engine (autoRoll / More options), FAB uses it
+  ✓ roll dialog accepts a skill preset, validated against DATA.skills
+  ✓ End sheet: End scene (closes the chapter) + End adventure + New session
+  ✓ Prep page: character, wizard, iconic, random, House, Settings
+
+— Radical UI (2026-10-07) —
+  ✓ trading card: front skills + top drive, back ambition/statements/traits, accessible flip
+  ✓ zone board: draggable tokens + tap-token-then-zone fallback
+  ✓ welcome carousel: slides from HELP, dice facts from DATA, swipe
+  ✓ welcome slide copy carries no rules digits
+  ✓ ritual presets skill + drive (+ Difficulty, focus) into the roll dialog, validated
+  ✓ Simple mode on unless switched off; roll dialog hides advanced behind a chip
+  ✓ scene bands on Now (empty feed), Prep and Library
+
+— Play redesign: story feed (2026-10-07) —
+  ✓ feed merges rolls, events and Journal entries oldest-first
+  ✓ session/scene counter resets per session
+  ✓ nextUp moved to the feed (first roll prompt points at Roll)
+  ✓ feed store: append, remove, restore; in backup + game wipe
+  ✓ scene/adventure end posts a feed divider; Undo removes it
+  ✓ oracle on the scene is labelled homebrew and only with solo play on
+  ✓ feed + ritual in the SW app shell
+  ✓ feed copy has no hardcoded rules numbers (scene decay from DATA)
+
+— The rest of the redesign (2026-10-07) —
+  ✓ theme defaults to dark; an explicit choice wins
+  ✓ experience levels: player default; veteran turns Simple off
+  ✓ veteran Roll skips the ritual; novice adds guide lines
+  ✓ roll sounds: synthesized, off by default, hooked into roll feedback
+  ✓ nav is two tabs (Library hidden, reached by search + Prep)
+  ✓ search palette: app-bar button, screens + actions + every rules card
+  ✓ palette entries are toggle-aware
+  ✓ battle mode: a live conflict owns the Play tab, hides the section bar
+  ✓ session recap counts the current session
+  ✓ welcome-back card after a long gap only
+  ✓ table view: big d20 + skills, toggled from the head
+  ✓ sheet is a deck: arrows + dot tablist + stacked card
+  ✓ text diet: intro lines step aside in Simple mode
+  ✓ palette in the SW app shell
+
+— Scene screen: play and story joined (2026-10-13) —
+  ✓ no scene at first; beginScene opens scene 1
+  ✓ rolls and lines are stamped with the open scene
+  ✓ ending closes the scene; the next one is scene 2
+  ✓ story in the backup + game wipe
+  ✓ roll written as an outcome sentence from the real result
+  ✓ under the newest roll: say-what-happened + name the complication as a trait (§3.6)
+  ✓ new scene: where / who / at stake + solo scene check
+  ✓ chapters + threads/people drawer folded in from the Journal
+  ✓ solo End scene moves Chaos and Undo restores it
+  ✓ fights and long efforts write into the scene
+  ✓ Tasks, Conflict and Journal leave the section bar (still routable)
+  ✓ one verb per skill, no rules digits
+  ✓ Meaning Tables spark goes into the open scene
+
+— Idea dice beside text fields (2026-10-13) —
+  ✓ empty field: first tap fills a book Story Hook location
+  ✓ second tap on the rolled text adds a homebrew Meaning Table word
+  ✓ third tap rolls a fresh book entry
+  ✓ your own text is never overwritten — the roll is a suggestion
+  ✓ stakes = book plot + goal
+  ✓ complication examples by skill, pooled where the source has none
+  ✓ ambition themes come from the book line for that drive
+  ✓ every spark kind rolls text (or text + a question)
+  ✓ homebrew House tables present + labelled
+  ✓ dice wired to scene, story, complication, threads/people, character + House fields
+  ✓ spark.js in the app shell
+
+— Scene links: hooks, threads, cast, fights (2026-10-13) —
+  ✓ a Story Hook rolls every column on the book table
+  ✓ hook → Where = Location, Who = Character (role in brackets), At stake = Plot + Goal, Hazard kept
+  ✓ hook seeds a thread, an NPC and a place
+  ✓ the cast splits Who is here? and matches known NPCs
+  ✓ compendium Add to scene → cast + your NPC list, linked to the stat block
+  ✓ Fight from the scene: new conflict, you on Side A, them on Side B with their pool
+  ✓ a live conflict gains them on Side B instead
+  ✓ End-scene review resolves a thread, adds a new one, writes story lines
+  ✓ Undo restores the threads and removes the lines
+  ✓ scene wiring: hook start, cast + thread chips, review at End, drawer actions
+  ✓ cast.js in the app shell
+
+— Play bots + This device only (2026-11-29) —
+  ✓ This device only is off by default
+  ✓ This device only keeps cloud sync off and initSync loads nothing
+  ✓ the toggle sits in Campaign & party only when cloud sync is configured
+  ✓ the play bots' data-bot tags are in place
+  ✓ pool reading is data-bot-amount (data-bot-value would be clobbered by the bots' value read)
+  ✓ a synced campaign/pool change redraws the screen (not while a dialog is open or a field has focus)
+  ✓ on boot the campaign listener waits for my member write (no direct watch beside pushCampaign)
+  ✓ starting Threat counts the party's players in a campaign (GM excluded), else this device's characters
+  ✓ party lists 2 players + 1 GM for the seed count
+  ✓ an attack: extra successes on a hit go to the attacker (NPC → Threat), a miss banks the shortfall for the defender (NPC → Threat)
+  ✓ a missed attack redraws (the pool chips show what was banked)
+  ✓ referee: bought dice cost 1 / 3 / 6 in all
+  ✓ referee: a tie goes to the attacker
+  ✓ referee: an NPC's Momentum goes to Threat
+  ✓ referee: a focus advance costs the focuses owned; skill 10 + earlier skill advances
+  ✓ the bots' rules inventory is valid (ids, a rule, a status, a why for manual/gap)
+  ✓ every rule id the bots verify is in the inventory
+  ✓ every planted bug (23) matches its file exactly once
+  ✓ every planted bug targets a checked rule
+  ✓ Prep: no character card passes a bare null to append (rendered "null")
+  ✓ GM Story Hook: result children are null-filtered before replaceChildren
+  ✓ number inputs are styled like text inputs (venture dialog)
+  ✓ GM starting Threat follows the House type (houseStartingThreat) when a House exists
+  ✓ Define-in-play note reads its skill base from DATA.creationInPlay
+  ✓ Challenge and Comply each earn 1 Determination (§3.1)
+  ✓ every store function sheet.js calls is imported
+  ✓ Retraining: choosing what to drop re-renders (enables Buy advance)
+  ✓ Resist Defeat costs 1 Momentum + the attacking asset's Quality (§3.7)
+  ✓ roll result exposes the readings the referee needs (set Difficulty, traits, opposed, assist dice)
+  ✓ referee: House Minor = 1 primary + 1 secondary, 1 enemy, skills 7/6/6/5/4
+  ✓ referee: starting Threat by House type (Minor 1 per player)
+  ✓ referee: an assist die at the complication range complicates
+  ✓ referee: a positive trait lowers the Difficulty; opposed sets it from the defender
+  ✓ UX: ghost-tap guard exists and is started at boot
+  ✓ UX: search results are a plain labelled list (no listbox of buttons)
+  ✓ UX: attack dialog is named by its heading
+  ✓ UX: links/buttons are lifted out of a <summary> (no nested interactive)
+  ✓ UX: statement chips wrap; headings break long words (200% text)
+  ✓ UX: Side A tokens use the contrast text colour
+  ✓ UX: ⓘ links and carousel dots have a 44px tap area
+  ✓ UX: Novice level glosses TN, Difficulty and the pools in plain words
+  ✓ UX: welcome carousel nav wraps at 200% text (wide dots + All heroes)
+  ✓ UX: lesson Back/Next stay pinned above the nav
+  ✓ UX: section headings keep order (h2 sections, h3 sub-headings — no h4 skip)
+  ✓ UX: Battle fills only the next fighter's Attack
+  ✓ Dice hook: d20()/dN() take a queued value from globalThis.__pbDice first
+  ✓ Crits read DATA.crit.naturalOne (no hard-coded 2)
+  ✓ Story so far: a chapter sheet has a Done button (no dead end)
+  ✓ Cloud sync start failure is a warning, not an error
+  ✓ UI: long chips wrap (Advancement earn, More options)
+  ✓ UI: Back to the story / tutorial Exit span both desktop columns
+  ✓ UX: pool chip names wrap and are not clipped at large text
+  ✓ UX voice: initials are drawn by CSS, so names match what a button shows
+  ✓ UX keyboard: the welcome hero grid is one Tab stop (toolbar, arrow keys)
+  ✓ UX: 44px tap areas for Remove line, NPC rows and the live-fight pill
+  ✓ UX adapter: every accepted finding gives a reason
+  ✓ play-bots pinned + bots scripts + CommonJS adapter folder
+  ✓ Report: APP_VERSION matches the service-worker CACHE_VERSION
+  ✓ Record my taps: off by default and records nothing while off
+  ✓ Record my taps: kept apart from the save and capped, oldest dropped
+  ✓ Record my taps: Wipe → Settings & progress clears it
+  ✓ Report: party keeps names/roles/characters but no ids, join code or tokens
+  ✓ Report: eleven sections in the agreed order
+  ✓ Report: button beside Wipe data, Record my taps switch, both in Settings only
+  ✓ Report: says nothing is sent anywhere; copy failure keeps the text and offers the file
+  ✓ Headings never auto-hyphenate (TOGETH-ER on iPhone)
+  ✓ Report files in the service-worker app shell
+
+Play-session fixes
+  ✓ Opening draft joins where → who → what you want → what is in the way
+  ✓ Opening draft: "The Desert" is not doubled, empty keywords are skipped
+  ✓ Set the scene has three numbered steps, visible labels and wrapping boxes
+  ✓ Opening: hint pattern + "Join them for me", saved as the first story line
+  ✓ The scene check runs only after an opening is written, and after it in the story
+  ✓ Beginning a scene drops the keyboard (iPhone keyboard bar stayed up)
+  ✓ "What do you do?" says how to pick a skill; the multi-turn chip is Conflict, not a second Fight
+  ✓ Welcome slide remembered across a trip to Settings / a reload; no Back on slide 1
+
+Play loop
+  ✓ Loop: an empty scene asks what you do first (steps 1+2 lit)
+  ✓ Loop: after a roll it is Say what happened (step 3), with the complication nudge when there is one
+  ✓ Loop: after an oracle answer it says the answer and asks what next
+  ✓ Loop: after a written line it asks what next and offers Ask
+  ✓ Loop card sits right under the story, before the House nudge and the choices
+  ✓ Only the loop card is a dashed accent box (the House nudge is plain)
+  ✓ Which skill? lists one row per skill, folded by default
+  ✓ Say what happened is a wrapping box (long sentences stay readable)
+  ✓ Write the story shows the scene keywords, the last line and the joining pattern
+  ✓ The pinned choices stay short: the skill hint lives in the loop card
+
+Updates arrive whole
+  ✓ Install caches the shell fresh from the server (cache: reload)
+  ✓ Same-origin fetches revalidate (cache: no-cache), navigations included
+
+Say what happened ideas
+  ✓ Outcome ideas: success, extra-success and failure lists, each a question + example, labelled homebrew
+  ✓ Outcome ideas pick the list by result and fill name, place and person (no {…} left)
+  ✓ Failure idea uses the scene place: "Someone at the Manor House notices Duncan."
+  ✓ Say what happened rolls an outcome idea from the roll result and the scene
+  ✓ Idea die fills the box and returns the question to show
+
+Play-session fixes, round 4
+  ✓ Join them for me: a list or plural takes "are" ("Heretic preachers, the smugglers, pilgrims are here.")
+  ✓ Set the scene has a fourth box, What is in the way?, with a book Hazard die, and Join uses it
+  ✓ Solo: one Begin scene that rolls the check, and a quiet "Begin without a check"
+  ✓ Altered: twist ideas from the scene (homebrew), no {…} left, and a box to write the change
+  ✓ Loop card after a check: Altered says write what is different; Interrupted says read the event
+  ✓ Drive step asks "Why is Duncan doing this?" and says the drive must fit the reason, not the biggest number
+  ✓ Roll steps join the plain verb and the book skill ("Figure out (Understand) 5") and say who picks the Difficulty
+  ✓ End scene is one sheet (in control + threads + what the rules do) → summary; no extra confirm
+  ✓ End adventure closes the open scene too, under one summary and one Undo
+  ✓ House nudge shows during the first scene only
+  ✓ Welcome "Playing solo?" switches solo on and stays to pick a hero; known names Yueh / Rabban / Fenring
+  ✓ Re-roll hint says 1 Determination re-rolls all the selected dice
+
+Play-session fixes, round 5
+  ✓ An old scene check (no outcome field) is read from its text: Altered / Interrupted / As expected
+  ✓ Success with a complication draws a "but…" idea, never "exactly as planned"
+  ✓ Name the complication stays under the roll after a line is added, until it is named
+
+When to add a thread
+  ✓ Threads carries a "When to add a thread" help with the quick tests and an example
+  ✓ After a line you wrote, the guide nudges "+ Thread"; not after a thread or complication note
+  ✓ Loop choices show one per row, not a run-on line of arrows
+  ✓ Join them for me lowercases a leading "A"/"An" ("arrives at a hidden station")
+
+Understanding-test fixes (2026-12-25)
+  ✓ Solo or GM is asked once at the first scene until the Solo play switch is set either way
+  ✓ After End adventure: an "end" card with Read your story; Story so far also sits on Set the scene
+  ✓ Interrupted: ready sentences from the event and the scene, a box and Add (homebrew); old lines parsed
+  ✓ Join them for me: no "at the in the…", and titles are skipped ("Duke Leto Atreides" → Leto)
+  ✓ Roll result in words: successes vs need, misses over the number, doubles, a 20, succeed at a cost
+  ✓ Drive step: the "true, not biggest" rule under the question; rows read as reasons, numbers last ("Cares 8 · roll 14 or under")
+  ✓ Choices wrap (End never cut off) and the End menu has Cancel; "Ask if unsure" only with solo play
+  ✓ Roll button hidden in a fight and on Advancement and Notes
+  ✓ Fight banner says whose turn it is and brings their Attack into view; tokens carry a name
+  ✓ Defeat count off the heading line; defeated says "out of this scene, not dead"
+  ✓ A complication is tappable: no longer true · add Threat (from DATA) · an ally fixes it
+  ✓ A Story Hook never silently reopens a resolved thread: it asks, and "Start a new one" adds a new thread
+  ✓ Double tap guard also covers a new dialog backdrop (a double tap on Roll no longer discards the result)
+  ✓ Solo Begin with no opening joins the keywords instead of stopping
+  ✓ Small wording: "already empty", no "already available", task points, hero blurbs, ask explains, oracle says the needed number
+
+Understanding test, round 2 (2026-12-25)
+  ✓ Drive step: scene line, "Skill:" label, what the drive numbers mean, Back at the top, "no statement written"
+  ✓ Pool chips show plain words in Simple mode, not only Novice
+  ✓ Defeat explains Quality, the knock-out points, lasting defeat, recovery and Clear defeat in words
+  ✓ Resist Defeat short of Momentum offers Threat instead (DATA says Momentum/Threat), not a refusal
+  ✓ Advancement says when to buy (after End adventure) and when each point is earned
+  ✓ Long chips in the defeat box and fight banner wrap (they scrolled the page sideways); task rows never read the defeat state
+  ✓ Card skill columns can shrink (full names overflowed the page at 200% text); Play header no longer pinned (it covered the solo-or-GM choice)
+  ✓ Sheet card shows full skill names; notes say where fight rolls go; export says what it does; fight marks your side
+
+Understanding test, round 3 (2026-12-25)
+  ✓ Difficulty step says back the drive picked, with a way to change it
+  ✓ Zones line: moves from DATA, and attack reach left to the GM (no invented rule)
+  ✓ Drive step says how many drives there are, that a drive without a statement can still be picked, and what a focus does (from DATA)
+  ✓ "Drive" explained where it is used: the drive step and the beliefs section
+  ✓ Comply/Challenge: playing alone you offer the Determination yourself; otherwise leave them alone
+
+Game-tester fixes (2026-12-31)
+  ✓ R1: the Succeed-at-a-cost ⓘ sits outside its label
+  ✓ R1/R2: closing the roll dialog any way writes the roll; every result is a stored pending plan
+  ✓ R2: a roll left on screen at a reload is written on the next start (log, pools, Determination)
+  ✓ R2: main.js writes a pending roll at start and says so
+  ✓ R3: a half-built character comes back with its step, Sets and name
+  ✓ R3: the wizard saves the draft as it changes and clears it on finish/discard; Prep offers Carry on
+  ✓ R4: Set the scene keeps its words across a reload and clears them on Begin
+  ✓ R4/R2/R3: Wipe → Game data clears the drafts and a pending roll
+  ✓ R5: applying an attack passes the turn (Keep the Initiative optional, paid first)
+  ✓ R6: any character can write or change an ambition on the sheet; it cites the Ambition earn points from DATA
+  ✓ R7: a side all defeated → banner with lasting defeat (DATA cost) and End the fight
+  ✓ R8: a defeated character’s skill buttons are off, with the reason
+  ✓ R9: the defender gets a focus toggle on the defence skill
+  ✓ R10: no Determination left gets its own reason
+  ✓ R11: no § section numbers in player text
+  ✓ R12: places and goals join into sentences
+  ✓ R13: with nobody in the journal, a "known face" event brings in a stranger
+  ✓ R14: the roll’s Difficulty step offers the character’s complications (+1 each) and passes them on
+  ✓ R15: the story says "success, at a cost" and "re-rolled with Determination"; no "?." after a thread
+  ✓ R16: End summaries list Chaos before → after, thread moves and each Determination value
+  ✓ R17: one name per screen (Learn to play · Long efforts · Conflict · Solo play)
+  ✓ R18: Chaos says what it is; story roll lines say what the number means
+  ✓ R19: plural successes in the attack dialog; focus offered only on a skill with a focus; "but…" answers explained
+  ✓ R20: the first-launch lesson offer is marked seen only when answered
+  ✓ R21: a Minor NPC from the tier recipe: 6/5/5/4/4 with the 6 on the attack skill, out at the first hit
+  ✓ R22: after two sessions the welcome card asks once whether the help level still fits
+  ✓ R23: story roll lines read "tried to figure out", not "figure out"
+  ✓ R24: Set the scene asks what is at stake first
+  ✓ R25: a real-phone checklist exists
+
+All checks passed.
+EXIT 0

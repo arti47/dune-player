@@ -1,0 +1,36 @@
+
+> imperium-player@0.1.0 bots:quick
+> play-bots run --quick
+
+  … solo: pass (14.0s)
+  … p2-co: pass (24.8s)
+  … p2-gm: pass (29.1s)
+  … p3-gm: pass (33.8s)
+  … p3-co: pass (30.1s)
+  … p2-gm-tabs: pass (40.0s)
+  … p3-co-tabs: pass (39.2s)
+  … solo [r001]: pass (60.0s)
+  … p2-gm [r002]: pass (70.7s)
+  … p3-gm [r003]: pass (88.8s)
+  … p3-co [r004]: pass (78.9s)
+  … walkthrough [r005]: pass (128.8s)
+[bots:solo] ✓ pass — 36 actions, 14.0s, seed 1000 — clean
+[bots:p2-gm] ✓ pass — 37 actions, 29.1s, seed 8919 — clean
+[bots:p3-gm] ✓ pass — 39 actions, 33.8s, seed 16838 — clean
+[bots:p2-co] ✓ pass — 38 actions, 24.8s, seed 24757 — clean
+[bots:p3-co] ✓ pass — 40 actions, 30.1s, seed 32676 — clean
+[bots:p2-gm-tabs] ✓ pass — 32 actions, 40.0s, seed 40595 — clean
+[bots:p3-co-tabs] ✓ pass — 29 actions, 39.2s, seed 48514 — clean
+[bots:solo] ✓ pass — 106 actions, 60.0s, seed 868688921 — clean
+[bots:p2-gm] ✓ pass — 105 actions, 70.7s, seed 868696840 — clean
+[bots:p3-gm] ✓ pass — 109 actions, 88.8s, seed 868704759 — clean
+[bots:p3-co] ✓ pass — 114 actions, 78.9s, seed 868720597 — clean
+[bots:walkthrough] ✓ pass — 57 actions, 128.8s, seed 868744354 — clean
+
+BOTS PASSED — 12/12 modes clean (Imperium Player) · fixed seeds
+Rules coverage: 60 of 73 rules checked in this run (82%) · 3 checked but not exercised · 6 manual · 4 gaps
+    not exercised: determination-cap, advance-skill, advance-asset-quality
+    gaps: defeat-minor-npc, advance-asset-permanent, asset-cap, supporting-characters
+    57 rules cite no page number
+Report: bots/reports/latest/index.html
+EXIT 0
