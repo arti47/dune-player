@@ -2686,6 +2686,8 @@ console.log('\n— Play bots + This device only (2026-11-29) —');
   check('Q7: after a win: no "to act", no filled Attack, Next round outlined, the block scrolled into view', /side === conflict\.currentSide && !beatenSide \? el\('span', \{ class: 'tag acting-tag' \}/.test(CB) && /const isNext = !beatenSide &&/.test(CB) && /'btn' \+ \(beatenSide \|\|/.test(CB) && /scrollIntoView\(\{ block: 'center' \}\)/.test(CB));
   check('Q8: words in the Write box are kept as a draft until added', /const K_WRITE_DRAFT = 'imperium\.writeDraft';/.test(FD) && /localStorage\.removeItem\(K_WRITE_DRAFT\); \} catch \{ \/\* no storage \*\/ \}\s*appendFeed/.test(FD) && st.WIPE_CATEGORIES.game.keys.includes('imperium.writeDraft'));
   check('Retry: the Characters list has a Close; the advance button says it waits for the adventure end', /'data-bot': 'chars-done'/.test(SH) && /Purchase an advance \(after the adventure ends\)/.test(SH));
+  { const SHx = readFileSync(new URL('../src/sheet.js', import.meta.url), 'utf8'); const CLx = readFileSync(new URL('../src/cloud.js', import.meta.url), 'utf8');
+    check('Phones: pool chips update in place while a dialog holds the redraw back (p2-gm-tabs r006)', /export function refreshPoolChips/.test(SHx) && /addEventListener\('imperium:pools'/.test(SHx) && /if \(busy\) \{ window\.dispatchEvent\(new CustomEvent\('imperium:pools'\)\)/.test(CLx)); }
   check('Q9: Delete sits beside each character in the Characters dialog (with the confirm)', /actionChip\('trash', 'Delete', async \(\) => \{\s*close\(\);\s*if \(await confirmModal\(`Delete/.test(SH));
   {
     const n = { name: 'House Soldier', tier: 'notable', skills: { battle: 6 }, drives: { duty: 6 }, focuses: [] };

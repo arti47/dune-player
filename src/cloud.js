@@ -121,7 +121,8 @@ export function remoteRedraw() {
   redrawTimer = setTimeout(() => {
     const busy = document.querySelector('[aria-modal="true"]')
       || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
-    if (busy) { remoteRedraw(); return; }
+    // A dialog is open or a field has focus: no full redraw yet, but the pool chips update now.
+    if (busy) { window.dispatchEvent(new CustomEvent('imperium:pools')); remoteRedraw(); return; }
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   }, busyDelay());
 }

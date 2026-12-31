@@ -48,6 +48,25 @@ function stepper(value, onChange, { min = 0, max = 99, label = '' } = {}) {
   return el('div', { class: 'stepper' }, dec, el('span', { class: 'stat-val' }, String(value)), inc);
 }
 
+/** Pools changed on another phone while this one has a dialog open (cloud.js holds the full
+ *  redraw back): update the Momentum/Threat chips in place so no screen shows stale numbers. */
+export function refreshPoolChips(root = document) {
+  const pools = getPools();
+  const defs = { momentum: ['Momentum', DATA.momentumRules.cap], threat: ['Threat', null] };
+  for (const chip of root.querySelectorAll('.pool-chip[data-bot-pool]')) {
+    const key = chip.getAttribute('data-bot-pool');
+    if (!defs[key]) continue;
+    const [name, max] = defs[key];
+    const v = pools[key];
+    if (String(v) === chip.getAttribute('data-bot-amount')) continue;
+    chip.setAttribute('data-bot-amount', v);
+    chip.setAttribute('aria-label', (chip.getAttribute('aria-label') || '').replace(new RegExp(`^${name} \\d+`), `${name} ${v}`));
+    const body = chip.querySelector('.pool-chip-body');
+    if (body) body.replaceWith(el('span', { class: 'pool-chip-body' }, poolArt(key, v, max), el('strong', { class: 'pool-chip-val num' }, String(v))));
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('imperium:pools', () => refreshPoolChips());
+
 /** The Momentum/Threat/Determination chips (audit 2: the same chip row on Home, Character, Table,
  *  Journal and GM). Tap a chip → slide-up sheet with big −/+ and the one-line meaning. `onChange`
  *  re-renders the HOST screen (it runs when the sheet closes), never the Sheet's own mount.

@@ -103,12 +103,20 @@ module.exports = {
         const p = ps[k % ps.length];
         await ctx.act(p, "takes the device", () => F.becomes(ctx, p));
         const avail = ["attack", "cast", "try", "move", "rest", "inspire", "note", "quest", ...(solo ? ["ask"] : [])];
-        const intent = ctx.intent(p, avail);
+        // Once per game each player makes a long effort (at Difficulty 0, so it passes): the task
+        // scoring and the sandworm requirements get checked in every game, not only on lucky seeds.
+        const forceQuest = !p.mem.quested && k >= Math.min(ps.length, ctx.opts.beats - 1);
+        const intent = forceQuest ? "quest" : ctx.intent(p, avail);
+        if (intent === "quest") p.mem.quested = true;
         const skill = INTENT_SKILL[intent] || ctx.rng.pick((ctx.adapter.styleHints[p.style] || {}).skills || SKILLS);
         // Difficulty: the GM bot sets it at a GM table; otherwise the player judges it.
         const r = gm ? gm.rng : ctx.rng;
-        const diff = r.weighted([[0, 1], [1, 4], [2, 4], [3, 2], [4, 0.5]])[0];
-        if (intent === "note") await ctx.act(p, "writes the story", () => F.write(ctx, p));
+        const diff = forceQuest ? 0 : r.weighted([[0, 1], [1, 4], [2, 4], [3, 2], [4, 0.5]])[0];
+        // Every game has at least one fight (in its last scene if none came up), so attacks, turns
+        // and Keep the Initiative are checked on every seed.
+        const forceFight = !fought && !forceQuest && sc === ctx.opts.scenes - 1 && k === 0 && !ps.some((x) => x.mem.fought);
+        if (forceFight) { fought = true; await ctx.act(p, "picks a fight", () => F.fight(ctx, p, gm)); }
+        else if (intent === "note") await ctx.act(p, "writes the story", () => F.write(ctx, p));
         else if (intent === "ask") await ctx.act(p, "asks the oracle", () => F.ask(ctx, p));
         else if (intent === "quest") await ctx.act(p, `makes a long effort (${skill}, D${diff})`, () => F.longEffort(ctx, p, skill, diff));
         else if (intent === "attack" && !fought && ctx.rng.chance(0.5)) { fought = true; await ctx.act(p, "picks a fight", () => F.fight(ctx, p, gm)); }

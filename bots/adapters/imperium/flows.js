@@ -111,6 +111,13 @@ async function beginScene(ctx, bot, { solo }) {
     else await ctx.screen.type("scene-opening", r.pick(["Night falls as I arrive.", "The guards eye me warily.", "Dust hangs in the air; someone is watching."]));
   }
   if (!(await ctx.need(bot, begin, null, "Begin the scene:"))) return false;
+  // A Story Hook whose stakes match a resolved thread asks first: reopen it, or start a new one.
+  await wait(ctx, 150);
+  if (await ctx.screen.has("confirm-ok")) {
+    const reopen = r.chance(0.5);
+    await ctx.need(bot, reopen ? "confirm-ok" : "confirm-cancel", null, reopen ? "Reopen the resolved thread:" : "Start a new thread:");
+    stat(ctx, "resolved threads answered");
+  }
   if (!(await ctx.screen.waitFor("scene", null, 1500))) { await ctx.find("stall", "Begin scene did not open the scene", "", bot); return false; }
   // Altered check: pick a twist (or write one) and add it to the story.
   if (await ctx.screen.has("altered")) {
@@ -419,9 +426,10 @@ async function attackOnce(ctx, bot, attacker, { checkReq } = {}) {
 }
 
 // Take the turn (sometimes keeping the initiative) and check who acts next.
-async function takeTurn(ctx, bot, f) {
+async function takeTurn(ctx, bot, f, { forceKeep = false } = {}) {
   const c = await ctx.screen.read("conflict");
-  const keep = c.kept !== "yes" && f.npc === "no" && ctx.rng.chance(0.2);
+  const keep = c.kept !== "yes" && f.npc === "no" && (forceKeep || ctx.rng.chance(0.2));
+  if (keep) bot.mem.kept = true;
   const before = await pools2(ctx);
   if (keep) await ctx.screen.check("fighter-keep", true, { where: { id: f.id } });
   if (!(await ctx.need(bot, "fighter-turn", { where: { id: f.id } }, `End ${f.name}'s turn:`))) return false;
@@ -453,7 +461,9 @@ async function fight(ctx, bot, gm) {
       const who = actor.npc === "yes" ? (gm || bot) : bot;
       // v0.156.0: an attack is the fighter's action, so applying it passes the turn. Now and then a
       // PC does something else instead (Take turn, sometimes keeping the initiative).
-      if (actor.npc === "no" && ctx.rng.chance(0.15)) { if (await takeTurn(ctx, who, actor)) lastActorSide = actor.side; }
+      // Once per game a player keeps the initiative, so its cost is checked in every fight-bearing game.
+      const keepNow = actor.npc === "no" && !who.mem.kept;
+      if (actor.npc === "no" && (keepNow || ctx.rng.chance(0.15))) { if (await takeTurn(ctx, who, actor, { forceKeep: keepNow })) lastActorSide = actor.side; }
       else {
         const res = await attackOnce(ctx, who, actor, { checkReq: first && round === 0 && actor.npc === "yes" });
         const c2 = await ctx.screen.read("conflict");
